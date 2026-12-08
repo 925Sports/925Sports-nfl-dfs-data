@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T01:54:23.087276Z",
+  "updated": "2026-12-08T02:09:22.180313Z",
   "slateId": "WEEKLY",
   "players": {
     "jahmyr gibbs_rb": {
@@ -148,7 +148,7 @@
         "opp": "DAL"
       },
       "stats": {
-        "fpts": 19.03,
+        "fpts": 18.91,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -159,8 +159,8 @@
         "rush_td": 0.0,
         "rec": 7.45,
         "tgts": 11.53,
-        "rec_yds": 108.03,
-        "rec_td": 0.75
+        "rec_yds": 108.09,
+        "rec_td": 0.73
       }
     },
     "bucky irving_rb": {
@@ -217,14 +217,14 @@
         "opp": "SEA"
       },
       "stats": {
-        "fpts": 18.4,
-        "pass_cmp": 24.03,
-        "pass_att": 36.5,
-        "pass_yds": 272.26,
-        "pass_td": 1.62,
+        "fpts": 18.5,
+        "pass_cmp": 23.95,
+        "pass_att": 36.38,
+        "pass_yds": 271.36,
+        "pass_td": 1.65,
         "int": 0.75,
-        "rush_att": 2.62,
-        "rush_yds": 11.43,
+        "rush_att": 2.65,
+        "rush_yds": 11.54,
         "rush_td": 0.14,
         "rec": 0.0,
         "tgts": 0.0,
@@ -332,7 +332,7 @@
         "opp": "SEA"
       },
       "stats": {
-        "fpts": 17.18,
+        "fpts": 17.19,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -341,10 +341,10 @@
         "rush_att": 0.0,
         "rush_yds": 0.0,
         "rush_td": 0.0,
-        "rec": 7.92,
-        "tgts": 12.04,
-        "rec_yds": 99.18,
-        "rec_td": 0.55
+        "rec": 7.89,
+        "tgts": 12.0,
+        "rec_yds": 98.85,
+        "rec_td": 0.56
       }
     },
     "trevor lawrence_qb": {
@@ -364,29 +364,6 @@
         "rush_att": 4.11,
         "rush_yds": 17.91,
         "rush_td": 0.18,
-        "rec": 0.0,
-        "tgts": 0.0,
-        "rec_yds": 0.0,
-        "rec_td": 0.0
-      }
-    },
-    "sam darnold_qb": {
-      "info": {
-        "player": "Sam Darnold",
-        "position": "QB",
-        "team": "SEA",
-        "opp": "DAL"
-      },
-      "stats": {
-        "fpts": 17.05,
-        "pass_cmp": 19.75,
-        "pass_att": 31.41,
-        "pass_yds": 222.36,
-        "pass_td": 1.9,
-        "int": 0.87,
-        "rush_att": 2.38,
-        "rush_yds": 9.41,
-        "rush_td": 0.12,
         "rec": 0.0,
         "tgts": 0.0,
         "rec_yds": 0.0,
@@ -456,6 +433,29 @@
         "rush_att": 0.92,
         "rush_yds": 3.8,
         "rush_td": 0.04,
+        "rec": 0.0,
+        "tgts": 0.0,
+        "rec_yds": 0.0,
+        "rec_td": 0.0
+      }
+    },
+    "sam darnold_qb": {
+      "info": {
+        "player": "Sam Darnold",
+        "position": "QB",
+        "team": "SEA",
+        "opp": "DAL"
+      },
+      "stats": {
+        "fpts": 16.93,
+        "pass_cmp": 19.76,
+        "pass_att": 31.42,
+        "pass_yds": 222.47,
+        "pass_td": 1.87,
+        "int": 0.87,
+        "rush_att": 2.37,
+        "rush_yds": 9.37,
+        "rush_td": 0.12,
         "rec": 0.0,
         "tgts": 0.0,
         "rec_yds": 0.0,
@@ -830,29 +830,6 @@
         "rec_td": 0.1
       }
     },
-    "zach charbonnet_rb": {
-      "info": {
-        "player": "Zach Charbonnet",
-        "position": "RB",
-        "team": "SEA",
-        "opp": "DAL"
-      },
-      "stats": {
-        "fpts": 14.86,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 17.95,
-        "rush_yds": 75.19,
-        "rush_td": 0.85,
-        "rec": 1.49,
-        "tgts": 2.1,
-        "rec_yds": 10.0,
-        "rec_td": 0.08
-      }
-    },
     "spencer rattler_qb": {
       "info": {
         "player": "Spencer Rattler",
@@ -874,6 +851,29 @@
         "tgts": 0.0,
         "rec_yds": 0.0,
         "rec_td": 0.0
+      }
+    },
+    "zach charbonnet_rb": {
+      "info": {
+        "player": "Zach Charbonnet",
+        "position": "RB",
+        "team": "SEA",
+        "opp": "DAL"
+      },
+      "stats": {
+        "fpts": 14.65,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 17.87,
+        "rush_yds": 74.87,
+        "rush_td": 0.83,
+        "rec": 1.49,
+        "tgts": 2.11,
+        "rec_yds": 10.0,
+        "rec_td": 0.07
       }
     },
     "justin herbert_qb": {
@@ -945,6 +945,29 @@
         "rec_td": 0.0
       }
     },
+    "javonte williams_rb": {
+      "info": {
+        "player": "Javonte Williams",
+        "position": "RB",
+        "team": "DAL",
+        "opp": "SEA"
+      },
+      "stats": {
+        "fpts": 13.92,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 16.94,
+        "rush_yds": 68.46,
+        "rush_td": 0.63,
+        "rec": 2.8,
+        "tgts": 3.67,
+        "rec_yds": 14.33,
+        "rec_td": 0.12
+      }
+    },
     "baker mayfield_qb": {
       "info": {
         "player": "Baker Mayfield",
@@ -1012,29 +1035,6 @@
         "tgts": 0.0,
         "rec_yds": 0.0,
         "rec_td": 0.0
-      }
-    },
-    "javonte williams_rb": {
-      "info": {
-        "player": "Javonte Williams",
-        "position": "RB",
-        "team": "DAL",
-        "opp": "SEA"
-      },
-      "stats": {
-        "fpts": 13.68,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 16.78,
-        "rush_yds": 67.8,
-        "rush_td": 0.6,
-        "rec": 2.81,
-        "tgts": 3.69,
-        "rec_yds": 14.37,
-        "rec_td": 0.12
       }
     },
     "ollie gordon ii_rb": {
@@ -1160,7 +1160,7 @@
         "opp": "SEA"
       },
       "stats": {
-        "fpts": 13.38,
+        "fpts": 13.41,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -1169,10 +1169,10 @@
         "rush_att": 0.0,
         "rush_yds": 0.0,
         "rush_td": 0.0,
-        "rec": 5.94,
-        "tgts": 9.56,
-        "rec_yds": 80.32,
-        "rec_td": 0.42
+        "rec": 5.93,
+        "tgts": 9.53,
+        "rec_yds": 80.06,
+        "rec_td": 0.43
       }
     },
     "mason rudolph_qb": {
@@ -2095,29 +2095,6 @@
         "rec_td": 0.3
       }
     },
-    "jadarian price_rb": {
-      "info": {
-        "player": "Jadarian Price",
-        "position": "RB",
-        "team": "SEA",
-        "opp": "DAL"
-      },
-      "stats": {
-        "fpts": 8.61,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 9.27,
-        "rush_yds": 39.01,
-        "rush_td": 0.37,
-        "rec": 1.72,
-        "tgts": 2.48,
-        "rec_yds": 12.25,
-        "rec_td": 0.1
-      }
-    },
     "simi fehoko_wr": {
       "info": {
         "player": "Simi Fehoko",
@@ -2185,6 +2162,29 @@
         "tgts": 2.08,
         "rec_yds": 11.96,
         "rec_td": 0.09
+      }
+    },
+    "jadarian price_rb": {
+      "info": {
+        "player": "Jadarian Price",
+        "position": "RB",
+        "team": "SEA",
+        "opp": "DAL"
+      },
+      "stats": {
+        "fpts": 8.53,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 9.23,
+        "rush_yds": 38.85,
+        "rush_td": 0.36,
+        "rec": 1.72,
+        "tgts": 2.48,
+        "rec_yds": 12.26,
+        "rec_td": 0.1
       }
     },
     "tucker kraft_te": {
@@ -2965,7 +2965,7 @@
         "rush_td": 0.0,
         "rec": 3.08,
         "tgts": 4.81,
-        "rec_yds": 26.11,
+        "rec_yds": 26.12,
         "rec_td": 0.32
       }
     },
@@ -3130,6 +3130,29 @@
         "rec_td": 0.09
       }
     },
+    "cooper kupp_wr": {
+      "info": {
+        "player": "Cooper Kupp",
+        "position": "WR",
+        "team": "SEA",
+        "opp": "DAL"
+      },
+      "stats": {
+        "fpts": 5.63,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 2.4,
+        "tgts": 4.12,
+        "rec_yds": 26.85,
+        "rec_td": 0.29
+      }
+    },
     "kalif raymond_wr": {
       "info": {
         "player": "Kalif Raymond",
@@ -3174,29 +3197,6 @@
         "tgts": 4.14,
         "rec_yds": 32.85,
         "rec_td": 0.2
-      }
-    },
-    "cooper kupp_wr": {
-      "info": {
-        "player": "Cooper Kupp",
-        "position": "WR",
-        "team": "SEA",
-        "opp": "DAL"
-      },
-      "stats": {
-        "fpts": 5.62,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 2.4,
-        "tgts": 4.11,
-        "rec_yds": 26.84,
-        "rec_td": 0.29
       }
     },
     "jordyn tyson_wr": {
@@ -3383,29 +3383,6 @@
         "rec_td": 0.18
       }
     },
-    "ryan flournoy_wr": {
-      "info": {
-        "player": "Ryan Flournoy",
-        "position": "WR",
-        "team": "DAL",
-        "opp": "SEA"
-      },
-      "stats": {
-        "fpts": 5.28,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 2.62,
-        "tgts": 3.94,
-        "rec_yds": 29.72,
-        "rec_td": 0.17
-      }
-    },
     "colston loveland_te": {
       "info": {
         "player": "Colston Loveland",
@@ -3449,6 +3426,29 @@
         "rec": 2.89,
         "tgts": 4.24,
         "rec_yds": 28.05,
+        "rec_td": 0.17
+      }
+    },
+    "ryan flournoy_wr": {
+      "info": {
+        "player": "Ryan Flournoy",
+        "position": "WR",
+        "team": "DAL",
+        "opp": "SEA"
+      },
+      "stats": {
+        "fpts": 5.27,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 2.61,
+        "tgts": 3.93,
+        "rec_yds": 29.62,
         "rec_td": 0.17
       }
     },
@@ -3644,7 +3644,7 @@
         "opp": "DAL"
       },
       "stats": {
-        "fpts": 4.91,
+        "fpts": 4.86,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -3653,10 +3653,10 @@
         "rush_att": 0.0,
         "rush_yds": 0.0,
         "rush_td": 0.0,
-        "rec": 2.25,
+        "rec": 2.26,
         "tgts": 4.08,
-        "rec_yds": 25.67,
-        "rec_td": 0.22
+        "rec_yds": 25.68,
+        "rec_td": 0.21
       }
     },
     "dawson knox_te": {
@@ -4050,6 +4050,29 @@
         "rec_td": 0.15
       }
     },
+    "kavontae turpin_wr": {
+      "info": {
+        "player": "KaVontae Turpin",
+        "position": "WR",
+        "team": "DAL",
+        "opp": "SEA"
+      },
+      "stats": {
+        "fpts": 3.92,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 1.05,
+        "rush_yds": 5.92,
+        "rush_td": 0.05,
+        "rec": 1.51,
+        "tgts": 2.44,
+        "rec_yds": 19.36,
+        "rec_td": 0.09
+      }
+    },
     "kevin coleman_wr": {
       "info": {
         "player": "Kevin Coleman",
@@ -4071,29 +4094,6 @@
         "tgts": 3.51,
         "rec_yds": 22.2,
         "rec_td": 0.04
-      }
-    },
-    "kavontae turpin_wr": {
-      "info": {
-        "player": "KaVontae Turpin",
-        "position": "WR",
-        "team": "DAL",
-        "opp": "SEA"
-      },
-      "stats": {
-        "fpts": 3.86,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 1.04,
-        "rush_yds": 5.86,
-        "rush_td": 0.05,
-        "rec": 1.51,
-        "tgts": 2.45,
-        "rec_yds": 19.43,
-        "rec_td": 0.08
       }
     },
     "chris bell_wr": {
@@ -4702,7 +4702,7 @@
         "opp": "SEA"
       },
       "stats": {
-        "fpts": 2.89,
+        "fpts": 2.88,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -4711,9 +4711,9 @@
         "rush_att": 0.0,
         "rush_yds": 0.0,
         "rush_td": 0.0,
-        "rec": 1.49,
-        "tgts": 2.12,
-        "rec_yds": 13.85,
+        "rec": 1.48,
+        "tgts": 2.11,
+        "rec_yds": 13.8,
         "rec_td": 0.13
       }
     },
@@ -5760,7 +5760,7 @@
         "opp": "DAL"
       },
       "stats": {
-        "fpts": 1.3,
+        "fpts": 1.31,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -5771,14 +5771,14 @@
         "rush_td": 0.0,
         "rec": 0.63,
         "tgts": 1.13,
-        "rec_yds": 7.29,
+        "rec_yds": 7.3,
         "rec_td": 0.05
       }
     },
-    "luke schoonmaker_te": {
+    "jonathan mingo_wr": {
       "info": {
-        "player": "Luke Schoonmaker",
-        "position": "TE",
+        "player": "Jonathan Mingo",
+        "position": "WR",
         "team": "DAL",
         "opp": "SEA"
       },
@@ -5792,10 +5792,10 @@
         "rush_att": 0.0,
         "rush_yds": 0.0,
         "rush_td": 0.0,
-        "rec": 0.64,
-        "tgts": 0.91,
-        "rec_yds": 5.69,
-        "rec_td": 0.06
+        "rec": 0.54,
+        "tgts": 1.02,
+        "rec_yds": 5.77,
+        "rec_td": 0.07
       }
     },
     "jahan dotson_wr": {
@@ -5821,6 +5821,29 @@
         "rec_td": 0.05
       }
     },
+    "luke schoonmaker_te": {
+      "info": {
+        "player": "Luke Schoonmaker",
+        "position": "TE",
+        "team": "DAL",
+        "opp": "SEA"
+      },
+      "stats": {
+        "fpts": 1.24,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 0.63,
+        "tgts": 0.91,
+        "rec_yds": 5.67,
+        "rec_td": 0.06
+      }
+    },
     "luke mccaffrey_wr": {
       "info": {
         "player": "Luke McCaffrey",
@@ -5844,29 +5867,6 @@
         "rec_td": 0.03
       }
     },
-    "jonathan mingo_wr": {
-      "info": {
-        "player": "Jonathan Mingo",
-        "position": "WR",
-        "team": "DAL",
-        "opp": "SEA"
-      },
-      "stats": {
-        "fpts": 1.19,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 0.54,
-        "tgts": 1.02,
-        "rec_yds": 5.79,
-        "rec_td": 0.06
-      }
-    },
     "eric saubert_te": {
       "info": {
         "player": "Eric Saubert",
@@ -5886,7 +5886,7 @@
         "rush_td": 0.0,
         "rec": 0.56,
         "tgts": 0.9,
-        "rec_yds": 4.63,
+        "rec_yds": 4.64,
         "rec_td": 0.07
       }
     },
@@ -6253,8 +6253,8 @@
         "rush_yds": 0.0,
         "rush_td": 0.0,
         "rec": 0.57,
-        "tgts": 0.77,
-        "rec_yds": 3.92,
+        "tgts": 0.76,
+        "rec_yds": 3.91,
         "rec_td": 0.02
       }
     },
@@ -6434,7 +6434,7 @@
         "pass_td": 0.0,
         "int": 0.0,
         "rush_att": 1.19,
-        "rush_yds": 5.02,
+        "rush_yds": 5.0,
         "rush_td": 0.04,
         "rec": 0.0,
         "tgts": 0.0,
@@ -7151,7 +7151,7 @@
         "rush_td": 0.0,
         "rec": 0.17,
         "tgts": 0.26,
-        "rec_yds": 1.52,
+        "rec_yds": 1.53,
         "rec_td": 0.02
       }
     },
@@ -8097,7 +8097,7 @@
       },
       "stats": {
         "fpts": 9.94,
-        "fg": 2.73,
+        "fg": 2.75,
         "xpt": 1.67
       }
     },
@@ -8179,19 +8179,6 @@
         "xpt": 1.87
       }
     },
-    "jason myers_k": {
-      "info": {
-        "player": "Jason Myers",
-        "position": "K",
-        "team": "SEA",
-        "opp": "DAL"
-      },
-      "stats": {
-        "fpts": 8.85,
-        "fg": 1.85,
-        "xpt": 2.54
-      }
-    },
     "trey smack_k": {
       "info": {
         "player": "Trey Smack",
@@ -8203,6 +8190,19 @@
         "fpts": 8.78,
         "fg": 1.75,
         "xpt": 2.85
+      }
+    },
+    "jason myers_k": {
+      "info": {
+        "player": "Jason Myers",
+        "position": "K",
+        "team": "SEA",
+        "opp": "DAL"
+      },
+      "stats": {
+        "fpts": 8.73,
+        "fg": 1.84,
+        "xpt": 2.52
       }
     },
     "ryan fitzgerald_k": {
@@ -8322,6 +8322,19 @@
         "xpt": 2.38
       }
     },
+    "brandon aubrey_k": {
+      "info": {
+        "player": "Brandon Aubrey",
+        "position": "K",
+        "team": "DAL",
+        "opp": "SEA"
+      },
+      "stats": {
+        "fpts": 7.54,
+        "fg": 1.51,
+        "xpt": 1.98
+      }
+    },
     "cameron dicker_k": {
       "info": {
         "player": "Cameron Dicker",
@@ -8346,19 +8359,6 @@
         "fpts": 7.49,
         "fg": 1.58,
         "xpt": 2.24
-      }
-    },
-    "brandon aubrey_k": {
-      "info": {
-        "player": "Brandon Aubrey",
-        "position": "K",
-        "team": "DAL",
-        "opp": "SEA"
-      },
-      "stats": {
-        "fpts": 7.46,
-        "fg": 1.49,
-        "xpt": 1.96
       }
     },
     "andre szmyt_k": {
@@ -8435,7 +8435,7 @@
       },
       "stats": {
         "fpts": 5.92,
-        "fg": 1.9,
+        "fg": 1.91,
         "xpt": 1.22
       }
     },
@@ -8634,9 +8634,9 @@
         "opp": "DAL"
       },
       "stats": {
-        "fpts": 7.02,
-        "pa": 22.5,
-        "yds_agn": 339.1,
+        "fpts": 6.84,
+        "pa": 23.0,
+        "yds_agn": 339.05,
         "sack": 2.73,
         "int": 0.75,
         "fr": 0.52,
@@ -8813,6 +8813,23 @@
         "td": 0.13
       }
     },
+    "dallas d/st_dst": {
+      "info": {
+        "player": "Dallas D/ST",
+        "position": "DST",
+        "team": "DAL",
+        "opp": "SEA"
+      },
+      "stats": {
+        "fpts": 5.27,
+        "pa": 28.5,
+        "yds_agn": 334.01,
+        "sack": 2.56,
+        "int": 0.87,
+        "fr": 0.42,
+        "td": 0.13
+      }
+    },
     "jacksonville d/st_dst": {
       "info": {
         "player": "Jacksonville D/ST",
@@ -8828,23 +8845,6 @@
         "int": 0.56,
         "fr": 0.56,
         "td": 0.16
-      }
-    },
-    "dallas d/st_dst": {
-      "info": {
-        "player": "Dallas D/ST",
-        "position": "DST",
-        "team": "DAL",
-        "opp": "SEA"
-      },
-      "stats": {
-        "fpts": 5.09,
-        "pa": 29.0,
-        "yds_agn": 334.45,
-        "sack": 2.56,
-        "int": 0.87,
-        "fr": 0.42,
-        "td": 0.12
       }
     },
     "carolina d/st_dst": {
