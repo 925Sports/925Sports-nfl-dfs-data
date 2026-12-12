@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T22:09:29.778199Z",
+  "updated": "2026-12-12T22:24:25.319699Z",
   "slateId": "WEEKLY",
   "players": {
     "jahmyr gibbs_rb": {
@@ -9088,12 +9088,12 @@
         "opp": "MIA"
       },
       "stats": {
-        "fpts": 10.16,
-        "pa": 12.5,
-        "yds_agn": 314.08,
+        "fpts": 10.35,
+        "pa": 12.0,
+        "yds_agn": 313.73,
         "sack": 2.68,
         "int": 0.64,
-        "fr": 0.61,
+        "fr": 0.6,
         "td": 0.26
       }
     },
@@ -9105,12 +9105,12 @@
         "opp": "NYG"
       },
       "stats": {
-        "fpts": 9.81,
+        "fpts": 9.76,
         "pa": 16.0,
-        "yds_agn": 326.99,
-        "sack": 3.1,
+        "yds_agn": 326.35,
+        "sack": 3.09,
         "int": 0.78,
-        "fr": 0.71,
+        "fr": 0.69,
         "td": 0.22
       }
     },
@@ -9139,12 +9139,12 @@
         "opp": "ATL"
       },
       "stats": {
-        "fpts": 8.32,
+        "fpts": 8.33,
         "pa": 16.0,
-        "yds_agn": 320.79,
-        "sack": 2.03,
+        "yds_agn": 320.61,
+        "sack": 2.02,
         "int": 0.77,
-        "fr": 0.54,
+        "fr": 0.55,
         "td": 0.21
       }
     },
@@ -9190,10 +9190,10 @@
         "opp": "CLE"
       },
       "stats": {
-        "fpts": 7.93,
+        "fpts": 7.92,
         "pa": 19.5,
-        "yds_agn": 315.12,
-        "sack": 2.48,
+        "yds_agn": 314.84,
+        "sack": 2.47,
         "int": 0.95,
         "fr": 0.51,
         "td": 0.18
@@ -9241,12 +9241,12 @@
         "opp": "PIT"
       },
       "stats": {
-        "fpts": 7.0,
-        "pa": 16.0,
-        "yds_agn": 350.66,
-        "sack": 0.71,
-        "int": 0.74,
-        "fr": 0.54,
+        "fpts": 7.37,
+        "pa": 15.5,
+        "yds_agn": 357.29,
+        "sack": 0.8,
+        "int": 0.83,
+        "fr": 0.52,
         "td": 0.22
       }
     },
@@ -9343,12 +9343,12 @@
         "opp": "CIN"
       },
       "stats": {
-        "fpts": 5.97,
+        "fpts": 5.94,
         "pa": 23.0,
-        "yds_agn": 360.92,
-        "sack": 2.24,
-        "int": 0.56,
-        "fr": 0.52,
+        "yds_agn": 359.59,
+        "sack": 2.21,
+        "int": 0.55,
+        "fr": 0.53,
         "td": 0.17
       }
     },
@@ -9403,23 +9403,6 @@
         "td": 0.16
       }
     },
-    "new york giants d/st_dst": {
-      "info": {
-        "player": "New York Giants D/ST",
-        "position": "DST",
-        "team": "NYG",
-        "opp": "SEA"
-      },
-      "stats": {
-        "fpts": 5.38,
-        "pa": 24.5,
-        "yds_agn": 331.48,
-        "sack": 1.96,
-        "int": 0.81,
-        "fr": 0.36,
-        "td": 0.14
-      }
-    },
     "pittsburgh d/st_dst": {
       "info": {
         "player": "Pittsburgh D/ST",
@@ -9428,30 +9411,30 @@
         "opp": "JAC"
       },
       "stats": {
-        "fpts": 5.11,
-        "pa": 22.5,
-        "yds_agn": 329.6,
-        "sack": 1.68,
-        "int": 0.47,
+        "fpts": 5.56,
+        "pa": 22.0,
+        "yds_agn": 338.0,
+        "sack": 1.91,
+        "int": 0.53,
         "fr": 0.41,
         "td": 0.16
       }
     },
-    "miami d/st_dst": {
+    "new york giants d/st_dst": {
       "info": {
-        "player": "Miami D/ST",
+        "player": "New York Giants D/ST",
         "position": "DST",
-        "team": "MIA",
-        "opp": "CHI"
+        "team": "NYG",
+        "opp": "SEA"
       },
       "stats": {
-        "fpts": 5.08,
-        "pa": 28.0,
-        "yds_agn": 361.53,
-        "sack": 2.7,
-        "int": 0.55,
-        "fr": 0.57,
-        "td": 0.13
+        "fpts": 5.33,
+        "pa": 24.5,
+        "yds_agn": 330.45,
+        "sack": 1.95,
+        "int": 0.81,
+        "fr": 0.34,
+        "td": 0.14
       }
     },
     "green bay d/st_dst": {
@@ -9486,6 +9469,23 @@
         "int": 0.5,
         "fr": 0.25,
         "td": 0.16
+      }
+    },
+    "miami d/st_dst": {
+      "info": {
+        "player": "Miami D/ST",
+        "position": "DST",
+        "team": "MIA",
+        "opp": "CHI"
+      },
+      "stats": {
+        "fpts": 4.96,
+        "pa": 28.5,
+        "yds_agn": 361.8,
+        "sack": 2.69,
+        "int": 0.55,
+        "fr": 0.57,
+        "td": 0.11
       }
     },
     "new york jets d/st_dst": {
@@ -9564,11 +9564,11 @@
         "opp": "KC"
       },
       "stats": {
-        "fpts": 3.63,
+        "fpts": 3.6,
         "pa": 25.5,
-        "yds_agn": 379.91,
-        "sack": 0.92,
-        "int": 0.66,
+        "yds_agn": 378.54,
+        "sack": 0.91,
+        "int": 0.65,
         "fr": 0.23,
         "td": 0.15
       }
