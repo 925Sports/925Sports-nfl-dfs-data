@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T14:24:25.537361Z",
+  "updated": "2026-12-13T14:39:25.317084Z",
   "slateId": "WEEKLY",
   "players": {
     "jared goff_qb": {
@@ -9200,23 +9200,6 @@
         "td": 0.15
       }
     },
-    "cleveland d/st_dst": {
-      "info": {
-        "player": "Cleveland D/ST",
-        "position": "DST",
-        "team": "CLE",
-        "opp": "ATL"
-      },
-      "stats": {
-        "fpts": 8.28,
-        "pa": 16.0,
-        "yds_agn": 320.27,
-        "sack": 1.99,
-        "int": 0.76,
-        "fr": 0.55,
-        "td": 0.21
-      }
-    },
     "denver d/st_dst": {
       "info": {
         "player": "Denver D/ST",
@@ -9234,21 +9217,21 @@
         "td": 0.18
       }
     },
-    "atlanta d/st_dst": {
+    "cleveland d/st_dst": {
       "info": {
-        "player": "Atlanta D/ST",
+        "player": "Cleveland D/ST",
         "position": "DST",
-        "team": "ATL",
-        "opp": "CLE"
+        "team": "CLE",
+        "opp": "ATL"
       },
       "stats": {
-        "fpts": 7.87,
-        "pa": 19.5,
-        "yds_agn": 314.29,
-        "sack": 2.44,
-        "int": 0.94,
-        "fr": 0.51,
-        "td": 0.18
+        "fpts": 8.11,
+        "pa": 16.5,
+        "yds_agn": 321.0,
+        "sack": 2.01,
+        "int": 0.77,
+        "fr": 0.55,
+        "td": 0.21
       }
     },
     "philadelphia d/st_dst": {
@@ -9266,6 +9249,23 @@
         "int": 0.97,
         "fr": 0.69,
         "td": 0.19
+      }
+    },
+    "atlanta d/st_dst": {
+      "info": {
+        "player": "Atlanta D/ST",
+        "position": "DST",
+        "team": "ATL",
+        "opp": "CLE"
+      },
+      "stats": {
+        "fpts": 7.76,
+        "pa": 20.0,
+        "yds_agn": 315.08,
+        "sack": 2.46,
+        "int": 0.94,
+        "fr": 0.51,
+        "td": 0.18
       }
     },
     "carolina d/st_dst": {
@@ -9370,23 +9370,6 @@
         "td": 0.17
       }
     },
-    "buffalo d/st_dst": {
-      "info": {
-        "player": "Buffalo D/ST",
-        "position": "DST",
-        "team": "BUF",
-        "opp": "GB"
-      },
-      "stats": {
-        "fpts": 6.21,
-        "pa": 24.0,
-        "yds_agn": 372.36,
-        "sack": 2.3,
-        "int": 0.78,
-        "fr": 0.51,
-        "td": 0.15
-      }
-    },
     "kansas city d/st_dst": {
       "info": {
         "player": "Kansas City D/ST",
@@ -9402,6 +9385,23 @@
         "int": 0.59,
         "fr": 0.5,
         "td": 0.16
+      }
+    },
+    "buffalo d/st_dst": {
+      "info": {
+        "player": "Buffalo D/ST",
+        "position": "DST",
+        "team": "BUF",
+        "opp": "GB"
+      },
+      "stats": {
+        "fpts": 6.05,
+        "pa": 24.5,
+        "yds_agn": 366.39,
+        "sack": 2.27,
+        "int": 0.77,
+        "fr": 0.54,
+        "td": 0.15
       }
     },
     "new england d/st_dst": {
@@ -9506,40 +9506,6 @@
         "td": 0.14
       }
     },
-    "miami d/st_dst": {
-      "info": {
-        "player": "Miami D/ST",
-        "position": "DST",
-        "team": "MIA",
-        "opp": "CHI"
-      },
-      "stats": {
-        "fpts": 5.08,
-        "pa": 28.5,
-        "yds_agn": 369.75,
-        "sack": 2.77,
-        "int": 0.56,
-        "fr": 0.58,
-        "td": 0.12
-      }
-    },
-    "green bay d/st_dst": {
-      "info": {
-        "player": "Green Bay D/ST",
-        "position": "DST",
-        "team": "GB",
-        "opp": "BUF"
-      },
-      "stats": {
-        "fpts": 5.05,
-        "pa": 26.5,
-        "yds_agn": 394.17,
-        "sack": 1.79,
-        "int": 0.83,
-        "fr": 0.48,
-        "td": 0.14
-      }
-    },
     "tampa bay d/st_dst": {
       "info": {
         "player": "Tampa Bay D/ST",
@@ -9574,6 +9540,23 @@
         "td": 0.15
       }
     },
+    "miami d/st_dst": {
+      "info": {
+        "player": "Miami D/ST",
+        "position": "DST",
+        "team": "MIA",
+        "opp": "CHI"
+      },
+      "stats": {
+        "fpts": 4.92,
+        "pa": 28.5,
+        "yds_agn": 363.73,
+        "sack": 2.69,
+        "int": 0.55,
+        "fr": 0.55,
+        "td": 0.12
+      }
+    },
     "washington d/st_dst": {
       "info": {
         "player": "Washington D/ST",
@@ -9606,6 +9589,23 @@
         "int": 0.78,
         "fr": 0.45,
         "td": 0.13
+      }
+    },
+    "green bay d/st_dst": {
+      "info": {
+        "player": "Green Bay D/ST",
+        "position": "DST",
+        "team": "GB",
+        "opp": "BUF"
+      },
+      "stats": {
+        "fpts": 4.82,
+        "pa": 27.0,
+        "yds_agn": 384.75,
+        "sack": 1.76,
+        "int": 0.82,
+        "fr": 0.45,
+        "td": 0.14
       }
     },
     "tennessee d/st_dst": {
