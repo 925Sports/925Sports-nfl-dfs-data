@@ -18815,6 +18815,8 @@
         }
         function renderSiteUi() {
             document.querySelectorAll('#siteSeg button').forEach(b => b.classList.toggle('active', b.dataset.site === window._site));
+            const cap = siteSalaryCap();
+            ['minSalarySlider', 'maxSalarySlider', 'minSalaryInput', 'maxSalaryInput'].forEach(id => { const el = document.getElementById(id); if (el && Number(el.max) !== cap) el.max = cap; });
             const dl = document.getElementById('downloadCsvBtn');
             if (dl) dl.textContent = window._site === 'fd' ? '⬇ Download CSV (FanDuel Upload)' : '⬇ Download CSV (DK Upload)';
             document.body.classList.toggle('site-fd', window._site === 'fd');
