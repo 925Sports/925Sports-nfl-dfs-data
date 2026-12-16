@@ -5062,7 +5062,7 @@
                 lookupExposurePct(maxExposures, p, 100),
                 (Number(maxExposure) || 1) * 100 + (Number(window._fillMaxBump) || 0)
             );
-            const allowed = Math.floor((Math.max(0, pct) / 100) * Math.max(1, numLineups) + 1e-9);
+            const allowed = pct > 0 ? Math.max(1, Math.floor((pct / 100) * Math.max(1, numLineups) + 1e-9)) : 0;
             const used = playerCounts
                 ? (playerCounts[p.displayName] || playerCounts[p.baseName] || playerCounts[p.name] || 0)
                 : 0;
@@ -9092,8 +9092,9 @@
             updateSalaryRangeTrack();
             document.getElementById('minOwnershipSlider').value = minTotalOwnership;
             document.getElementById('maxOwnershipSlider').value = maxTotalOwnership;
-            document.getElementById('maxOwnershipSlider').max = maxTotalOwnership;
-            document.getElementById('minOwnershipSlider').max = maxTotalOwnership;
+            // Keep the full 0–500% range available (was capped at the slate default, 300 on Classic)
+            document.getElementById('maxOwnershipSlider').max = 500;
+            document.getElementById('minOwnershipSlider').max = 500;
             document.getElementById('ownershipRangeValue').textContent = `${minTotalOwnership}% – ${maxTotalOwnership}%`;
             updateSalaryRangeTrack();
             updateOwnershipRangeTrack();
@@ -9416,12 +9417,14 @@
         function setSalaryFromInputs() {
             let minV = Math.round((parseInt(document.getElementById('minSalaryInput').value) || 0) / 100) * 100;
             let maxV = Math.round((parseInt(document.getElementById('maxSalaryInput').value) || 50000) / 100) * 100;
-            minV = Math.max(0, Math.min(50000, minV));
-            maxV = Math.max(0, Math.min(50000, maxV));
+            const capV = (typeof siteSalaryCap === 'function') ? siteSalaryCap() : 50000;
+            minV = Math.max(0, Math.min(capV, minV));
+            maxV = Math.max(0, Math.min(capV, maxV));
             if (minV > maxV) [minV, maxV] = [maxV, minV];
             minSalary = minV;
             maxSalary = maxV;
-            if (isShowdown) applyShowdownCptOwnership(allSlatePlayers);
+            // was another "isShowdown is not defined" ReferenceError
+            if (isShowdownSlateName(selectedSlate)) applyShowdownCptOwnership(allSlatePlayers);
             document.getElementById('minSalarySlider').value = minSalary;
             document.getElementById('maxSalarySlider').value = maxSalary;
             document.getElementById('minSalaryInput').value = minSalary;
@@ -9430,10 +9433,12 @@
         }
 
         function setSalaryLeftover(leftover) {
-            maxSalary = 50000;
+            // Was a ReferenceError ("isShowdown is not defined") that aborted every
+            // preset calling this halfway through.
+            maxSalary = (typeof siteSalaryCap === 'function') ? siteSalaryCap() : 50000;
             minSalary = Math.max(0, maxSalary - (leftover || 0));
             minSalary = Math.round(minSalary / 100) * 100;
-            if (isShowdown) applyShowdownCptOwnership(allSlatePlayers);
+            if (isShowdownSlateName(selectedSlate)) applyShowdownCptOwnership(allSlatePlayers);
             document.getElementById('minSalarySlider').value = minSalary;
             document.getElementById('maxSalarySlider').value = maxSalary;
             document.getElementById('minSalaryInput').value = minSalary;
@@ -9861,8 +9866,9 @@
             activePreset = type;
 
             const setOwn = (min, max) => {
-                document.getElementById('minOwnershipSlider').value = min;
-                document.getElementById('maxOwnershipSlider').value = max;
+                const b = (typeof scaleOwnBandForSlate === 'function') ? scaleOwnBandForSlate(min, max) : { min, max };
+                document.getElementById('minOwnershipSlider').value = b.min;
+                document.getElementById('maxOwnershipSlider').value = b.max;
                 updateOwnershipRange();
             };
             const setCount = (n) => {
@@ -11642,7 +11648,9 @@
                     ? cptUsedCount(player)
                     : maxInfo.used;
                 const effectiveMax = Math.max(lookupExposurePct(minExposures, player, 0) || 0, Math.min(maxInfo.pct, relaxedMax * 100));
-                const maxAllowed = Math.floor(effectiveMax / 100 * numLineups + 1e-9);
+                // Any player with max > 0 may appear at least once; floor(32% x 3) = 0 used
+                // to make every small run of a 150-max preset infeasible.
+                const maxAllowed = effectiveMax > 0 ? Math.max(1, Math.floor(effectiveMax / 100 * numLineups + 1e-9)) : 0;
                 if (usedNow >= maxAllowed && !(isShowdown && isShowdownCaptain(player) && cptExposurePct(player) > 0 && usedNow < Math.max(1, minReq))) return;
 
                 // Objective: points with optional leverage penalty
@@ -12686,6 +12694,7 @@
         function applyConstraintFixes(warnings) {
             const fixes = new Set((warnings || []).map(w => w.fix).filter(Boolean));
             const actions = [];
+            if (typeof applyFeasibilityFixes === 'function') applyFeasibilityFixes(warnings, actions);
             const isShowdown = isShowdownSlateName(selectedSlate);
 
             if (fixes.has('clearGroups') || fixes.has('widenOwnershipAndClearGroups') || fixes.has('simplifyLayers')) {
@@ -12804,31 +12813,41 @@
                 const modal = document.createElement('div');
                 modal.id = 'constraintWarnModal';
                 modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;';
-                const high = warnings.filter(w => w.level === 'high').length;
+                const high = warnings.filter(w => w.level === 'high' || w.level === 'block').length;
+                const blocks = warnings.filter(w => w.level === 'block').length;
                 const hasFixes = warnings.some(w => w.fix);
                 modal.innerHTML = `
                     <div style="background:var(--card-bg);color:var(--text-color);border-radius:12px;max-width:560px;width:100%;padding:1.25rem;border:1px solid var(--border-color);box-shadow:var(--shadow);">
-                        <h3 style="margin:0 0 0.5rem;color:${high ? 'var(--warning)' : 'var(--brand-teal)'};">⚠️ Constraint overlap detected</h3>
+                        <h3 style="margin:0 0 0.5rem;color:${high ? 'var(--warning)' : 'var(--brand-teal)'};">${blocks ? '⛔ These settings cannot build a lineup' : '⚠️ Constraint overlap detected'}</h3>
                         <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--muted);">These rules may be asking for the same thing twice (or fighting each other). That often returns 0 lineups on Showdown.</p>
                         <div style="max-height:280px;overflow:auto;margin-bottom:0.85rem;">
-                            ${warnings.map(w => `
-                                <div style="padding:0.55rem 0.65rem;margin-bottom:0.4rem;border-radius:8px;background:${w.level==='high'?'rgba(245,158,11,0.12)':'rgba(35,115,116,0.08)'};border:1px solid ${w.level==='high'?'rgba(245,158,11,0.35)':'var(--border-color)'};">
+                            ${warnings.map((w, wi) => `
+                                <div style="padding:0.55rem 0.65rem;margin-bottom:0.4rem;border-radius:8px;background:${(w.level==='high'||w.level==='block')?'rgba(245,158,11,0.12)':'rgba(35,115,116,0.08)'};border:1px solid ${w.level==='high'?'rgba(245,158,11,0.35)':'var(--border-color)'};">
                                     <div style="font-weight:700;font-size:0.85rem;">${w.title}</div>
                                     <div style="font-size:0.8rem;color:var(--muted);margin-top:0.2rem;">${w.detail}</div>
                                     ${w.suggestion ? `<div style="font-size:0.78rem;margin-top:0.35rem;color:var(--brand-teal);"><strong>Suggested:</strong> ${w.suggestion}</div>` : ''}
+                                    ${w.fix ? `<button type="button" class="ghost cw-fix-one" data-wi="${wi}" style="margin-top:0.4rem;font-size:0.78rem;padding:0.3rem 0.6rem;min-height:36px;">Fix this &amp; run</button>` : ''}
                                 </div>
                             `).join('')}
                         </div>
                         <p style="font-size:0.8rem;margin:0 0 0.85rem;color:var(--muted);">Tip: one preset + a few exposure tiers beats Groups + ownership band + K/DST + forces all at once.</p>
                         <div style="display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;">
                             <button class="ghost" id="cwCancel">Cancel</button>
-                            <button class="primary" id="cwProceed">Run anyway</button>
+                            <button class="primary" id="cwProceed" title="Runs with your settings; if they come up short the optimizer relaxes them step by step and logs each step">${blocks ? 'Run anyway (auto-relax)' : 'Run anyway'}</button>
                             ${hasFixes ? `<button class="primary" id="cwFix" style="background:var(--brand-teal);border-color:var(--brand-teal);">Apply suggested fixes</button>` : ''}
                         </div>
                     </div>`;
                 document.body.appendChild(modal);
                 modal.querySelector('#cwCancel').onclick = () => { modal.remove(); resolve({ proceed: false }); };
                 modal.querySelector('#cwProceed').onclick = () => { modal.remove(); resolve({ proceed: true }); };
+                modal.querySelectorAll('.cw-fix-one').forEach(b => {
+                    b.onclick = () => {
+                        const w = warnings[Number(b.dataset.wi)];
+                        const actions = applyConstraintFixes([w]);
+                        modal.remove();
+                        resolve({ proceed: false, fixed: true, actions });
+                    };
+                });
                 const fixBtn = modal.querySelector('#cwFix');
                 if (fixBtn) {
                     fixBtn.onclick = () => {
@@ -13861,14 +13880,18 @@
                 return;
             }
 
-            const warnings = collectConstraintWarnings();
+            const feasIssues = (typeof feasibilityCheck === 'function') ? feasibilityCheck() : [];
+            const warnings = [...feasIssues, ...collectConstraintWarnings()];
             if (warnings.length) {
                 const result = await showConstraintWarningModal(warnings);
                 if (result && result.fixed) {
-                    const msg = (result.actions && result.actions.length)
-                        ? ('Applied fixes:\n• ' + result.actions.join('\n• ') + '\n\nReview the pool/settings, then click Run Optimizer again.')
-                        : 'Suggested fixes applied. Review settings, then click Run Optimizer again.';
-                    alert(msg);
+                    const acts = (result.actions && result.actions.length) ? result.actions : ['Suggested fixes applied'];
+                    window._preRunNotes = acts.map(a => 'Fixed before run: ' + a);
+                    // One click = fix and go. Re-check once; if something still blocks, the modal shows again.
+                    if (!window._fixRerun) {
+                        window._fixRerun = true;
+                        try { return await runLineupGeneration(); } finally { window._fixRerun = false; }
+                    }
                     return;
                 }
                 if (!result || !result.proceed) return;
@@ -13877,8 +13900,8 @@
             abortLineupGeneration = false;
 
             const isShowdown = isShowdownSlateName(selectedSlate);
-            const forceQBStack = !isShowdown && document.getElementById('autoStack').checked;
-            const forceShowdownStack = isShowdown && document.getElementById('showdownAutoStack').checked;
+            let forceQBStack = !isShowdown && document.getElementById('autoStack').checked;
+            let forceShowdownStack = isShowdown && document.getElementById('showdownAutoStack').checked;
             updateLineupTableHeaders(isShowdown);
 
             window._genPool = buildGenPool(isShowdown);
@@ -13922,6 +13945,8 @@
             generatedLineups = [];
             lineupChecked = new Set();
             logMessages = [];
+            if (window._preRunNotes && window._preRunNotes.length) { logMessages.push(...window._preRunNotes); window._preRunNotes = []; }
+            if (window._presetOwnScaleNote) logMessages.push(window._presetOwnScaleNote);
 
             // Prepare stacks
             const stacks = [];
@@ -14053,7 +14078,7 @@
                         if (allowGreedy) {
                             const fb = greedyBuildLineup(isShowdown, lineupSet, playerCounts, group)
                                 || (typeof swapFillLineup === 'function' ? swapFillLineup(isShowdown, lineupSet, playerCounts) : null);
-                            if (fb && validLineup(fb) && (!isShowdown || sdLineupOk(fb))) {
+                            if (fb && validLineup(fb) && (!isShowdown || sdLineupOk(fb)) && ownBandOk(fb)) {
                                 generatedLineups.push(fb);
                                 updatePlayerCounts(fb, playerCounts, isShowdown);
                                 updateProgress((generatedLineups.length / numLineups) * 100, `${label} · ${generatedLineups.length}/${numLineups}`);
@@ -14192,7 +14217,7 @@
                         const fb = (isShowdown ? mutateShowdownLineup(true, lineupSet, playerCounts) : null)
                             || (typeof swapFillLineup === 'function' ? swapFillLineup(isShowdown, lineupSet, playerCounts) : null)
                             || greedyBuildLineup(isShowdown, lineupSet, playerCounts);
-                        if (fb && validLineup(fb)) {
+                        if (fb && validLineup(fb) && ownBandOk(fb)) {
                             generatedLineups.push(fb);
                             updatePlayerCounts(fb, playerCounts, isShowdown);
                             fails = 0;
@@ -14200,6 +14225,36 @@
                         }
                     }
                 }
+            }
+
+            // Relaxation ladder: when the strict pass comes up short, loosen one rule at
+            // a time (ownership band -> group minimums -> auto stack) and say so in the log.
+            const _bandBefore = [minTotalOwnership, maxTotalOwnership];
+            if (generatedLineups.length < numLineups && !abortLineupGeneration && stillHaveBudget()) {
+                const ladder = [];
+                if (minTotalOwnership > 0 || maxTotalOwnership < 500) ladder.push(() => {
+                    const lo = minTotalOwnership, hi = maxTotalOwnership, pad = Math.max(40, Math.round((hi - lo) * 0.5));
+                    let nLo = Math.max(0, lo - pad), nHi = Math.min(500, hi + pad);
+                    const r = window._lastReach;
+                    if (r && r.ok) { nLo = Math.min(nLo, Math.max(0, Math.floor(r.max) - 30)); nHi = Math.max(nHi, Math.ceil(r.min) + 30); }
+                    minTotalOwnership = nLo; maxTotalOwnership = nHi;
+                    return 'ownership band ' + lo + '–' + hi + '% widened to ' + nLo + '–' + nHi + '%';
+                });
+                if ((groupList || []).length) ladder.push(() => { window._softGroups = true; return 'group minimums made soft (preferred, not required)'; });
+                if (forceQBStack || forceShowdownStack) ladder.push(() => { forceQBStack = false; forceShowdownStack = false; return 'auto QB stack requirement dropped'; });
+                if (minTotalOwnership > 0 || maxTotalOwnership < 500) ladder.push(() => { minTotalOwnership = 0; maxTotalOwnership = 500; return 'ownership band opened to 0–500%'; });
+                for (const step of ladder) {
+                    if (generatedLineups.length >= numLineups || abortLineupGeneration || !stillHaveBudget()) break;
+                    const before = generatedLineups.length;
+                    const what = step();
+                    let f = 0;
+                    while (generatedLineups.length < numLineups && f < 6 && stillHaveBudget()) {
+                        const got = await trySolve({ label: 'Relaxed', tempMin: minSalary, rand: globalRand });
+                        if (got) f = 0; else f++;
+                    }
+                    logMessages.push('⚠️ Relaxed: ' + what + ' → +' + (generatedLineups.length - before) + ' lineups');
+                }
+                window._softGroups = false;
             }
 
             if (generatedLineups.length < numLineups && !abortLineupGeneration && stillHaveBudget()) {
@@ -14285,6 +14340,9 @@
                 }
             }
             generatedLineups.forEach(tagLineupQuality);
+            if (minTotalOwnership !== _bandBefore[0] || maxTotalOwnership !== _bandBefore[1]) {
+                minTotalOwnership = _bandBefore[0]; maxTotalOwnership = _bandBefore[1];
+            }
 
             if (!stillHaveBudget() && !abortLineupGeneration) {
                 if (totalAttempts >= MAX_TOTAL_ATTEMPTS)
@@ -18279,6 +18337,307 @@
             const out = _updateSlateBase(value, opts);
             try { renderOwnershipSource(); } catch (e) {}
             return out;
+        };
+
+
+        // ---- Presets: pre-run feasibility check, slate-aware ownership bands, relaxation ----
+        function siteSalaryCap() { return window._site === 'fd' ? 60000 : 50000; }
+        const FEAS_UNIT = 100; // salaries are multiples of $100 on DK and FD
+
+        function feasPool(isSd) {
+            try { window._genPool = buildGenPool(isSd); } catch (e) {}
+            const src = (typeof genPool === 'function' ? genPool() : filteredData) || [];
+            return src.filter(r => r && !deselectedPlayers.has(r.displayName) && Number(r.projectedFP) > 0
+                && Number(r.salary) > 0 && !(lookupExposurePct(maxExposures, r, 100) <= 0));
+        }
+        function feasPos(p) {
+            return String(p.Position || (p.positions || [])[0] || '').split('/')[0].replace('DEF', 'DST');
+        }
+        // Exact-k knapsack over salary: min/max total ownership for each salary total.
+        function feasKnap(players, k, capU) {
+            const W = capU + 1, INF = 1e9;
+            const mn = new Float64Array((k + 1) * W).fill(INF), mx = new Float64Array((k + 1) * W).fill(-INF);
+            mn[0] = 0; mx[0] = 0;
+            for (const p of players) {
+                const w = Math.round(p.salary / FEAS_UNIT), o = p.own;
+                if (w > capU) continue;
+                for (let j = Math.min(k, players.length); j >= 1; j--) {
+                    const a = (j - 1) * W, b = j * W;
+                    for (let s = capU; s >= w; s--) {
+                        const lo = mn[a + s - w], hi = mx[a + s - w];
+                        if (lo < INF && lo + o < mn[b + s]) mn[b + s] = lo + o;
+                        if (hi > -INF && hi + o > mx[b + s]) mx[b + s] = hi + o;
+                    }
+                }
+            }
+            return { mn: mn.slice(k * W, (k + 1) * W), mx: mx.slice(k * W, (k + 1) * W) };
+        }
+        function feasConv(A, B, capU) {
+            const W = capU + 1, INF = 1e9;
+            const mn = new Float64Array(W).fill(INF), mx = new Float64Array(W).fill(-INF);
+            for (let s = 0; s < W; s++) {
+                if (A.mn[s] >= INF) continue;
+                for (let t = 0; s + t < W; t++) {
+                    if (B.mn[t] >= INF) continue;
+                    const lo = A.mn[s] + B.mn[t], hi = A.mx[s] + B.mx[t];
+                    if (lo < mn[s + t]) mn[s + t] = lo;
+                    if (hi > mx[s + t]) mx[s + t] = hi;
+                }
+            }
+            return { mn, mx };
+        }
+        function feasSummarize(T, minU, capU, baseOwn, baseU) {
+            const INF = 1e9;
+            let lo = INF, hi = -INF, any = false, maxSal = -1, minSal = -1;
+            for (let s = 0; s <= capU - baseU; s++) {
+                if (T.mn[s] >= INF) continue;
+                const tot = s + baseU;
+                if (minSal < 0) minSal = tot;
+                maxSal = tot;
+                if (tot < minU) continue;
+                any = true;
+                lo = Math.min(lo, T.mn[s] + baseOwn);
+                hi = Math.max(hi, T.mx[s] + baseOwn);
+            }
+            return { ok: any, min: any ? lo : null, max: any ? hi : null, maxSalary: maxSal >= 0 ? maxSal * FEAS_UNIT : null, minSalary: minSal >= 0 ? minSal * FEAS_UNIT : null };
+        }
+        // Reachable total-ownership range for legal lineups inside the salary window.
+        // Respects forced players; ignores stacks/groups/exposure (so it is a
+        // necessary condition, not a guarantee).
+        function reachableOwnership(opts = {}) {
+            const isSd = isShowdownSlateName(selectedSlate);
+            const pool = (opts.pool || feasPool(isSd)).map(p => ({ ...p, own: Math.max(0, Number(p.ownership) || 0) }));
+            const cap = opts.cap || maxSalary || siteSalaryCap();
+            const capU = Math.floor(cap / FEAS_UNIT);
+            const minU = Math.ceil((opts.minSalary != null ? opts.minSalary : minSalary || 0) / FEAS_UNIT);
+            const forcedNames = new Set(opts.ignoreForced ? [] : [...(forcedPlayers || []), ...(corePlayers || [])]);
+            const merge = (acc, r) => {
+                if (!r.ok) return acc;
+                if (!acc.ok) return { ...r };
+                return { ok: true, min: Math.min(acc.min, r.min), max: Math.max(acc.max, r.max),
+                    maxSalary: Math.max(acc.maxSalary, r.maxSalary), minSalary: Math.min(acc.minSalary, r.minSalary) };
+            };
+            let best = { ok: false, min: null, max: null, maxSalary: null, minSalary: null };
+            if (isSd) {
+                const caps = pool.filter(p => p.slotType === 'Captain');
+                const flex = pool.filter(p => p.slotType !== 'Captain');
+                let capList = caps;
+                if (!opts.ignoreForced && buildAroundCpt) capList = caps.filter(c => c.displayName === buildAroundCpt);
+                const forcedFlex = flex.filter(p => forcedNames.has(p.displayName));
+                const fBase = forcedFlex.reduce((a, p) => a + p.own, 0);
+                const fU = forcedFlex.reduce((a, p) => a + Math.round(p.salary / FEAS_UNIT), 0);
+                if (forcedFlex.length > 5) return { ...best, reason: 'forced' };
+                // group captains by salary-bucket+team to limit work on big pools
+                capList.slice(0, 40).forEach(c => {
+                    const rest = flex.filter(p => p.baseName !== c.baseName && !forcedNames.has(p.displayName));
+                    const K = feasKnap(rest, 5 - forcedFlex.length, capU);
+                    const baseU = Math.round(c.salary / FEAS_UNIT) + fU;
+                    if (baseU > capU) return;
+                    best = merge(best, feasSummarize(K, minU, capU, c.own + fBase, baseU));
+                });
+                return best;
+            }
+            const byPos = { QB: [], RB: [], WR: [], TE: [], DST: [] };
+            const forced = { QB: [], RB: [], WR: [], TE: [], DST: [] };
+            pool.forEach(p => { const k = feasPos(p); if (!byPos[k]) return; (forcedNames.has(p.displayName) ? forced : byPos)[k].push(p); });
+            const flexPos = (typeof selectedFlexPositions !== 'undefined' && selectedFlexPositions.length) ? selectedFlexPositions : ['RB', 'WR', 'TE'];
+            const options = [];
+            if (flexPos.includes('RB')) options.push({ QB: 1, RB: 3, WR: 3, TE: 1, DST: 1 });
+            if (flexPos.includes('WR')) options.push({ QB: 1, RB: 2, WR: 4, TE: 1, DST: 1 });
+            if (flexPos.includes('TE')) options.push({ QB: 1, RB: 2, WR: 3, TE: 2, DST: 1 });
+            const knapCache = {};
+            options.forEach(need => {
+                let baseOwn = 0, baseU = 0, okOpt = true;
+                const left = {};
+                Object.keys(need).forEach(pos => {
+                    left[pos] = need[pos] - forced[pos].length;
+                    if (left[pos] < 0) okOpt = false;
+                    forced[pos].forEach(p => { baseOwn += p.own; baseU += Math.round(p.salary / FEAS_UNIT); });
+                });
+                if (!okOpt || baseU > capU) return;
+                let T = null;
+                for (const pos of ['QB', 'RB', 'WR', 'TE', 'DST']) {
+                    const key = pos + left[pos];
+                    const K = knapCache[key] || (knapCache[key] = feasKnap(byPos[pos], left[pos], capU - baseU));
+                    T = T ? feasConv(T, K, capU - baseU) : K;
+                }
+                best = merge(best, feasSummarize(T, minU, capU, baseOwn, baseU));
+            });
+            return best;
+        }
+
+        function feasibilityCheck() {
+            const out = [];
+            if (!selectedSlate) return out;
+            const isSd = isShowdownSlateName(selectedSlate);
+            const pool = feasPool(isSd);
+            const cap = maxSalary || siteSalaryCap();
+            const rosterN = isSd ? 6 : 9;
+            const fmt$ = (n) => '$' + Math.round(n).toLocaleString();
+            // 1) position depth
+            if (isSd) {
+                const c = pool.filter(p => p.slotType === 'Captain').length, f = pool.filter(p => p.slotType !== 'Captain').length;
+                if (c < 1 || f < 5) out.push({ level: 'block', title: 'Not enough players in the pool', detail: 'Showdown needs at least 1 CPT and 5 FLEX options; the pool has ' + c + ' CPT / ' + f + ' FLEX after exclusions.', fix: 'restorePool', suggestion: 'Re-include excluded players.' });
+            } else {
+                const n = { QB: 0, RB: 0, WR: 0, TE: 0, DST: 0 };
+                pool.forEach(p => { const k = feasPos(p); if (k in n) n[k]++; });
+                const need = { QB: 1, RB: 2, WR: 3, TE: 1, DST: 1 };
+                const short = Object.keys(need).filter(k => n[k] < need[k]);
+                if (short.length || (n.RB + n.WR + n.TE) < 7) {
+                    out.push({ level: 'block', title: 'Not enough players at ' + (short.join(', ') || 'FLEX'), detail: 'Pool after exclusions: ' + Object.entries(n).map(([k, v]) => v + ' ' + k).join(', ') + '. A Classic lineup needs QB, 2 RB, 3 WR, TE, FLEX and DST.', fix: 'restorePool', suggestion: 'Re-include excluded players (or turn off "Exclude injured").' });
+                }
+            }
+            if (out.length) return out;
+
+            // 2) locked salary
+            const forcedNames = new Set([...(forcedPlayers || []), ...(corePlayers || [])]);
+            const locked = pool.filter(p => forcedNames.has(p.displayName));
+            const lockedSal = locked.reduce((a, p) => a + Number(p.salary || 0), 0);
+            if (locked.length) {
+                const cheap = pool.filter(p => !forcedNames.has(p.displayName)).map(p => Number(p.salary)).sort((a, b) => a - b);
+                const fill = cheap.slice(0, Math.max(0, rosterN - locked.length)).reduce((a, b) => a + b, 0);
+                if (lockedSal + fill > cap) out.push({ level: 'block', title: 'Locked players cost too much', detail: locked.length + ' forced/core players cost ' + fmt$(lockedSal) + '; even the cheapest fill puts the lineup at ' + fmt$(lockedSal + fill) + ' (cap ' + fmt$(cap) + ').', fix: 'trimForces', suggestion: 'Keep at most 2 forced players.' });
+            }
+            // 3) salary + ownership reachability
+            const reach = reachableOwnership({ pool });
+            window._lastReach = reach;
+            if (!reach.ok) {
+                const loose = reachableOwnership({ pool, minSalary: 0 });
+                if (loose.ok && loose.maxSalary != null && loose.maxSalary < minSalary) {
+                    out.push({ level: 'block', title: 'Min salary is out of reach', detail: 'The richest legal lineup from this pool spends ' + fmt$(loose.maxSalary) + ', but min salary is ' + fmt$(minSalary) + '.', fix: 'setMinSalary', fixArgs: { min: Math.max(0, Math.floor((loose.maxSalary - 500) / 100) * 100) }, suggestion: 'Lower min salary to ' + fmt$(Math.max(0, Math.floor((loose.maxSalary - 500) / 100) * 100)) + '.' });
+                } else if (!locked.length) {
+                    out.push({ level: 'block', title: 'No legal lineup under the cap', detail: 'No ' + rosterN + '-man lineup from this pool fits between ' + fmt$(minSalary) + ' and ' + fmt$(cap) + '.', fix: 'restorePool', suggestion: 'Re-include players or lower min salary.' });
+                }
+            } else {
+                const hasOwn = pool.some(p => Number(p.ownership) > 0);
+                const lo = minTotalOwnership, hi = maxTotalOwnership;
+                const rMin = Math.floor(reach.min), rMax = Math.ceil(reach.max);
+                if (hasOwn && (lo > rMax || hi < rMin)) {
+                    const width = Math.max(30, hi - lo);
+                    let nMin, nMax;
+                    if (lo > rMax) { nMax = rMax; nMin = Math.max(rMin, nMax - width); }
+                    else { nMin = rMin; nMax = Math.min(500, nMin + width); }
+                    out.push({ level: 'block', title: 'Ownership band is impossible on this slate', detail: 'You asked for ' + lo + '–' + hi + '% total ownership; legal lineups here range ' + rMin + '–' + rMax + '%' + (isSd ? ' (CPT + 5 FLEX).' : '.'), fix: 'setOwnBand', fixArgs: { min: nMin, max: nMax }, suggestion: 'Use ' + nMin + '–' + nMax + '% instead.' });
+                } else if (hasOwn && Math.min(hi, rMax) - Math.max(lo, rMin) < 8) {
+                    out.push({ level: 'med', title: 'Ownership band barely overlaps this slate', detail: 'Band ' + lo + '–' + hi + '% vs reachable ' + rMin + '–' + rMax + '%. Only a sliver of lineups qualify.', fix: 'setOwnBand', fixArgs: { min: Math.max(0, Math.min(lo, rMax - 40)), max: Math.max(hi, Math.min(500, rMin + 40)) }, suggestion: 'Widen the band.' });
+                }
+            }
+            // 4) groups and stacks
+            const inPool = new Set(pool.map(p => p.displayName));
+            const inPoolBase = new Set(pool.map(p => p.baseName));
+            const has = (n) => inPool.has(n) || inPoolBase.has(String(n || '').replace(/\s*\((CPT|FLEX)\)\s*$/, ''));
+            (groupList || []).forEach((g, gi) => {
+                const avail = (g.players || []).filter(has).length;
+                const need = (g.type === 'min' || g.type === 'exact') ? (Number(g.numPlayers) || 0) : 0;
+                if (need > rosterN - (g.conditionPlayer ? 1 : 0)) {
+                    out.push({ level: 'block', title: 'Group ' + (gi + 1) + ' needs more slots than a lineup has', detail: 'It requires ' + need + ' players' + (g.conditionPlayer ? ' plus ' + g.conditionPlayer : '') + '; a lineup has ' + rosterN + '.', fix: 'dropGroup', fixArgs: { index: gi }, suggestion: 'Remove Group ' + (gi + 1) + '.' });
+                } else if (avail < need) {
+                    out.push({ level: 'block', title: 'Group ' + (gi + 1) + ' players are missing', detail: 'Needs ' + need + ' of [' + (g.players || []).join(', ') + '] but only ' + avail + ' are in the pool (injured, excluded or not on this slate).', fix: 'dropGroup', fixArgs: { index: gi }, suggestion: 'Remove Group ' + (gi + 1) + ' or re-include its players.' });
+                } else if (g.conditionPlayer && !has(g.conditionPlayer)) {
+                    out.push({ level: 'med', title: 'Group ' + (gi + 1) + ' anchor is not in the pool', detail: g.conditionPlayer + ' is excluded or not on this slate, so this group never triggers.', fix: 'dropGroup', fixArgs: { index: gi }, suggestion: 'Remove Group ' + (gi + 1) + '.' });
+                }
+            });
+            const badStacks = (stackList || []).filter(s => s && s.percentage && (!has(s.captain) || !has(s.receiver)));
+            if (badStacks.length) out.push({ level: 'block', title: badStacks.length + ' stack(s) use players not in the pool', detail: badStacks.map(s => s.captain + ' + ' + s.receiver).join('; '), fix: 'clearStacks', suggestion: 'Clear stacks and rebuild them for this slate.' });
+            // 5) min exposures
+            const mins = Object.entries(minExposures || {}).filter(([, v]) => Number(v) > 0);
+            const sumMin = mins.reduce((a, [, v]) => a + Number(v), 0);
+            if (sumMin / 100 > rosterN + 1e-9) {
+                out.push({ level: 'block', title: 'Min exposures add up to more than a full lineup', detail: 'Mins total ' + Math.round(sumMin) + '% = ' + (sumMin / 100).toFixed(1) + ' players per lineup; only ' + rosterN + ' fit.', fix: 'trimMinExposures', suggestion: 'Trim min exposures.' });
+            } else {
+                const byPos = {};
+                mins.forEach(([n, v]) => {
+                    const p = pool.find(x => x.displayName === n || x.baseName === n);
+                    if (!p) return;
+                    const k = isSd ? (p.slotType === 'Captain' ? 'CPT' : null) : (feasPos(p) === 'QB' || feasPos(p) === 'DST' ? feasPos(p) : null);
+                    if (k) byPos[k] = (byPos[k] || 0) + Number(v);
+                });
+                Object.entries(byPos).forEach(([k, v]) => {
+                    if (v > 100 + 1e-9) out.push({ level: 'block', title: 'Min exposures for ' + k + ' exceed 100%', detail: 'Only one ' + k + ' fits per lineup but mins add to ' + Math.round(v) + '%.', fix: 'trimMinExposures', suggestion: 'Lower ' + k + ' min exposures.' });
+                });
+            }
+            mins.forEach(([n, v]) => {
+                const mx = Number((maxExposures || {})[n]);
+                if (Number.isFinite(mx) && mx < Number(v)) out.push({ level: 'block', title: n + ': min exposure above max', detail: 'Min ' + v + '% > max ' + mx + '%.', fix: 'trimMinExposures', suggestion: 'Reset min exposures.' });
+            });
+            return out;
+        }
+
+        // One-click fixes for feasibility items (called from applyConstraintFixes)
+        function applyFeasibilityFixes(warnings, actions) {
+            const list = (warnings || []).filter(w => w && w.fix);
+            const drops = new Set();
+            list.forEach(w => {
+                const a = w.fixArgs || {};
+                if (w.fix === 'setOwnBand') {
+                    const mn = Math.max(0, Math.round(a.min)), mx = Math.min(500, Math.round(a.max));
+                    document.getElementById('minOwnershipSlider').value = mn;
+                    document.getElementById('maxOwnershipSlider').value = mx;
+                    updateOwnershipRange();
+                    actions.push('Ownership band set to ' + mn + '–' + mx + '%');
+                } else if (w.fix === 'setMinSalary') {
+                    minSalary = Math.max(0, Math.round(a.min / 100) * 100);
+                    const s = document.getElementById('minSalarySlider'), i = document.getElementById('minSalaryInput');
+                    if (s) s.value = minSalary; if (i) i.value = minSalary;
+                    try { updateSalaryRangeTrack(); } catch (e) {}
+                    actions.push('Min salary lowered to $' + minSalary.toLocaleString());
+                } else if (w.fix === 'dropGroup' && Number.isInteger(a.index)) {
+                    drops.add(a.index);
+                } else if (w.fix === 'clearStacks') {
+                    if ((stackList || []).length) { stackList = []; try { updateStackListDisplay(); } catch (e) {} actions.push('Cleared stacks'); }
+                } else if (w.fix === 'restorePool') {
+                    if (deselectedPlayers.size) { deselectedPlayers.clear(); actions.push('Re-included excluded players'); }
+                }
+            });
+            if (drops.size) {
+                groupList = (groupList || []).filter((g, i) => !drops.has(i));
+                try { updateGroupList(); } catch (e) {}
+                actions.push('Removed ' + drops.size + ' group(s)');
+            }
+        }
+
+        // Preset bands were tuned on big main slates. Shrink them when this slate
+        // cannot reach them (short slates, sparse ownership), keeping their shape.
+        function scaleOwnBandForSlate(lo, hi) {
+            window._presetOwnScaleNote = '';
+            if (!(hi < 400) || !selectedSlate) return { min: lo, max: hi };
+            let reach;
+            try { reach = reachableOwnership({ minSalary: Math.max(0, (maxSalary || siteSalaryCap()) - 3000), ignoreForced: true }); } catch (e) { return { min: lo, max: hi }; }
+            if (!reach || !reach.ok || !(reach.max > 0)) return { min: lo, max: hi };
+            const rMax = Math.floor(reach.max), rMin = Math.ceil(reach.min);
+            if (hi <= rMax && lo <= rMax * 0.85) return { min: lo, max: hi };
+            const f = Math.min(1, rMax / hi);
+            let nMin = Math.round(lo * f), nMax = Math.round(hi * f);
+            nMin = Math.max(0, Math.min(nMin, rMax - 15));
+            nMax = Math.max(nMax, Math.min(rMax, nMin + 30), rMin);
+            window._presetOwnScaleNote = 'Preset ownership ' + lo + '–' + hi + '% scaled to ' + nMin + '–' + nMax + '% (this slate reaches ' + rMin + '–' + rMax + '%).';
+            return { min: nMin, max: nMax };
+        }
+
+        function lineupOwnTotal(lu) {
+            if (!lu || !lu.lineup) return 0;
+            const ps = lu.lineup.captain ? [lu.lineup.captain, ...(lu.lineup.flex || [])] : Object.values(lu.lineup);
+            return ps.reduce((a, p) => {
+                if (!p) return a;
+                let o = Number(p.ownership);
+                if (!Number.isFinite(o)) { const f = (filteredData || []).find(x => x.displayName === p.name || x.displayName === p.displayName); o = f ? Number(f.ownership) || 0 : 0; }
+                return a + o;
+            }, 0);
+        }
+        function ownBandOk(lu) {
+            if (!(minTotalOwnership > 0 || maxTotalOwnership < 500)) return true;
+            if (!(filteredData || []).some(p => Number(p.ownership) > 0)) return true; // no ownership data: band is ignored by the LP too
+            const t = lineupOwnTotal(lu);
+            return t >= minTotalOwnership - 0.5 && t <= maxTotalOwnership + 0.5;
+        }
+        const _tagLineupQualityBase = tagLineupQuality;
+        tagLineupQuality = function (lu) {
+            _tagLineupQualityBase(lu);
+            if (lu && lu.lineup && !ownBandOk(lu)) {
+                lu.proper = false;
+                lu.issues = (lu.issues || []).concat(['Ownership ' + lineupOwnTotal(lu).toFixed(0) + '% outside ' + minTotalOwnership + '–' + maxTotalOwnership + '%']);
+            }
+            return lu;
         };
 
         // @@UPGRADES_END@@
