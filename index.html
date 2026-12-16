@@ -1196,6 +1196,11 @@
         tr.forced-player { background: rgba(16, 185, 129, 0.12) !important; }
         tr.injured-player { background: rgba(245, 158, 11, 0.15) !important; }
         .data-age-note { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+        .seg-toggle { display: inline-flex; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+        .seg-toggle button { background: transparent; color: var(--text-color); border: 0; border-radius: 0; padding: 0.4rem 0.9rem; font-weight: 600; cursor: pointer; min-height: 36px; }
+        .seg-toggle button + button { border-left: 1px solid var(--border-color); }
+        .seg-toggle button.active { background: var(--brand-teal); color: #fff; }
+        td.num-cell { text-align: right; font-variant-numeric: tabular-nums; }
         .data-age-note.stale { color: var(--warning); font-weight: 700; }
         .player-badge {
             display: inline-block;
@@ -3234,6 +3239,14 @@
                 <summary class="settings-section-title">Primary Settings</summary>
                 <div class="settings-section-body">
                 <div class="primary-settings">
+                    <div>
+                        <label>Ownership</label>
+                        <div class="seg-toggle" id="ownModeSeg" role="group" aria-label="Ownership type">
+                            <button type="button" data-mode="gpp" onclick="setOwnMode('gpp')">GPP</button>
+                            <button type="button" data-mode="cash" onclick="setOwnMode('cash')">Cash</button>
+                        </div>
+                        <div id="ownSourceNote" class="data-age-note" style="white-space:normal;margin-top:0.25rem;"></div>
+                    </div>
                     <div>
                         <label>Slate</label>
                         <div class="dropdown-container">
@@ -8098,7 +8111,9 @@
                 g.cpt.forEach(p => {
                     p._flexOwn = flexOwn;
                     p._cptImpliedOwn = cptOwn;
-                    p.ownership = cptOwn;
+                    // Real captain ownership from STAT-API beats the FLEX-share estimate
+                    const saCpt = (typeof statApiOwnFor === 'function') ? statApiOwnFor(p) : null;
+                    p.ownership = (saCpt != null && !p._userEditedOwn) ? saCpt : cptOwn;
                 });
             });
         }
@@ -8114,6 +8129,9 @@
                 const custom = customProjections[normalizeName(p.baseName || p['Player Name'] || p.displayName)];
                 let own = (custom && custom.ownership != null) ? custom.ownership : ((rec && rec.own != null) ? rec.own : 0);
                 own = typeof own === 'number' ? own : (parseFloat(own) || 0);
+                const saOwn = (typeof statApiOwnFor === 'function') ? statApiOwnFor(p) : null;
+                p._ownSrc = 'csv';
+                if (saOwn != null && !(custom && custom.ownership != null)) { own = saOwn; p._ownSrc = 'stat-api'; }
                 p._flexOwn = own;
                 p.ownership = own;
                 if (own > 0) hit++;
@@ -8216,6 +8234,7 @@
                     if (lt) lt.textContent = 'Downloading slate CSVs…';
                 }
                 const bust = (url) => url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+                const statApiReady = (typeof loadStatApiNfl === 'function') ? loadStatApiNfl() : Promise.resolve(null);
                 const [mainRes, ownRes, finalRes, espnRes, draftRes, oddsRes] = await Promise.all([
                     fetchWithRetry(bust(DATA_SOURCES.main), 2, 15000, false),
                     fetchWithRetry(bust(DATA_SOURCES.ownership), 2, 8000, false).catch(() => null),
@@ -8227,6 +8246,7 @@
                     fetchWithRetry(bust(DATA_SOURCES.gameOdds), 2, 10000, false).catch(() => null)
                 ]);
                 if (!mainRes.ok) throw new Error('Main data failed: ' + mainRes.status);
+                await statApiReady;
                 if (!silent) {
                     const pf = document.getElementById('progressFill');
                     if (pf) pf.style.width = '40%';
@@ -8374,7 +8394,7 @@
                             availableSlates = [];
                             setDataStatus('error', 'No valid data from source');
                             if (!silent) alert('No valid player data returned from the live source. Check the GitHub CSV or try Refresh.');
-                            document.getElementById('tableBody').innerHTML = '<tr><td colspan="12">No data loaded</td></tr>';
+                            document.getElementById('tableBody').innerHTML = '<tr><td colspan="14">No data loaded</td></tr>';
                         } else {
                             cheatIndex = new Map();
                             const parsedRows = results.data;
@@ -8488,6 +8508,7 @@
                                     await new Promise(r => setTimeout(r, 0));
                                 }
                             }
+                            try { if (typeof statApiAugmentRawData === 'function') statApiAugmentRawData(rawData); } catch (e) { console.warn('STAT-API merge failed', e); }
 
                             // Backfill Opp / lines / implied total from teammates on the same team
                             const teamMeta = new Map();
@@ -9116,7 +9137,8 @@
                     Value: row.Value != null ? row.Value : row.sheetValue,
                     _dstBaseline: !!row._dstBaseline,
                     _dstOppImplied: row._dstOppImplied,
-                    dstBaselineNote: row.dstBaselineNote || ''
+                    dstBaselineNote: row.dstBaselineNote || '',
+                    _sa: row._sa || null
                 };
             }).map(hydrateCheatRow);
             try { applySlateMatchups(allSlatePlayers); } catch (e) { console.warn(e); }
@@ -10564,7 +10586,7 @@
 
         function updateTable() {
             if (!selectedSlate) {
-                document.getElementById('tableBody').innerHTML = '<tr><td colspan="12">No slate selected</td></tr>';
+                document.getElementById('tableBody').innerHTML = '<tr><td colspan="14">No slate selected</td></tr>';
                 return;
             }
             const isShowdown = isShowdownSlateName(selectedSlate);
@@ -10605,7 +10627,8 @@
                     ownership: (custom && custom.ownership != null) ? custom.ownership : row.ownership,
                     spread: row.spread, ou: row.ou, impliedTotal: row.impliedTotal,
                     _userEditedFP: !!(custom && custom._userEdited && custom.proj != null),
-                    _userEditedOwn: !!(custom && custom._userEdited && custom.ownership != null)
+                    _userEditedOwn: !!(custom && custom._userEdited && custom.ownership != null),
+                    _sa: row._sa || null
                 };
             });
 
@@ -10630,17 +10653,18 @@
                 // "news" tags are display-only (they used to hide healthy players).
                 const isNewsOnly = !!(inj && inj.source === 'news');
                 const hard = document.getElementById('excludeInjured')?.checked !== false && !!inj && !isNewsOnly && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st);
+                const saOut = document.getElementById('excludeInjured')?.checked !== false && !!(row._sa && row._sa.out);
                 const qOff = document.getElementById('includeQuestionable')?.checked === false && /question/i.test(st);
-                return posOk && teamOk && playerOk && searchOk && !hard && !qOff;
+                return posOk && teamOk && playerOk && searchOk && !hard && !saOut && !qOff;
             });
             const hiddenNote = document.getElementById('poolHiddenNote');
             if (hiddenNote) {
                 const hiddenN = tempData.filter(row => {
                     const inj = typeof injuryFor === 'function' ? injuryFor(row) : null;
                     const st = String(inj && inj.status || '');
-                    return inj && inj.source !== 'news' && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st);
+                    return (inj && inj.source !== 'news' && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st)) || !!(row._sa && row._sa.out);
                 }).length;
-                hiddenNote.textContent = hiddenN ? `${hiddenN} hidden (D/OUT/IR)` : '';
+                hiddenNote.textContent = hiddenN ? `${hiddenN} hidden (D/OUT/IR/inactive)` : '';
             }
 
             if (sortColumn) {
@@ -10659,6 +10683,8 @@
                         case 'Projected FP': valA = a.projectedFP; valB = b.projectedFP; break;
                         case 'Value': valA = a.salary > 0 ? a.projectedFP / a.salary * 1000 : 0; valB = b.salary > 0 ? b.projectedFP / b.salary * 1000 : 0; break;
                         case 'Projected Ownership': valA = a.ownership; valB = b.ownership; break;
+                        case 'Proj Snaps': valA = (a._sa && a._sa.snaps) || 0; valB = (b._sa && b._sa.snaps) || 0; break;
+                        case 'Snap %': valA = (a._sa && a._sa.snapPct) || 0; valB = (b._sa && b._sa.snapPct) || 0; break;
                         case 'Min Exposure': valA = a.minExposure; valB = b.minExposure; break;
                         case 'Max Exposure': valA = a.maxExposure; valB = b.maxExposure; break;
                         default: valA = a.displayName.toLowerCase(); valB = b.displayName.toLowerCase();
@@ -10671,7 +10697,7 @@
             var _heatImpl = (typeof heatRange === 'function')
                 ? heatRange(filteredData, r => Number(r.impliedTotal))
                 : { min: 0, max: 0 };
-            const headers = [' ', 'Player', 'Team', 'Opp', 'Impl Tot', 'Position', 'Salary', 'Projected FP', 'Value', 'Projected Ownership', 'Min Exposure', 'Max Exposure'];
+            const headers = [' ', 'Player', 'Team', 'Opp', 'Impl Tot', 'Position', 'Salary', 'Projected FP', 'Value', 'Projected Ownership', 'Proj Snaps', 'Snap %', 'Min Exposure', 'Max Exposure'];
             document.getElementById('tableHeader').innerHTML = headers.map(h => {
                 const active = h === sortColumn ? ` class="${sortDirection}"` : '';
                 const tip = h === ' ' ? '' : ' title="Click to sort"';
@@ -10696,6 +10722,7 @@
                 else if (isForced) badges += '<span class="player-badge badge-force">FORCE</span>';
                 if (meta.badge) badges += `<span class="player-badge ${meta.badgeClass}">${meta.badge}</span>`;
                 if (isInjured) badges += '<span class="player-badge badge-inj">INJ</span>';
+                if (row._sa && row._sa.out) badges += `<span class="player-badge badge-inj" title="STAT-API: ${row._sa.arch || ''} · DNP risk ${row._sa.dnp != null ? row._sa.dnp + '%' : 'n/a'}">INACTIVE</span>`;
                 if (isDeselected) badges += '<span class="player-badge badge-excl">EXCL</span>';
                 let rowClass = '';
                 if (isDeselected) rowClass = 'deselected';
@@ -10738,6 +10765,8 @@
                     </td>
                     <td>${value}</td>
                     <td><input type="number" step="0.1" min="0" max="100" value="${row.ownership.toFixed(1)}" style="width:64px;" onchange="updateOwnership('${safeName}', this.value)" title="FLEX Own% is the field rate. CPT Own% is that player's share of the 100% captain slot (flex own / sum of flex owns).">%</td>
+                    <td class="num-cell">${row._sa && row._sa.snaps != null ? row._sa.snaps.toFixed(0) : '—'}</td>
+                    <td class="num-cell">${row._sa && row._sa.snapPct != null ? row._sa.snapPct.toFixed(0) + '%' : '—'}</td>
                     <td><input type="number" min="0" max="100" value="${minExp}" onchange="updateExposure('${safeName}', 'min', this.value)"></td>
                     <td><input type="number" min="0" max="100" value="${maxExp}" onchange="updateExposure('${safeName}', 'max', this.value)"></td>
                 </tr>`;
@@ -18060,6 +18089,197 @@
 
         // ---- Injuries: keep the "x min old" label current ----
         setInterval(() => { try { renderInjuryAge(); } catch (e) {} }, 60 * 1000);
+
+
+        // ---- STAT-API: ownership (GPP/Cash), snaps, inactive flags ----
+        // stat_api_nfl.json is written by .github/workflows/stat-api-nfl.yml. Slates
+        // are keyed by STAT-API slate id; players by "normalized name|TEAM".
+        DATA_SOURCES.statApi = 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/stat_api_nfl.json';
+        const SA_DNP_OUT_PCT = 90;           // dnp_risk_pct at/above this = treat as inactive
+        window._statApi = null;
+        window._statApiError = null;
+        window._ownMode = (localStorage.getItem('ownMode') === 'cash') ? 'cash' : 'gpp';
+        const _saSlateCache = new Map();
+
+        async function loadStatApiNfl() {
+            try {
+                const res = await fetchWithRetry(DATA_SOURCES.statApi, 1, 10000, false);
+                const j = await res.json();
+                if (!j || !j.slates || typeof j.slates !== 'object') throw new Error('no slates in file');
+                window._statApi = j;
+                window._statApiError = null;
+            } catch (e) {
+                window._statApi = null;
+                window._statApiError = String((e && e.message) || e);
+            }
+            _saSlateCache.clear();
+            return window._statApi;
+        }
+
+        // Same normalization as fetch_stat_api_nfl.py norm_name()
+        function saNorm(name) {
+            let n = String(name || '').trim().replace(/\s+(jr\.?|sr\.?|ii|iii|iv|v)\s*$/i, '');
+            n = n.replace(/[.'\u2019]/g, '').replace(/-/g, ' ');
+            return n.replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+        const _saEtFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: false });
+        function saEtParts(iso) {
+            const d = new Date(iso);
+            if (isNaN(d)) return null;
+            const parts = {};
+            _saEtFmt.formatToParts(d).forEach(p => { parts[p.type] = p.value; });
+            const hh = String(parseInt(parts.hour, 10) % 24).padStart(2, '0');
+            return { md: parseInt(parts.month, 10) + '/' + parseInt(parts.day, 10), hm: hh + ':' + parts.minute };
+        }
+        // "Classic 12/20 1:00PM, 11 Games" / "Showdown Captain Mode 12/20 1:00PM (CIN @ CAR)"
+        function saRoleInfo(role) {
+            const s = String(role || '');
+            const m = s.match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})\s*([AP])M/i);
+            let md = null, hm = null;
+            if (m) {
+                let h = parseInt(m[3], 10) % 12;
+                if (/p/i.test(m[5])) h += 12;
+                md = parseInt(m[1], 10) + '/' + parseInt(m[2], 10);
+                hm = String(h).padStart(2, '0') + ':' + m[4];
+            }
+            const g = s.match(/(\d+)\s+Games?/i);
+            const sd = /\(([A-Z]{2,4})\s*@\s*([A-Z]{2,4})\)\s*$/.exec(s);
+            let teams;
+            if (sd) teams = new Set([normalizeTeam(sd[1]), normalizeTeam(sd[2])]);
+            else teams = new Set((rawData || []).filter(r => r.Role === role && r.Position !== 'CPT').map(r => normalizeTeam(r.Team)).filter(Boolean));
+            const site = /^FD /.test(s) ? 'fd' : 'dk';
+            return { md, hm, games: g ? parseInt(g[1], 10) : (sd ? 1 : null), teams, site, type: isShowdownSlateName(s) ? 'showdown' : 'classic' };
+        }
+        function statApiSlateFor(role) {
+            if (!window._statApi || !role) return null;
+            if (_saSlateCache.has(role)) return _saSlateCache.get(role);
+            const info = saRoleInfo(role);
+            let best = null, bestScore = -1;
+            Object.entries(window._statApi.slates || {}).forEach(([id, sl]) => {
+                if (sl.site !== info.site || sl.type !== info.type) return;
+                if (sl._fdRole) { if (sl._fdRole === role) { best = { id, sl }; bestScore = 999; } return; }
+                const et = saEtParts(sl.start_time);
+                const st = new Set((sl.teams || []).map(t => normalizeTeam(t)));
+                let inter = 0;
+                info.teams.forEach(t => { if (st.has(t)) inter++; });
+                const union = new Set([...info.teams, ...st]).size || 1;
+                const jac = inter / union;
+                if (jac < 0.6) return;
+                let score = jac * 10;
+                if (et && info.md && et.md === info.md) score += 4;
+                if (et && info.hm && et.hm === info.hm) score += 4;
+                if (info.games && Number(sl.game_count) === info.games) score += 3;
+                if (score > bestScore) { bestScore = score; best = { id, sl }; }
+            });
+            const out = best ? { id: best.id, slate: best.sl, score: bestScore } : null;
+            _saSlateCache.set(role, out);
+            return out;
+        }
+        // Builder teams are normalized (normalizeTeam), the feed uses abbreviations:
+        // index each slate once by "name|normalizeTeam(team)".
+        function saIndex(sl) {
+            if (sl._idx) return sl._idx;
+            const idx = new Map(), dst = new Map();
+            Object.values(sl.players || {}).forEach(v => {
+                const t = normalizeTeam(v.team || '');
+                idx.set(saNorm(v.name) + '|' + t, v);
+                if (/^(DST|DEF)$/.test(v.pos)) dst.set(t, v);
+            });
+            Object.defineProperty(sl, '_idx', { value: { idx, dst }, enumerable: false });
+            return sl._idx;
+        }
+        function saPlayerFor(sl, row) {
+            if (!sl || !sl.players) return null;
+            const { idx, dst } = saIndex(sl);
+            const team = normalizeTeam(row.Team || '');
+            const rec = idx.get(saNorm(row['Player Name'] || row.baseName || '') + '|' + team);
+            if (rec) return rec;
+            if (/^(DST|DEF|D)$/.test(String(row.Position || row._fdPos || ''))) return dst.get(team) || null;
+            return null;
+        }
+        const _saNum = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
+        // Attach row._sa to every pool row whose slate matched. CPT/MVP rows carry
+        // the captain ownership so Showdown no longer has to estimate it.
+        function statApiAnnotateRows(rows) {
+            const stats = { roles: 0, matchedRoles: 0, rows: 0, matchedRows: 0 };
+            if (!window._statApi) return stats;
+            const byRole = new Map();
+            (rows || []).forEach(r => { if (r && r.Role) (byRole.get(r.Role) || byRole.set(r.Role, []).get(r.Role)).push(r); });
+            byRole.forEach((list, role) => {
+                stats.roles++;
+                const hit = statApiSlateFor(role);
+                if (!hit) return;
+                stats.matchedRoles++;
+                list.forEach(row => {
+                    stats.rows++;
+                    const rec = saPlayerFor(hit.slate, row);
+                    if (!rec) { row._sa = null; return; }
+                    stats.matchedRows++;
+                    const isCpt = String(row.Position) === 'CPT' || row._fdMvp;
+                    const dnp = _saNum(rec.dnp_risk_pct);
+                    row._sa = {
+                        slateId: hit.id,
+                        g: isCpt ? _saNum(rec.cpt_own_gpp) : _saNum(rec.own_gpp),
+                        c: isCpt ? _saNum(rec.cpt_own_cash) : _saNum(rec.own_cash),
+                        snaps: _saNum(rec.projected_snaps),
+                        snapPct: _saNum(rec.snap_pct),
+                        dnp,
+                        arch: rec.archetype || '',
+                        out: rec.archetype === 'OUT_INACTIVE' || (dnp != null && dnp >= SA_DNP_OUT_PCT)
+                    };
+                });
+            });
+            window._statApiStats = stats;
+            return stats;
+        }
+        function statApiOwnFor(p) {
+            const s = p && p._sa;
+            if (!s) return null;
+            const v = window._ownMode === 'cash' ? (s.c != null ? s.c : s.g) : (s.g != null ? s.g : s.c);
+            return v == null ? null : Number(v);
+        }
+        function statApiSlateCoverage(role) {
+            const rows = (rawData || []).filter(r => r.Role === role);
+            if (!rows.length) return 0;
+            return rows.filter(r => r._sa && (r._sa.g != null || r._sa.c != null)).length / rows.length;
+        }
+        function renderOwnershipSource() {
+            const el = document.getElementById('ownSourceNote');
+            document.querySelectorAll('#ownModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === window._ownMode));
+            if (!el) return;
+            const hit = selectedSlate ? statApiSlateFor(selectedSlate) : null;
+            const cov = hit ? statApiSlateCoverage(selectedSlate) : 0;
+            const sd = selectedSlate && isShowdownSlateName(selectedSlate);
+            if (hit && cov >= 0.3) {
+                const ts = hit.slate.source_updated_at || (window._statApi && window._statApi.updated);
+                const when = ts ? new Date(ts).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '?';
+                el.textContent = 'Ownership: STAT-API ' + (window._ownMode === 'cash' ? 'Cash' : 'GPP') + (sd ? ' (real CPT/FLEX)' : '') + ' · as of ' + when + ' · ' + Math.round(cov * 100) + '% of pool';
+                el.title = 'STAT-API slate ' + hit.id + ' "' + (hit.slate.name || '') + '"';
+                el.classList.remove('stale');
+            } else {
+                el.textContent = 'Ownership: ownership.csv' + (sd ? ' (CPT estimated from FLEX share)' : '') + ' · estimated';
+                el.title = window._statApiError ? ('STAT-API file not loaded: ' + window._statApiError) : 'No STAT-API slate matched this slate (site/type/start time/teams).';
+                el.classList.add('stale');
+            }
+        }
+        function setOwnMode(mode, quiet) {
+            window._ownMode = mode === 'cash' ? 'cash' : 'gpp';
+            try { localStorage.setItem('ownMode', window._ownMode); } catch (e) {}
+            try { applyOwnershipToPlayers(rawData); applyOwnershipToPlayers(allSlatePlayers); } catch (e) {}
+            if (!quiet) { try { updateTable(); } catch (e) {} }
+            renderOwnershipSource();
+        }
+        function statApiAugmentRawData(rows) {
+            _saSlateCache.clear();
+            return statApiAnnotateRows(rows);
+        }
+        // Re-label the ownership source whenever the slate changes.
+        const _updateSlateBase = updateSlate;
+        updateSlate = function (value, opts) {
+            const out = _updateSlateBase(value, opts);
+            try { renderOwnershipSource(); } catch (e) {}
+            return out;
+        };
 
         // @@UPGRADES_END@@
     </script>
