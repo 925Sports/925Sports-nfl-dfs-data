@@ -1195,6 +1195,8 @@
         }
         tr.forced-player { background: rgba(16, 185, 129, 0.12) !important; }
         tr.injured-player { background: rgba(245, 158, 11, 0.15) !important; }
+        .data-age-note { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+        .data-age-note.stale { color: var(--warning); font-weight: 700; }
         .player-badge {
             display: inline-block;
             font-size: 0.65rem;
@@ -3813,6 +3815,7 @@
                         <label class="pool-inj-toggle" title="Hide Doubtful, Out, and IR from the ESPN injury report."><input type="checkbox" id="excludeInjured" checked onchange="updateTable()"> Exclude D / OUT / IR</label>
                         <label class="pool-inj-toggle" title="Keep Questionable players in the pool."><input type="checkbox" id="includeQuestionable" checked onchange="updateTable()"> Include Q</label>
                         <span id="poolHiddenNote" style="font-size:0.72rem;color:var(--warning);"></span>
+                        <span id="injuryAgeNote" class="data-age-note" title="Age of the injury report the pool filter is using"></span>
                         <input type="search" id="poolSearchInput" placeholder="Search player…" autocomplete="off"
                                oninput="onPoolSearchInput(this.value)" data-tip="Filter the table by player name">
                         <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.75rem;white-space:nowrap;margin:0;">
@@ -10623,8 +10626,10 @@
                     || (row.Team || '').toLowerCase().includes(q);
                 const inj = typeof injuryFor === 'function' ? injuryFor(row) : null;
                 const st = String(inj && inj.status || '');
-                const fromEspn = !inj || inj.source === 'espn' || !inj.source;
-                const hard = document.getElementById('excludeInjured')?.checked !== false && fromEspn && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b/i.test(st);
+                // GitHub CSV and ESPN are both real designations; only headline-derived
+                // "news" tags are display-only (they used to hide healthy players).
+                const isNewsOnly = !!(inj && inj.source === 'news');
+                const hard = document.getElementById('excludeInjured')?.checked !== false && !!inj && !isNewsOnly && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st);
                 const qOff = document.getElementById('includeQuestionable')?.checked === false && /question/i.test(st);
                 return posOk && teamOk && playerOk && searchOk && !hard && !qOff;
             });
@@ -10633,7 +10638,7 @@
                 const hiddenN = tempData.filter(row => {
                     const inj = typeof injuryFor === 'function' ? injuryFor(row) : null;
                     const st = String(inj && inj.status || '');
-                    return inj && inj.source !== 'news' && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b/i.test(st);
+                    return inj && inj.source !== 'news' && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st);
                 }).length;
                 hiddenNote.textContent = hiddenN ? `${hiddenN} hidden (D/OUT/IR)` : '';
             }
@@ -15644,6 +15649,13 @@
                 try { if (document.getElementById('panelCheat') && !document.getElementById('panelCheat').hidden) renderCheatSheet(); } catch (e) {}
                 try { if (document.getElementById('panelPreview') && !document.getElementById('panelPreview').hidden) renderGamePreview(); } catch (e) {}
             };
+            // Injuries first: they change the pool, game logs only feed side panels.
+            const injuriesLoaded = loadEspnInjuries()
+                .catch(e => console.warn('injuries load failed', e))
+                .then(() => {
+                    try { updateTable(); } catch (e) {}
+                    try { renderInjuryAge(); } catch (e) {}
+                });
             try {
                 const urls = [DATA_SOURCES.gamelogs2026, DATA_SOURCES.gamelogs];
                 let first = true;
@@ -15662,7 +15674,7 @@
                 loadSnapCounts(),
                 loadRoutesOptional(),
                 loadPlayerNews(),
-                loadEspnInjuries(),
+                injuriesLoaded,
                 loadRecentGameResults()
             ]).then(() => {
                 refreshViews();
@@ -15815,6 +15827,20 @@
                 });
             } catch (e) { console.warn('news load failed', e); }
         }
+        function renderInjuryAge() {
+            const el = document.getElementById('injuryAgeNote');
+            if (!el) return;
+            const src = window._injurySource;
+            if (!src) { el.textContent = 'Injuries: not loaded'; el.classList.add('stale'); return; }
+            const ts = window._injuryUpdatedAt;
+            if (!ts) { el.textContent = 'Injuries: ' + src; el.classList.remove('stale'); return; }
+            const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+            const age = mins < 60 ? mins + ' min' : (mins < 2880 ? Math.round(mins / 60) + 'h' : Math.round(mins / 1440) + 'd');
+            const stale = mins > 6 * 60;
+            el.textContent = (stale ? '⚠ ' : '') + 'Injuries ' + age + ' old';
+            el.title = 'Injury report from ' + (src === 'github' ? 'NFL-Player-Log current_injuries.csv' : 'ESPN') + ', updated ' + new Date(ts).toLocaleString() + (stale ? '. Older than 6 hours: check the Injuries workflow.' : '');
+            el.classList.toggle('stale', stale);
+        }
         async function loadEspnInjuries() {
             injuryIndex.clear();
             // Prefer the GitHub file (CORS-friendly). ESPN direct is blocked in the browser.
@@ -15822,7 +15848,10 @@
                 const res = await fetchWithRetry(DATA_SOURCES.currentInjuries + '?t=' + Date.now(), 1, 8000, false);
                 const parsed = Papa.parse(await res.text(), { header: true, skipEmptyLines: true });
                 let n = 0;
+                let newest = 0;
                 (parsed.data || []).forEach(row => {
+                    const ts = Date.parse(row.updated_at || '') || Date.parse(String(row.date || '').replace(/Z$/, ':00Z')) || 0;
+                    if (ts > newest) newest = ts;
                     const name = row.player || row.name || '';
                     const status = String(row.status || '').trim();
                     if (!name || !status || /active|probable/i.test(status)) return;
@@ -15835,7 +15864,7 @@
                     });
                     n++;
                 });
-                if (n) { window._injurySource = 'github'; return; }
+                if (n) { window._injurySource = 'github'; window._injuryUpdatedAt = newest || null; return; }
             } catch (e) { /* file may not exist yet */ }
             const urls = [DATA_SOURCES.espnInjuries, DATA_SOURCES.espnInjuriesProxy];
             for (const url of urls) {
@@ -15859,7 +15888,7 @@
                             n++;
                         });
                     });
-                    if (n) { window._injurySource = 'espn'; return; }
+                    if (n) { window._injurySource = 'espn'; window._injuryUpdatedAt = Date.now(); return; }
                 } catch (e) { console.warn('espn injuries failed', url, e); }
             }
         }
@@ -18022,6 +18051,17 @@
             ].join('');
         }
 
+    </script>
+
+    <script>
+        // ================= 925 BUILDER UPGRADES =================
+        // Kept in one block so the additions are easy to review. Everything here
+        // shares globals with the main script above (same page, classic scripts).
+
+        // ---- Injuries: keep the "x min old" label current ----
+        setInterval(() => { try { renderInjuryAge(); } catch (e) {} }, 60 * 1000);
+
+        // @@UPGRADES_END@@
     </script>
 
 <script>
