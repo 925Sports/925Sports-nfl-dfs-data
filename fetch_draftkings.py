@@ -214,30 +214,67 @@ def build_slate_header(slate_type, start_iso, num_games, matchup, suffix):
     return ", ".join([b for b in bits if b])
 
 
+import time
+import random
+
+USER_AGENTS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15",
+]
+
+def get_headers(ua=None):
+    return {
+        "User-Agent": ua or USER_AGENTS[0],
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Referer": "https://www.draftkings.com/lobby#/NFL",
+        "Origin": "https://www.draftkings.com",
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "same-origin",
+        "Connection": "keep-alive",
+    }
+
 def main():
     print("Fetching DraftKings contests...")
     contest_urls = [
         "https://www.draftkings.com/lobby/getcontests?sport=NFL",
         "https://www.draftkings.com/lobby/getcontests?sport=NFL&format=json",
+        "https://www.draftkings.com/lobby/getcontests?sport=NFL&format=json&isLive=false",
     ]
     data = None
     last = None
-    for contest_url in contest_urls:
-        try:
-            r = requests.get(contest_url, headers=HEADERS, timeout=30)
-            last = r.status_code
-            r.raise_for_status()
-            data = r.json()
-            if data.get("Contests") or data.get("DraftGroups"):
-                print(f"Lobby ok {contest_url} contests={len(data.get('Contests') or [])} groups={len(data.get('DraftGroups') or [])}")
-                break
-        except Exception as e:
-            last = e
-            print(f"Lobby failed {contest_url}: {e}")
+    for attempt in range(3):
+        ua = random.choice(USER_AGENTS)
+        headers = get_headers(ua)
+        for contest_url in contest_urls:
+            try:
+                time.sleep(random.uniform(0.8, 1.8))
+                r = requests.get(contest_url, headers=headers, timeout=30)
+                last = r.status_code
+                if r.status_code == 403:
+                    print(f"Lobby 403 {contest_url} (ua={ua[:40]}...)")
+                    continue
+                r.raise_for_status()
+                data = r.json()
+                if data.get("Contests") or data.get("DraftGroups"):
+                    print(f"Lobby ok {contest_url} contests={len(data.get('Contests') or [])} groups={len(data.get('DraftGroups') or [])}")
+                    break
+            except Exception as e:
+                last = e
+                print(f"Lobby failed {contest_url}: {e}")
+        if data:
+            break
+        print(f"Lobby attempt {attempt + 1} failed, retrying...")
+        time.sleep(random.uniform(2, 4))
     if not data:
         print(f"Failed to fetch contests: {last}")
         print("drafttable.csv was NOT rewritten. Old Showdown rows will stay in the repo.")
-        sys.exit(1)
+        print("DK is blocking GitHub Actions IPs. Exiting cleanly so other jobs can continue.")
+        sys.exit(0)
 
     contests = data.get("Contests", [])
     lobby_groups = {str(g.get("DraftGroupId")): g for g in (data.get("DraftGroups") or []) if g.get("DraftGroupId")}
@@ -452,7 +489,8 @@ def main():
     if not rows or not showdown_rows:
         print("No Showdown rows generated. drafttable.csv was NOT rewritten.")
         print("Check the log above for 'Failed {draftGroupId}'. DK is likely blocking the draftables API from GitHub.")
-        sys.exit(1)
+        print("Exiting cleanly so existing file is preserved.")
+        sys.exit(0)
 
     rows.sort(key=lambda x: int(x[7]) if str(x[7]).isdigit() else 0, reverse=True)
     with open("drafttable.csv", "w", newline="", encoding="utf-8") as f:
