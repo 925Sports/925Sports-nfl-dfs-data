@@ -3101,6 +3101,47 @@
             border-color: #9ad4d0;
             color: #0C2627;
         }
+    
+        /* ===== Mobile (<768px). body.m-ui is set by autoDetectMobile() ===== */
+        .m-run-bar { display: none; }
+        body.m-ui { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+        body.m-ui .m-run-bar {
+            display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 950;
+            align-items: center; gap: 0.6rem;
+            padding: 0.55rem 0.8rem calc(0.55rem + env(safe-area-inset-bottom));
+            background: var(--card-bg); border-top: 2px solid var(--brand-teal);
+            box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.18);
+        }
+        body.m-ui .m-run-bar .m-meta { flex: 1; min-width: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
+        body.m-ui .m-run-bar .m-meta strong { color: var(--text-color); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body.m-ui .m-run-bar .m-count { display: flex; flex-direction: column; font-size: 0.7rem; color: var(--muted); margin: 0; }
+        body.m-ui .m-run-bar .m-count input { width: 4.4rem; text-align: center; }
+        body.m-ui .m-run-bar .primary { min-height: 48px; padding: 0 1.1rem; font-size: 1rem; border-radius: 10px; white-space: nowrap; }
+        body.m-ui button, body.m-ui .preset-btn, body.m-ui .dropdown-button, body.m-ui summary,
+        body.m-ui .seg-toggle button, body.m-ui .slate-opt { min-height: 44px; }
+        body.m-ui .preset-btn { font-size: 0.85rem; padding: 0.55rem 0.7rem; }
+        body.m-ui input[type="number"], body.m-ui input[type="text"], body.m-ui input[type="search"],
+        body.m-ui select, body.m-ui textarea { font-size: 16px; min-height: 44px; }
+        body.m-ui input[type="checkbox"], body.m-ui input[type="radio"] { width: 22px; height: 22px; }
+        body.m-ui input[type="range"] { min-height: 44px; }
+        /* readable tables on phones: nothing under 0.8rem (some tables set 0.62–0.68rem) */
+        body.m-ui table th, body.m-ui table td { font-size: 0.8rem !important; padding: 0.45rem 0.4rem; }
+        body.m-ui .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        body.m-ui #dataTable td.player-name-cell, body.m-ui #dataTable thead th:nth-child(2) {
+            position: sticky; left: 0; z-index: 2; background: var(--card-bg);
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.15); min-width: 9.5rem;
+        }
+        body.m-ui #dataTable thead th:nth-child(2) { z-index: 3; }
+        body.m-ui #dataTable td input[type="number"] { min-height: 40px; }
+        body.m-ui .app-header h1 { font-size: clamp(1.05rem, 4.6vw, 1.4rem); }
+        body.m-ui .card-header { font-size: clamp(0.95rem, 4vw, 1.1rem); min-height: 44px; }
+        body.m-ui .settings-section-title { font-size: clamp(0.9rem, 3.8vw, 1rem); padding-top: 0.7rem; padding-bottom: 0.7rem; }
+        body.m-ui label { font-size: clamp(0.82rem, 3.5vw, 0.92rem); }
+        body.m-ui .primary-settings { grid-template-columns: 1fr; }
+        body.m-ui .seg-toggle button { padding: 0.5rem 1rem; }
+        /* keep floating buttons above the Run bar */
+        body.m-ui .lu-fab { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        body.m-ui .tour-panel { bottom: calc(96px + env(safe-area-inset-bottom)); }
     </style>
 </head>
 <body data-theme="dark">
@@ -4831,6 +4872,11 @@
         <div class="loading-sub" id="loadingText">Loading player data…</div>
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
         <button type="button" id="abortRunBtn" class="ghost" onclick="abortLineupRun()" style="display:none;margin-top:0.85rem;padding:0.45rem 1rem;border:1px solid #f59e0b;color:#f59e0b;background:rgba(0,0,0,0.25);">⏹ Stop generation</button>
+    </div>
+    <div class="m-run-bar" id="mRunBar" role="region" aria-label="Run optimizer">
+        <div class="m-meta"><strong id="mRunSlate">No slate</strong><span id="mRunInfo"></span></div>
+        <label class="m-count">Lineups<input type="number" id="mRunCount" min="1" max="500" inputmode="numeric" onchange="mSetCount(this.value)"></label>
+        <button type="button" class="primary" id="mRunBtn" onclick="runLineupGeneration()">▶ Run</button>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
@@ -12829,7 +12875,7 @@
                 modal.innerHTML = `
                     <div style="background:var(--card-bg);color:var(--text-color);border-radius:12px;max-width:560px;width:100%;padding:1.25rem;border:1px solid var(--border-color);box-shadow:var(--shadow);">
                         <h3 style="margin:0 0 0.5rem;color:${high ? 'var(--warning)' : 'var(--brand-teal)'};">${blocks ? '⛔ These settings cannot build a lineup' : '⚠️ Constraint overlap detected'}</h3>
-                        <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--muted);">These rules may be asking for the same thing twice (or fighting each other). That often returns 0 lineups on Showdown.</p>
+                        <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--muted);">${blocks ? 'Checked before running: as set, no legal lineup exists. Use <strong>Fix this &amp; run</strong> on an item, or <strong>Run anyway</strong> to let the optimizer relax rules step by step (each step is logged).' : 'These rules may be asking for the same thing twice (or fighting each other). That often returns 0 lineups on Showdown.'}</p>
                         <div style="max-height:280px;overflow:auto;margin-bottom:0.85rem;">
                             ${warnings.map((w, wi) => `
                                 <div style="padding:0.55rem 0.65rem;margin-bottom:0.4rem;border-radius:8px;background:${(w.level==='high'||w.level==='block')?'rgba(245,158,11,0.12)':'rgba(35,115,116,0.08)'};border:1px solid ${w.level==='high'?'rgba(245,158,11,0.35)':'var(--border-color)'};">
@@ -18858,6 +18904,67 @@
             }
         };
         document.addEventListener('DOMContentLoaded', () => { try { renderSiteUi(); renderOwnershipSource(); } catch (e) {} });
+
+
+        // ---- Mobile: real mobile layout under 768px (sticky Run bar, 44px taps) ----
+        const MOBILE_MQ = window.matchMedia('(max-width: 767px)');
+        let _mobileSectionsCollapsed = false;
+        function applyMobileUi() {
+            const pref = localStorage.getItem('nflMobileUi2'); // 'on' | 'off' | null (auto)
+            const on = pref === 'on' ? true : pref === 'off' ? false : MOBILE_MQ.matches;
+            mobileUi = on;
+            document.body.classList.toggle('m-ui', on);
+            document.body.classList.toggle('force-desktop', !on);
+            document.body.classList.remove('mobile-ui'); // retired tab-bar layout
+            if (on && !_mobileSectionsCollapsed) {
+                // Advanced sections start collapsed on phones; Primary Settings stays open.
+                _mobileSectionsCollapsed = true;
+                document.querySelectorAll('#settingsCard details.settings-section').forEach(d => {
+                    const t = d.querySelector(':scope > summary');
+                    d.open = !!(t && /Primary Settings/.test(t.textContent));
+                });
+            }
+            updateStickyBar();
+        }
+        toggleMobileUi = function () {
+            const now = document.body.classList.contains('m-ui');
+            localStorage.setItem('nflMobileUi2', now ? 'off' : 'on');
+            applyMobileUi();
+        };
+        autoDetectMobile = function () { applyMobileUi(); };
+        try { MOBILE_MQ.addEventListener('change', () => { if (!localStorage.getItem('nflMobileUi2')) applyMobileUi(); }); } catch (e) {}
+        updateStickyBar = function () {
+            const slate = document.getElementById('mRunSlate');
+            if (!slate) return;
+            slate.textContent = selectedSlate ? prettySlateLine(selectedSlate) : 'No slate';
+            const info = document.getElementById('mRunInfo');
+            if (info) {
+                const bits = [window._site === 'fd' ? 'FanDuel' : 'DraftKings', (window._ownMode === 'cash' ? 'Cash' : 'GPP') + ' own'];
+                if (activePreset) bits.push(String(activePreset).replace(/_/g, ' '));
+                info.textContent = bits.join(' · ');
+            }
+            const cnt = document.getElementById('mRunCount');
+            if (cnt && document.activeElement !== cnt) cnt.value = numLineups || 20;
+        };
+        function mSetCount(v) {
+            const el = document.getElementById('numLineupsInput');
+            if (el) { el.value = Math.max(1, Math.min(500, parseInt(v, 10) || 1)); updateNumLineups(); }
+            updateStickyBar();
+        }
+        const _setLineupRunUIBase = setLineupRunUI;
+        setLineupRunUI = function (running) {
+            _setLineupRunUIBase(running);
+            const b = document.getElementById('mRunBtn');
+            if (b) { b.disabled = running; b.textContent = running ? '⏳ Running…' : '▶ Run'; }
+            if (!running && document.body.classList.contains('m-ui') && (generatedLineups || []).length) {
+                const res = document.getElementById('lineupTableContainer');
+                if (res) setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+            }
+        };
+        const _updateNumLineupsBase = updateNumLineups;
+        updateNumLineups = function () { const r = _updateNumLineupsBase.apply(this, arguments); updateStickyBar(); return r; };
+        const _updateSlateMobile = updateSlate;
+        updateSlate = function (value, opts) { const r = _updateSlateMobile(value, opts); try { updateStickyBar(); } catch (e) {} return r; };
 
         // @@UPGRADES_END@@
     </script>
