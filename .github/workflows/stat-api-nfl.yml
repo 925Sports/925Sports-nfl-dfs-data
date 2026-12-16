@@ -1,0 +1,50 @@
+name: STAT-API NFL
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"   # every 30 min
+    - cron: "26,56 13-23 * * 0" # extra pulls Sunday 7am-6pm CT (every 15 min combined)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stat-api-nfl
+  cancel-in-progress: false
+
+jobs:
+  stat-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull STAT-API NFL slates (DK + FD, Classic + Showdown)
+        env:
+          STAT_API_KEY: ${{ secrets.STAT_API_KEY }}
+        run: python3 fetch_stat_api_nfl.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stat_api_nfl.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "STAT-API NFL refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            if ! git pull --rebase origin main; then
+              # Only this workflow writes stat_api_nfl.json: keep our copy.
+              git checkout --theirs stat_api_nfl.json 2>/dev/null || true
+              git add stat_api_nfl.json
+              GIT_EDITOR=true git rebase --continue || git rebase --abort
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Push rejected, retry $i"; sleep $((i * 5))
+          done
+          exit 1
