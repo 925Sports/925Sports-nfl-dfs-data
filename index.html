@@ -18697,6 +18697,17 @@
         };
 
 
+        // Cash presets read Cash ownership, GPP presets read GPP ownership (STAT-API only).
+        const _applyPresetOwnMode = applyPreset;
+        applyPreset = function (type) {
+            try {
+                const hit = selectedSlate ? statApiSlateFor(selectedSlate) : null;
+                const want = /cash/.test(type) ? 'cash' : (/gpp|leverage|milly|mini|uniques|smash|shootout/.test(type) ? 'gpp' : null);
+                if (hit && want && want !== window._ownMode) setOwnMode(want, true);
+            } catch (e) {}
+            return _applyPresetOwnMode.apply(this, arguments);
+        };
+
         // ---- FanDuel: site switch, FD slates from STAT-API, FD rules, FD upload CSV ----
         // FD Classic: QB, 2 RB, 3 WR, TE, FLEX (RB/WR/TE), DEF, $60,000 cap, max 4 per team.
         // FD single-game: MVP (1.5x points) + 5 FLEX, $60,000; built with the Showdown engine.
