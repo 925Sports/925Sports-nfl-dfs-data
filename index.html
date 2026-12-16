@@ -3240,6 +3240,13 @@
                 <div class="settings-section-body">
                 <div class="primary-settings">
                     <div>
+                        <label>Site</label>
+                        <div class="seg-toggle" id="siteSeg" role="group" aria-label="DFS site">
+                            <button type="button" data-site="dk" onclick="setSite('dk')">DraftKings</button>
+                            <button type="button" data-site="fd" onclick="setSite('fd')">FanDuel</button>
+                        </div>
+                    </div>
+                    <div>
                         <label>Ownership</label>
                         <div class="seg-toggle" id="ownModeSeg" role="group" aria-label="Ownership type">
                             <button type="button" data-mode="gpp" onclick="setOwnMode('gpp')">GPP</button>
@@ -3962,7 +3969,7 @@
                 <div id="generationLog"></div>
 
                 <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:1rem;align-items:center;">
-                    <button class="success" data-tip="Download DraftKings Upload Lineups CSV. Classic header is QB,RB,RB,WR,WR,WR,TE,FLEX,DST. Showdown is CPT,FLEX,FLEX,FLEX,FLEX,FLEX. Cells are Name (Draftable ID). Use Lineups → Upload Lineups and pick the matching NFL slate. For Edit Entries, paste these player columns into the DK template (leave Entry ID / Contest columns alone)." onclick="downloadLineups()">⬇ Download CSV (DK Upload)</button>
+                    <button class="success" id="downloadCsvBtn" data-tip="Download an upload CSV for the selected site. DraftKings Classic: QB,RB,RB,WR,WR,WR,TE,FLEX,DST, Showdown: CPT + 5 FLEX, cells Name (ID); upload under Lineups, or paste the player columns into the Edit Entries template. FanDuel Classic: QB,RB,RB,WR,WR,WR,TE,FLEX,DEF, Single Game: MVP + 5 FLEX, cells id:Name." onclick="downloadLineups()">⬇ Download CSV (DK Upload)</button>
                     <button class="success" data-tip="Export only checked lineups as DraftKings CSV." onclick="exportCheckedLineups()">⬇ Export Checked</button>
                     <button class="ghost" data-tip="Download a readable CSV with names, salary, projected points, and ownership." onclick="downloadLineupsDetailed()">⬇ Detailed CSV</button>
                     <button class="ghost" data-tip="Copy all lineups as plain text for Discord, Twitter, or notes." onclick="copyLineupsAsText()">📋 Copy as Text</button>
@@ -8600,7 +8607,9 @@
                             if (silent && selectedSlate && availableSlates.includes(selectedSlate)) {
                                 preferred = selectedSlate;
                             }
-                            const classicMain = slatesWithDates.find(s => /classic/i.test(s.slate) && !/early|late/i.test(s.slate));
+                            const siteOk = (s) => (typeof siteOfRole !== 'function') || siteOfRole(s.slate) === (window._site || 'dk');
+                            const classicMain = slatesWithDates.find(s => /classic/i.test(s.slate) && !/early|late/i.test(s.slate) && siteOk(s))
+                                || slatesWithDates.find(s => /classic/i.test(s.slate) && !/early|late/i.test(s.slate));
                             selectedSlate = preferred || (classicMain ? classicMain.slate : (slatesWithDates.length ? slatesWithDates[0].slate : null));
                             document.getElementById('slateDropdown').textContent = selectedSlate
                                 ? prettySlateLine(selectedSlate)
@@ -9145,8 +9154,8 @@
             try { applySlateMatchups(allSlatePlayers); } catch (e) { console.warn(e); }
             try { applyDstBaselineProjections(allSlatePlayers); } catch (e) { console.warn(e); }
 
-            // Showdown DST CPT/FLEX injection
-            if (isShowdown) {
+            // Showdown DST CPT/FLEX injection (DraftKings only; FD rows come complete from STAT-API)
+            if (isShowdown && !/^FD /.test(value)) {
                 const match = value.match(/\(([^)]+)\)$/);
                 let teams = [];
                 if (match) {
@@ -9629,6 +9638,7 @@
             rows.forEach(r => {
                 const role = String(r.Role || '').trim();
                 if (!role) return;
+                if (/^FD /.test(role)) return; // FanDuel slate names come from STAT-API as-is
                 if (!byRole.has(role)) byRole.set(role, []);
                 byRole.get(role).push(r);
             });
@@ -18639,6 +18649,215 @@
             }
             return lu;
         };
+
+
+        // ---- FanDuel: site switch, FD slates from STAT-API, FD rules, FD upload CSV ----
+        // FD Classic: QB, 2 RB, 3 WR, TE, FLEX (RB/WR/TE), DEF, $60,000 cap, max 4 per team.
+        // FD single-game: MVP (1.5x points) + 5 FLEX, $60,000; built with the Showdown engine.
+        window._site = (localStorage.getItem('dfsSite') === 'fd') ? 'fd' : 'dk';
+        const FD_MAX_PER_TEAM = 4;
+        function siteOfRole(role) { return /^FD /.test(String(role || '')) ? 'fd' : 'dk'; }
+        function isFdSlate(role) { return siteOfRole(role || selectedSlate) === 'fd'; }
+
+        function fdRoleName(sl) {
+            const et = saEtParts(sl.start_time) || { md: '', hm: '00:00' };
+            let [h, m] = et.hm.split(':').map(Number);
+            const ap = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            const time = et.md + ' ' + h + ':' + String(m).padStart(2, '0') + ap;
+            if (sl.type === 'showdown') {
+                // keep "(AWY @ HOME)" so the Showdown code finds both teams
+                const mu = String(sl.name || '').match(/([A-Z]{2,4})\s*@\s*([A-Z]{2,4})/);
+                const t = (sl.teams || []).slice(0, 2);
+                return 'FD Showdown MVP ' + time + ' (' + (mu ? mu[1] + ' @ ' + mu[2] : t.join(' @ ')) + ')';
+            }
+            return 'FD Classic ' + time + ', ' + (sl.game_count || '?') + ' Games' + (sl.name ? ' · ' + sl.name : '');
+        }
+        // Build builder rows (same shape fetchData produces) for every FD slate.
+        function statApiFdRows() {
+            const out = [];
+            if (!window._statApi) return out;
+            Object.entries(window._statApi.slates || {}).forEach(([id, sl]) => {
+                if (sl.site !== 'fd' || !sl.players) return;
+                const role = fdRoleName(sl);
+                Object.defineProperty(sl, '_fdRole', { value: role, enumerable: false, configurable: true });
+                const start = new Date(sl.start_time);
+                const isSd = sl.type === 'showdown';
+                Object.values(sl.players).forEach(p => {
+                    if (!p || !(Number(p.salary) > 0) || !p.export_id) return;
+                    const pos = /^(DEF|DST|D)$/.test(p.pos) ? 'DST' : String(p.pos || '');
+                    const team = normalizeTeam(p.team || '');
+                    const opp = p.opp ? normalizeTeam(p.opp) : '';
+                    const base = {
+                        'Player Name': p.name, Position: pos, Team: team, Opponent: opp,
+                        Game: isSd ? (role.match(/\(([^)]+)\)$/) || [, ''])[1] : (opp ? (p.team + ' vs ' + p.opp) : ''),
+                        'Projected FP': Number(p.proj) || 0, sourceProjectedFP: Number(p.proj) || 0,
+                        Role: role, 'Slate Type': 'FD', salary: Number(p.salary), id: String(p.export_id),
+                        gameStartTime: start, ownership: 0, spread: '', ou: '', impliedTotal: null,
+                        combinedFP: 0, impliedFP: 0, proj: {}, _fd: true, _fdPos: p.pos, _fdSlateId: id
+                    };
+                    out.push(base);
+                    if (isSd) {
+                        out.push({ ...base, Position: 'CPT', _fdMvp: true,
+                            salary: Number(p.cpt_salary) || Number(p.salary),
+                            id: String(p.cpt_export_id || p.export_id) });
+                    }
+                });
+            });
+            return out;
+        }
+        // Replace the plain annotate step: add FD rows, then attach STAT-API fields.
+        statApiAugmentRawData = function (rows) {
+            _saSlateCache.clear();
+            for (let i = rows.length - 1; i >= 0; i--) if (rows[i] && rows[i]._fd) rows.splice(i, 1);
+            statApiFdRows().forEach(r => rows.push(r));
+            return statApiAnnotateRows(rows);
+        };
+
+        // Slate menu, presets' slate hopping and defaults stay inside the chosen site.
+        const _renderSlateMenuBase = renderSlateMenu;
+        renderSlateMenu = function (list) {
+            window._slateMenuList = list || [];
+            const mine = (list || []).filter(x => siteOfRole(x.slate) === window._site);
+            const html = _renderSlateMenuBase(mine);
+            return html || '<div class="slate-group"><div class="slate-group-title">No ' + (window._site === 'fd' ? 'FanDuel' : 'DraftKings') + ' slates loaded</div></div>';
+        };
+        function _withSiteSlates(fn) {
+            const all = availableSlates;
+            availableSlates = (all || []).filter(s => siteOfRole(s) === window._site);
+            try { return fn(); } finally { availableSlates = all; }
+        }
+        const _ensureShowdownBase = ensureShowdownSlate, _ensureClassicBase = ensureClassicSlate;
+        ensureShowdownSlate = function () { return _withSiteSlates(_ensureShowdownBase); };
+        ensureClassicSlate = function () {
+            return _withSiteSlates(() => {
+                if (selectedSlate && !isShowdownSlateName(selectedSlate) && siteOfRole(selectedSlate) === window._site) return true;
+                const pick = siteMainClassic();
+                if (pick) { updateSlate(pick); return true; }
+                return _ensureClassicBase();
+            });
+        };
+        function siteMainClassic() {
+            const roles = (availableSlates || []).filter(s => siteOfRole(s) === window._site && !isShowdownSlateName(s));
+            if (!roles.length) return null;
+            const games = (s) => { const m = String(s).match(/(\d+)\s+Games?/i); return m ? +m[1] : 0; };
+            const main = roles.find(s => window._site === 'fd' ? /· Main$/.test(s) : (/^Classic /.test(s) && /1:00\s*PM/i.test(s)));
+            return main || roles.slice().sort((a, b) => games(b) - games(a))[0];
+        }
+        function applySiteSalary() {
+            const cap = siteSalaryCap();
+            const sd = isShowdownSlateName(selectedSlate);
+            maxSalary = cap;
+            if (minSalary > cap || window._site === 'fd' || minSalary === 49400 || minSalary === 48000) {
+                minSalary = cap - (sd ? 2000 : 600);
+            }
+            ['minSalarySlider', 'maxSalarySlider', 'minSalaryInput', 'maxSalaryInput'].forEach(id => { const el = document.getElementById(id); if (el) el.max = cap; });
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            set('minSalarySlider', minSalary); set('maxSalarySlider', maxSalary); set('minSalaryInput', minSalary); set('maxSalaryInput', maxSalary);
+            try { updateSalaryRangeTrack(); } catch (e) {}
+        }
+        function renderSiteUi() {
+            document.querySelectorAll('#siteSeg button').forEach(b => b.classList.toggle('active', b.dataset.site === window._site));
+            const dl = document.getElementById('downloadCsvBtn');
+            if (dl) dl.textContent = window._site === 'fd' ? '⬇ Download CSV (FanDuel Upload)' : '⬇ Download CSV (DK Upload)';
+            document.body.classList.toggle('site-fd', window._site === 'fd');
+        }
+        function setSite(site) {
+            const next = site === 'fd' ? 'fd' : 'dk';
+            const changed = next !== window._site;
+            window._site = next;
+            try { localStorage.setItem('dfsSite', next); } catch (e) {}
+            const menu = document.getElementById('slateMenu');
+            if (menu && window._slateMenuList) menu.innerHTML = renderSlateMenu(window._slateMenuList);
+            if (changed || siteOfRole(selectedSlate) !== next) {
+                const wantSd = isShowdownSlateName(selectedSlate);
+                const pick = _withSiteSlates(() => wantSd
+                    ? ((availableSlates || []).find(s => isShowdownSlateName(s)) || siteMainClassic())
+                    : (siteMainClassic() || (availableSlates || [])[0]));
+                if (pick) updateSlate(pick);
+                else if (next === 'fd') {
+                    const el = document.getElementById('ownSourceNote');
+                    if (el) el.textContent = 'No FanDuel slates: stat_api_nfl.json has none yet' + (window._statApiError ? ' (' + window._statApiError + ')' : '') + '.';
+                }
+            }
+            renderSiteUi();
+        }
+        // updateSlate: the slate decides the site; FD gets the $60k cap.
+        const _updateSlateSite = updateSlate;
+        updateSlate = function (value, opts) {
+            if (value && siteOfRole(value) !== window._site) {
+                window._site = siteOfRole(value);
+                try { localStorage.setItem('dfsSite', window._site); } catch (e) {}
+                const menu = document.getElementById('slateMenu');
+                if (menu && window._slateMenuList) menu.innerHTML = renderSlateMenu(window._slateMenuList);
+            }
+            const out = _updateSlateSite(value, opts);
+            if (window._site === 'fd' || maxSalary !== siteSalaryCap()) applySiteSalary();
+            renderSiteUi();
+            return out;
+        };
+        // FD Classic: at most 4 players from one team.
+        const _createModelBase = createModel;
+        createModel = function () {
+            const model = _createModelBase.apply(this, arguments);
+            try {
+                if (model && isFdSlate(selectedSlate) && !isShowdownSlateName(selectedSlate)) {
+                    const teamOf = new Map();
+                    (genPool() || filteredData || []).forEach(p => teamOf.set(p.baseName, p.Team));
+                    Object.keys(model.variables || {}).forEach(v => {
+                        const base = v.replace(/_(QB|RB|WR|TE|FLEX|DST|Captain|CPT)$/, '');
+                        const t = teamOf.get(base);
+                        if (!t) return;
+                        const c = 'fdTeam_' + String(t).replace(/\W/g, '');
+                        model.variables[v][c] = 1;
+                        model.constraints[c] = { max: FD_MAX_PER_TEAM };
+                    });
+                }
+            } catch (e) { console.warn('FD team limit', e); }
+            return model;
+        };
+
+        // FD upload CSV: "playerId:Name" cells (FanDuel's export template format).
+        function fdCell(p) {
+            if (!p || !p.id) return '';
+            const name = dkPlayerName(p);
+            const cell = String(p.id) + (name ? ':' + name : '');
+            return '"' + cell.replace(/"/g, '""') + '"';
+        }
+        function buildFdUploadCsv(lineups) {
+            const sd = isShowdownSlateName(selectedSlate);
+            const header = sd ? 'MVP - 1.5X Points,AnyFLEX,AnyFLEX,AnyFLEX,AnyFLEX,AnyFLEX' : 'QB,RB,RB,WR,WR,WR,TE,FLEX,DEF';
+            const rows = [header];
+            let missing = 0;
+            (lineups || []).forEach(l => {
+                if (!l) return;
+                const players = sd ? showdownPlayersFromLineup(l) : classicPlayersFromLineup(l);
+                if (players.some(p => !p || !p.id)) missing++;
+                rows.push(players.map(fdCell).join(','));
+            });
+            return { csv: rows.join('\r\n') + '\r\n', isShowdown: sd, missing, count: rows.length - 1 };
+        }
+        function downloadFdCsv(lineups, prefix) {
+            if (!lineups || !lineups.length) { alert('No lineups to export. Run the optimizer first.'); return false; }
+            const built = buildFdUploadCsv(lineups);
+            if (built.missing && !confirm(built.missing + ' lineup(s) are missing a FanDuel player ID.\n\nThose rows may fail on upload. Download anyway?')) return false;
+            downloadTextFile(built.csv, (prefix || 'FD_NFL') + '_' + (built.isShowdown ? 'SingleGame' : 'Classic') + '_' + built.count + '.csv');
+            return true;
+        }
+        const _downloadDkCsvBase = downloadDkCsv;
+        downloadDkCsv = function (lineups, prefix) {
+            if (isFdSlate(selectedSlate)) return downloadFdCsv(lineups, String(prefix || 'FD_NFL').replace(/^DK_/, 'FD_'));
+            return _downloadDkCsvBase(lineups, prefix);
+        };
+        const _downloadLineupsBase = downloadLineups;
+        downloadLineups = function () {
+            if (!isFdSlate(selectedSlate)) return _downloadLineupsBase();
+            markChecklist('export', true);
+            if (downloadFdCsv(generatedLineups, 'FD_NFL_lineups')) {
+                setNextStep('FanDuel CSV downloaded. Upload it from the FanDuel lineup upload page for the matching NFL ' + (isShowdownSlateName(selectedSlate) ? 'Single Game' : 'Classic') + ' contest.');
+            }
+        };
+        document.addEventListener('DOMContentLoaded', () => { try { renderSiteUi(); renderOwnershipSource(); } catch (e) {} });
 
         // @@UPGRADES_END@@
     </script>
