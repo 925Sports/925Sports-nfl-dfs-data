@@ -18278,7 +18278,7 @@
                 info.teams.forEach(t => { if (st.has(t)) inter++; });
                 const union = new Set([...info.teams, ...st]).size || 1;
                 const jac = inter / union;
-                if (jac < 0.6) return;
+                if (jac < 0.8) return; // a superset slate (e.g. Sun-Mon vs Early Only) is not the same slate
                 let score = jac * 10;
                 if (et && info.md && et.md === info.md) score += 4;
                 if (et && info.hm && et.hm === info.hm) score += 4;
