@@ -564,6 +564,8 @@
         summary[data-tip],
         .settings-section-title[data-tip],
         span[data-tip] { position: relative; }
+        /* Header buttons sit at the top of the page: show their tips below so they are not cut off. */
+        .app-header .header-actions button[data-tip]:hover::after { bottom: auto; top: calc(100% + 8px); }
         #settingsCard { overflow: visible; }
         .presets-row, .recipe-row { overflow: visible; position: relative; }
         .sd-guide {
@@ -3281,7 +3283,7 @@
                 <span class="dot"></span>
                 <span id="dataStatusText">Loading…</span>
             </div>
-            <button class="ghost" data-tip="Data loads automatically on open and every 5 minutes. Click only if you need a manual refresh." onclick="refreshData()">↻ Refresh</button>
+            <button class="ghost" id="refreshBtn" data-tip="Loads the newest player data, ownership and injuries. The page does not refresh by itself: data updates about every 30 minutes (every 15 on Sundays) and injuries about every 15 minutes around games." onclick="refreshData()">↻ Refresh</button>
             <button class="ghost" data-tip="Save current work now (also auto-saves every 30s and when you leave the page)." onclick="saveSession(false)">💾 Save Work</button>
             <button class="ghost" data-tip="Clear auto-saved session in this browser." onclick="clearSavedSession()">Clear Saved Work</button>
             <span id="sessionStatus" style="font-size:0.75rem;color:var(--muted);"></span>
@@ -9400,7 +9402,8 @@
                             applyOwnershipToPlayers(rawData);
                             applyOwnershipToPlayers(allSlatePlayers);
                             const withProj = rawData.filter(r => Number(r['Projected FP']) > 1.05).length;
-                            setDataStatus('', `Updated ${lastDataUpdated.toLocaleTimeString()} • ${rawData.length} rows • ${withProj} with projections`);
+                            setDataStatus('', `Updated ${refreshTimeLabel(lastDataUpdated)} • ${rawData.length} rows • ${withProj} with projections`);
+                            updateRefreshTip();
                         }
                         } finally {
                             clearTimeout(_fetchLoadingTimer);
@@ -9443,6 +9446,23 @@
             }
         }
 
+        // Refresh button tooltip: what Refresh does plus when this page last loaded data.
+        const REFRESH_TIP_BASE = 'Loads the newest player data, ownership and injuries. The page does not refresh by itself: data updates about every 30 minutes (every 15 on Sundays) and injuries about every 15 minutes around games.';
+        function refreshTimeLabel(d) {
+            try { return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
+            catch (e) { return d.toLocaleTimeString(); }
+        }
+        function updateRefreshTip() {
+            const btn = document.getElementById('refreshBtn');
+            if (!btn || !lastDataUpdated) return;
+            const mins = Math.max(0, Math.round((Date.now() - lastDataUpdated.getTime()) / 60000));
+            const ago = mins < 1 ? 'just now' : mins < 60 ? mins + ' min ago' : Math.round(mins / 60) + 'h ago';
+            const when = 'Last loaded ' + refreshTimeLabel(lastDataUpdated) + ' (' + ago + ').';
+            btn.setAttribute('data-tip', REFRESH_TIP_BASE + ' ' + when);
+            const st = document.getElementById('dataStatus');
+            if (st) st.title = when + ' Click Refresh for the newest data.';
+        }
+        setInterval(() => { try { updateRefreshTip(); } catch (e) {} }, 60 * 1000);
         function refreshData() {
             // Keep custom projection overrides; only re-fetch the live data files
             fetchData(false);
