@@ -137,6 +137,8 @@ export async function openBuilder(opts = {}) {
       if (u.pathname.includes('/NFL-Player-Log/')) {
         if (file === 'current_injuries.csv' && opts.injuriesCsv && fs.existsSync(opts.injuriesCsv)) return ok(fs.readFileSync(opts.injuriesCsv, 'utf8'));
         if (file === 'current_injuries.csv' && opts.injuriesCsv === undefined) return route.continue();
+        // opts.playerLog: { 'gamelogs_2026.csv': '/path/to/file.csv', ... } serves game logs from disk.
+        if (opts.playerLog && opts.playerLog[file] && fs.existsSync(opts.playerLog[file])) return ok(fs.readFileSync(opts.playerLog[file], 'utf8'));
         return ok('');
       }
     }
