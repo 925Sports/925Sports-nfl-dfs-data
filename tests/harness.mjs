@@ -127,7 +127,8 @@ export async function openBuilder(opts = {}) {
       const file = u.pathname.split('/').pop();
       if (u.pathname.includes('/925Sports-nfl-dfs-data/')) {
         if (file === 'players.csv') return ok(playersCsv);
-        if (file === 'stat_api_nfl.json') {
+        // The builder reads projections_feed.json (stat_api_nfl.json is the transition copy).
+        if (file === 'projections_feed.json' || file === 'stat_api_nfl.json') {
           if (opts.statApi && fs.existsSync(opts.statApi)) return ok(fs.readFileSync(opts.statApi, 'utf8'), 'application/json');
           return route.fulfill({ status: 404, body: '404: Not Found' });
         }

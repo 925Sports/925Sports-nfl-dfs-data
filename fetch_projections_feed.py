@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Pull STAT-API NFL DFS slates (DraftKings + FanDuel) into stat_api_nfl.json.
+"""Pull NFL DFS slates (DraftKings + FanDuel) into projections_feed.json.
+
+Also writes stat_api_nfl.json (same content) for one transition period.
 
 Keyed by slate so DK/FD and Classic/Showdown never overwrite each other:
 
@@ -25,19 +27,19 @@ Keyed by slate so DK/FD and Classic/Showdown never overwrite each other:
   }
 }
 
-Ownership is always written as percent. STAT-API mixes units: the per-player
+Ownership is always written as percent. The source feed mixes units: the per-player
 "projected_ownership" / "cash_projected_ownership" fields are fractions (0.137)
 while "ownership_matrix" values are already percent (13.7). Each field is
 converted with its known unit, with a sanity check.
 
-Exits non-zero WITHOUT touching stat_api_nfl.json when the key is missing,
+Exits non-zero WITHOUT touching the output files when the key is missing,
 a response is a preview (trial/required_tier metadata, or only 5 rows), or
 nothing usable came back.
 
 Env:
   STAT_API_KEY            required (Bearer)
   STAT_API_DAYS           days ahead to scan (default 7)
-  STAT_API_OUT            output path (default stat_api_nfl.json)
+  STAT_API_OUT            output path (default projections_feed.json)
   STAT_API_ALLOW_PREVIEW  "1" = no key needed, keep preview rows (local testing only)
 """
 from __future__ import annotations
@@ -53,7 +55,9 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 BASE = "https://api.stat-api.com/api/v1"
-OUT = os.environ.get("STAT_API_OUT", "stat_api_nfl.json")
+OUT = os.environ.get("STAT_API_OUT", "projections_feed.json")
+# Transition copy kept so older builder versions keep working; drop later.
+LEGACY_OUT = os.environ.get("STAT_API_LEGACY_OUT", "stat_api_nfl.json")
 DAYS = int(os.environ.get("STAT_API_DAYS", "7"))
 ALLOW_PREVIEW = os.environ.get("STAT_API_ALLOW_PREVIEW") == "1"
 KEY = (os.environ.get("STAT_API_KEY") or "").strip()
@@ -306,7 +310,7 @@ def build_slate(s: dict, site: str, typ: str):
 
 def main() -> int:
     if not KEY and not ALLOW_PREVIEW:
-        print("STAT_API_KEY is not set; stat_api_nfl.json left unchanged.")
+        print("STAT_API_KEY is not set; output files left unchanged.")
         return 1
     try:
         slates = list_slates()
@@ -321,7 +325,7 @@ def main() -> int:
             built = build_slate(s, site, typ)
         except PreviewError as e:
             print("ERROR:", e)
-            print("Preview/trial data detected; stat_api_nfl.json left unchanged.")
+            print("Preview/trial data detected; output files left unchanged.")
             return 1
         except Exception as e:  # noqa: BLE001
             errors += 1
@@ -331,16 +335,17 @@ def main() -> int:
             out["slates"][str(s["id"])] = built
             print(f"  {site} {typ:8} {s['id']} {built['name'][:40]:40} players={built['player_count']}")
     if not out["slates"]:
-        print("No slates written; stat_api_nfl.json left unchanged.")
+        print("No slates written; output files left unchanged.")
         return 1
     if errors and errors >= len(slates) / 2:
-        print(f"{errors} of {len(slates)} slates failed; stat_api_nfl.json left unchanged.")
+        print(f"{errors} of {len(slates)} slates failed; output files left unchanged.")
         return 1
-    tmp = OUT + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(out, f, separators=(",", ":"), sort_keys=True)
-    os.replace(tmp, OUT)
-    print(f"Wrote {len(out['slates'])} slates to {OUT}")
+    for dest in [OUT] + ([LEGACY_OUT] if LEGACY_OUT and LEGACY_OUT != OUT else []):
+        tmp = dest + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(out, f, separators=(",", ":"), sort_keys=True)
+        os.replace(tmp, dest)
+        print(f"Wrote {len(out['slates'])} slates to {dest}")
     return 0
 
 

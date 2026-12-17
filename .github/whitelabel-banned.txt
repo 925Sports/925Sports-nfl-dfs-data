@@ -1,0 +1,25 @@
+# White-label banned names for the 925 Sports NFL builder.
+# One entry per line: a case-insensitive regular expression (grep -E syntax).
+# Lines starting with # and blank lines are ignored.
+# Checked by .github/workflows/ci-check.yml against index.html and every
+# data file the page loads. Add new third-party source names here only.
+stat[ _-]?api
+rotowire
+espn
+nflverse
+nflfast
+pro[ _-]?football[ _-]?reference
+\bpfr\b
+numberfire
+fantasypros
+fantasy[ _-]?labs
+sabersim
+stokastic
+linestar
+daily[ _-]?fantasy[ _-]?fuel
+hashtag
+pinnacle
+sportsdata
+allorigins
+corsproxy
+docs\.google\.com

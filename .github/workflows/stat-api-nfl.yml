@@ -1,4 +1,4 @@
-name: STAT-API NFL
+name: Projections feed NFL
 
 on:
   schedule:
@@ -25,23 +25,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Pull STAT-API NFL slates (DK + FD, Classic + Showdown)
+      - name: Pull NFL slates (DK + FD, Classic + Showdown)
         env:
           STAT_API_KEY: ${{ secrets.STAT_API_KEY }}
-        run: python3 fetch_stat_api_nfl.py
+        run: python3 fetch_projections_feed.py
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stat_api_nfl.json
+          git add projections_feed.json stat_api_nfl.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "STAT-API NFL refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          git commit -m "Projections feed refresh $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3 4 5; do
             if ! git pull --rebase origin main; then
-              # Only this workflow writes stat_api_nfl.json: keep our copy.
-              git checkout --theirs stat_api_nfl.json 2>/dev/null || true
-              git add stat_api_nfl.json
+              # Only this workflow writes these files: keep our copy.
+              for f in projections_feed.json stat_api_nfl.json; do
+                git checkout --theirs "$f" 2>/dev/null || true
+                git add "$f"
+              done
               GIT_EDITOR=true git rebase --continue || git rebase --abort
             fi
             if git push origin HEAD:main; then exit 0; fi
