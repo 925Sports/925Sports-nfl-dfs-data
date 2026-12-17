@@ -12109,10 +12109,9 @@
                                 model.constraints[cName] = { min: 0 };
                                 qbVars.forEach(v => model.variables[v][cName] = -bringMin);
                                 bbVars.forEach(v => model.variables[v][cName] = 1);
-                                bbVars.forEach(v => {
-                                    const p = genPool().find(x => x.baseName === v.replace(/_WR$|_FLEX$|_TE$|_RB$|_QB$|_DST$|_Captain$/, ''));
-                                    if (p && p.Position === 'RB' && model.variables[v]) model.variables[v].points = (Number(model.variables[v].points) || 0) + 2.5;
-                                });
+                                // (A flat +2.5 used to be added to these RBs. It ran once per team, so every
+                                // RB on the slate got it whether or not his opponent's QB was used, which
+                                // tilted every lineup toward RBs. The bring-back itself is the rule above.)
                             }
                         }
                         if (fadeGame) {
