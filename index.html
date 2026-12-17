@@ -4455,7 +4455,7 @@
                         <div class="cs-toolbar base-toolbar">
                             <div><label for="baseVarCount">Variations</label><input type="number" id="baseVarCount" value="20" min="1" max="150"></div>
                             <div><label for="baseSwapCount">Swaps</label><select id="baseSwapCount" title="Up to this many players changed from the base"><option value="1">1 player</option><option value="2">Up to 2</option><option value="3">Up to 3</option></select></div>
-                            <div><label for="baseRank">Rank by</label><select id="baseRank"><option value="proj">Projection</option><option value="lev">Leverage (proj vs ownership)</option><option value="low">Lowest ownership</option></select></div>
+                            <div><label for="baseRank">Rank by</label><select id="baseRank"><option value="proj">Projection</option><option value="lev">Leverage (Optimal% − Own%)</option><option value="low">Lowest ownership</option></select></div>
                             <div><label for="baseTol">Max salary change per swap ($)</label><input type="number" id="baseTol" value="1500" min="0" step="100" title="Limits how far a replacement's salary can be from the player it replaces. 0 = no limit."></div>
                             <div><label for="baseMinSal">Min salary ($)</label><input type="number" id="baseMinSal" value="0" min="0" step="100"></div>
                             <div><label for="baseMaxExp">Max exposure per player (%)</label><input type="number" id="baseMaxExp" value="100" min="5" max="100" step="5"></div>
@@ -6864,9 +6864,10 @@
             baseEnsureShape();
             const pool = basePool();
             const cap = baseCapAmt();
+            const noOut = document.getElementById('baseNoOut')?.checked !== false;
             baseLineup.forEach((e, i) => {
                 if (!e || baseLocks[i]) return;
-                const cands = basePivotCandidates(i, pool).map(q => {
+                const cands = basePivotCandidates(i, pool).filter(q => !(noOut && baseIsOut(q))).map(q => {
                     const lu = baseApplySwaps(baseLineup, [{ i, q }]);
                     return lu && !baseRuleIssues(lu).length && baseSalaryOf(lu) <= cap ? { q, fp: baseFPOf(lu) } : null;
                 }).filter(Boolean).sort((a, b) => b.fp - a.fp).slice(0, 3);
@@ -6886,11 +6887,14 @@
             const hero = document.getElementById('baseHeroNote');
             if (hero) hero.textContent = (fd ? 'FanDuel' : 'DraftKings') + ' ' + (sd ? (fd ? 'Single Game' : 'Showdown') : 'Classic') + ' · ' + (selectedSlate || '') + ' · $' + cap.toLocaleString() + ' cap. Build a base lineup, choose pivots per slot, then generate swaps.';
             const q = String(document.getElementById('baseSearch')?.value || '').toLowerCase();
-            const pool = basePool();
+            const noOutList = document.getElementById('baseNoOut')?.checked !== false;
             const inBase = new Set(baseLineup.filter(Boolean).map(e => basePKey(e.p)));
+            const allPool = basePool();
+            const pool = noOutList ? allPool.filter(p => !baseIsOut(p) || inBase.has(basePKey(p))) : allPool;
+            const outHidden = allPool.length - pool.length;
             const list = pool.filter(p => (basePos === 'ALL' || basePosOf(p) === basePos) && (!q || baseBare(p).toLowerCase().includes(q)))
                 .sort((a, b) => (b.projectedFP || 0) - (a.projectedFP || 0)).slice(0, 80);
-            avail.innerHTML = '<div class="dk-row dk-head"><span>Player</span><span>Opp</span><span>FP</span><span>Sal</span><span></span></div>' + list.map(p => {
+            avail.innerHTML = (outHidden ? '<p class="cs-note base-out-note">' + outHidden + ' Out / IR player' + (outHidden === 1 ? '' : 's') + ' hidden. Untick "Skip OUT / IR players" to show them.</p>' : '') + '<div class="dk-row dk-head"><span>Player</span><span>Opp</span><span>FP</span><span>Sal</span><span></span></div>' + list.map(p => {
                 const inb = inBase.has(basePKey(p));
                 return '<div class="dk-row ' + (inb ? 'in' : '') + '"><span>' + csEsc(baseBare(p)) + ' <span class="cs-sub">' + csEsc(basePosOf(p)) + '</span> ' + injAbbr(p) + ' <button type="button" class="pool-card-btn" onclick="event.stopPropagation();openCsDrawer(\'' + csArg(p.baseName || p.displayName) + '\')">▣</button></span><span>' + csEsc(p.Opponent || '') + '</span><span>' + (p.projectedFP || 0).toFixed(1) + '</span><span>$' + Number(p.salary).toLocaleString() + '</span><button type="button" class="base-add" aria-label="Add ' + csEsc(baseBare(p)) + '" onclick="addToBase(\'' + csArg(p.displayName) + '\')" ' + (inb ? 'disabled' : '') + '>+</button></div>';
             }).join('');
@@ -6934,8 +6938,28 @@
                 return '<label class="pivot-row ' + (good ? '' : 'pivot-bad') + '"><input type="checkbox" ' + (chosen.includes(k) ? 'checked' : '') + ' onchange="toggleBasePivot(\'' + csArg(k) + '\')"><span>' + csEsc(baseBare(c.q)) + ' ' + injAbbr(c.q) + (isSwitch ? ' <span class="cs-sub">(move to ' + baseCapLabel() + ')</span>' : '') + '</span><span class="cs-sub">' + csEsc(basePosOf(c.q)) + '</span><span>$' + slotSal.toLocaleString() + '</span><span>' + (c.lu ? '$' + c.sal.toLocaleString() : '—') + (c.lu && c.sal > cap ? ' ⚠' : '') + (c.lu && !c.ok ? ' ✕' : '') + '</span><span>' + (c.lu ? c.fp.toFixed(1) : '—') + '</span></label>';
             }).join('') || '<p class="cs-note">No pivots available for this slot.</p>');
         }
+        // Leverage for one lineup slot, in percentage points (Optimal% − Own%), from the
+        // same model the Leverage tab uses. CPT/MVP uses its own row when the slate has one.
+        function baseEntryLev(e) {
+            if (!e || !e.p || typeof levValueFor !== 'function') return null;
+            const row = e.cpt ? (baseCptRowFor(e.p) || e.p) : e.p;
+            const v = levValueFor(row);
+            if (v != null && Number.isFinite(v)) return v;
+            if (row !== e.p) { const f = levValueFor(e.p); if (f != null && Number.isFinite(f)) return f; }
+            return null;
+        }
+        function baseLevOf(lu) {
+            let sum = 0, seen = 0;
+            (lu || []).forEach(e => { const v = baseEntryLev(e); if (v != null) { sum += v; seen++; } });
+            return seen ? sum : null;
+        }
         function baseScoreOf(v, rank) {
-            if (rank === 'lev') return v.fp - 0.15 * v.own;
+            if (rank === 'lev') {
+                if (v.lev === undefined) v.lev = baseLevOf(v.lineup);
+                // Highest total leverage first; projection only breaks ties.
+                if (v.lev != null) return v.lev + v.fp * 0.001;
+                return v.fp - 0.15 * v.own;
+            }
             if (rank === 'low') return -v.own + v.fp * 0.001;
             return v.fp;
         }
@@ -7047,7 +7071,7 @@
             else if (!out.length) html += '<p class="base-bad">No legal variations. Try more pivots, a bigger salary-change limit, more swaps, or a lower minimum salary.</p>';
             if (out.length) {
                 html += '<div class="base-res-actions"><button type="button" id="baseDlBtn" onclick="downloadBaseVariations()">⬇ Download ' + (baseIsFd() ? 'FanDuel' : 'DK') + ' upload CSV</button><button type="button" class="ghost" onclick="downloadBaseVariationsNames()">Download names CSV</button></div>';
-                html += '<p class="cs-note base-scroll-hint">Swipe the table sideways to see every slot and the swaps.</p><div class="cs-table-wrap base-res-wrap"><table class="gp-dvp-table base-res-table"><thead><tr><th>#</th><th>Proj</th><th>Salary</th><th>Own%</th>' + slots.map(s => '<th>' + s + '</th>').join('') + '<th>Swaps</th></tr></thead><tbody>';
+                html += '<p class="cs-note base-scroll-hint">Swipe the table sideways to see every slot and the swaps.</p><div class="cs-table-wrap base-res-wrap"><table class="gp-dvp-table base-res-table"><thead><tr><th>#</th><th>Proj</th><th>Salary</th><th>Own%</th>' + (rank === 'lev' ? '<th title="Total leverage: each player\'s Optimal% minus Own%, added up.">Lev</th>' : '') + slots.map(s => '<th>' + s + '</th>').join('') + '<th>Swaps</th></tr></thead><tbody>';
                 out.forEach((v, r) => {
                     const baseCapKey = sd && baseLineup[0] ? basePKey(baseLineup[0].p) : null;
                     const cells = v.lineup.map(e => {
@@ -7057,7 +7081,7 @@
                     }).join('');
                     const swapTxt = v.isBase ? 'base' : v.moves.map(m => csEsc(baseBare(m.out)) + ' → ' + csEsc(baseBare(m.in)) + (sd && m.i === 0 ? ' (' + baseCapLabel() + ')' : '')).join(', ');
                     const d = v.fp - baseFP;
-                    html += '<tr><td>' + (r + 1) + '</td><td>' + v.fp.toFixed(1) + (v.isBase ? '' : ' <span class="cs-sub">' + (d >= 0 ? '+' : '') + d.toFixed(1) + '</span>') + '</td><td>$' + v.salary.toLocaleString() + '</td><td>' + v.own.toFixed(1) + '</td>' + cells + '<td class="base-swap-cell">' + swapTxt + '</td></tr>';
+                    html += '<tr><td>' + (r + 1) + '</td><td>' + v.fp.toFixed(1) + (v.isBase ? '' : ' <span class="cs-sub">' + (d >= 0 ? '+' : '') + d.toFixed(1) + '</span>') + '</td><td>$' + v.salary.toLocaleString() + '</td><td>' + v.own.toFixed(1) + '</td>' + (rank === 'lev' ? '<td>' + (function () { const L = v.lev === undefined ? baseLevOf(v.lineup) : v.lev; return L == null ? '—' : (L >= 0 ? '+' : '') + L.toFixed(1); })() + '</td>' : '') + cells + '<td class="base-swap-cell">' + swapTxt + '</td></tr>';
                 });
                 html += '</tbody></table></div>';
                 const exp = {};
