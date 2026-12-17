@@ -1642,6 +1642,35 @@
             width: 0%;
             transition: width 0.3s ease;
         }
+        /* Branded load screen (first load) and build progress (Run Optimizer) */
+        .loading-brand { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+        .loading-mark { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #237374, #00D2AA); color: #fff; font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em; box-shadow: 0 4px 14px rgba(0,210,170,0.25); }
+        .loading-brand .loading-title { margin: 0; text-align: left; line-height: 1.15; }
+        .loading-tag { font-size: 0.72rem; color: #9fd9d4; text-align: left; letter-spacing: 0.02em; }
+        .load-pct { font-size: 0.75rem; color: #9fd9d4; margin-top: 0.35rem; font-variant-numeric: tabular-nums; }
+        .load-steps, .build-stats, .load-slow { display: none; }
+        .loading.mode-load .load-steps { display: grid; }
+        .loading.mode-build .build-stats { display: block; }
+        .loading.mode-load.is-slow .load-slow { display: block; }
+        .load-steps { list-style: none; margin: 0.8rem 0 0; padding: 0; gap: 0.3rem; text-align: left; font-size: 0.84rem; }
+        .load-steps li { display: flex; align-items: center; gap: 0.5rem; color: #7fa9a8; }
+        .load-steps li::before { content: ''; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #2f6566; box-sizing: border-box; }
+        .load-steps li.active { color: #e8f7f7; }
+        .load-steps li.active::before { border-color: #00D2AA; border-right-color: transparent; animation: load-spin 0.8s linear infinite; }
+        .load-steps li.done { color: #cfeee9; }
+        .load-steps li.done::before { content: '✓'; border: none; background: #00D2AA; color: #0C2627; font-size: 10px; font-weight: 800; line-height: 14px; text-align: center; }
+        @keyframes load-spin { to { transform: rotate(360deg); } }
+        .build-stats { margin-top: 0.7rem; }
+        .build-count { font-size: 1.05rem; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums; }
+        .build-meta { display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap; margin-top: 0.25rem; font-size: 0.8rem; color: #9fd9d4; font-variant-numeric: tabular-nums; }
+        .load-slow { margin-top: 0.8rem; font-size: 0.8rem; color: #fde68a; }
+        .load-slow button { margin-left: 0.4rem; padding: 0.3rem 0.8rem; font-size: 0.78rem; border: 1px solid #47C6C8; color: #e8f7f7; background: rgba(0,0,0,0.25); }
+        body.is-loading .loading-overlay.active { background: radial-gradient(circle at 50% 40%, #174D4D 0%, #0C2627 70%); backdrop-filter: none; }
+        body.is-loading .lu-fab, body.is-loading #mRunBar { visibility: hidden !important; }
+        @media (max-width: 480px) {
+            .loading { box-sizing: border-box; min-width: 0; width: min(360px, calc(100vw - 1.5rem)); max-width: none; padding: 1.2rem 1.1rem 1rem; }
+            .fb-field { width: 220px; height: 92px; }
+        }
 
         /* Modal */
         .modal {
@@ -5028,7 +5057,7 @@
             </div>
         </div>
     </div>
-    <div class="loading football-theme" id="loadingMessage">
+    <div class="loading football-theme mode-load" id="loadingMessage">
         <div class="fb-field">
             <div class="fb-yard" style="left:25%"></div>
             <div class="fb-yard" style="left:75%"></div>
@@ -5050,9 +5079,21 @@
                 <div class="stick-leg-r"></div>
             </div>
         </div>
-        <div class="loading-title">925 Sports</div>
+        <div class="loading-brand"><span class="loading-mark" aria-hidden="true">925</span><div><div class="loading-title">925 Sports</div><div class="loading-tag">NFL DFS Lineup Builder</div></div></div>
         <div class="loading-sub" id="loadingText">Loading player data…</div>
+        <div class="build-stats" id="buildStats" aria-live="polite">
+            <div class="build-count" id="buildCount">Starting…</div>
+            <div class="build-meta"><span id="buildElapsed">0:00</span><span id="buildBest"></span></div>
+        </div>
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="load-pct" id="loadPct">0%</div>
+        <ol class="load-steps" id="loadSteps">
+            <li data-step="pool" class="active">Player pool</li>
+            <li data-step="own">Ownership</li>
+            <li data-step="inj">Injuries</li>
+            <li data-step="slate">Slate setup</li>
+        </ol>
+        <div class="load-slow" id="loadSlow">Still loading… this can take a little longer on a slow connection. <button type="button" onclick="location.reload()">Retry</button></div>
         <button type="button" id="abortRunBtn" class="ghost" onclick="abortLineupRun()" style="display:none;margin-top:0.85rem;padding:0.45rem 1rem;border:1px solid #f59e0b;color:#f59e0b;background:rgba(0,0,0,0.25);">⏹ Stop generation</button>
     </div>
     <div class="m-run-bar" id="mRunBar" role="region" aria-label="Run optimizer">
@@ -8950,12 +8991,87 @@
             document.getElementById('dataStatusText').textContent = text;
         }
 
+        // ---- Load screen steps + build progress ----
+        let _loadSlowTimer = null;
+        let _loadInjDone = false;
+        let _buildTick = null;
+        function loadMode(mode) {
+            const box = document.getElementById('loadingMessage');
+            if (box) {
+                box.classList.toggle('mode-load', mode === 'load');
+                box.classList.toggle('mode-build', mode === 'build');
+                if (mode !== 'load') box.classList.remove('is-slow');
+            }
+            document.body.classList.toggle('is-loading', mode === 'load');
+        }
+        function loadStep(key, state) {
+            const li = document.querySelector('#loadSteps li[data-step="' + key + '"]');
+            if (!li) return;
+            li.classList.remove('active', 'done');
+            if (state) li.classList.add(state);
+        }
+        function loadPctSync() {
+            const f = document.getElementById('progressFill');
+            const out = document.getElementById('loadPct');
+            if (f && out) out.textContent = Math.max(0, Math.min(100, Math.round(parseFloat(f.style.width) || 0))) + '%';
+        }
+        function loadStepsStart() {
+            ['pool', 'own', 'inj', 'slate'].forEach(k => loadStep(k, ''));
+            loadStep('pool', 'active');
+            _loadInjDone = false;
+            loadMode('load');
+            clearTimeout(_loadSlowTimer);
+            _loadSlowTimer = setTimeout(() => {
+                const box = document.getElementById('loadingMessage');
+                if (box && box.classList.contains('mode-load') && !box.classList.contains('hidden')) box.classList.add('is-slow');
+            }, 15000);
+            // Injuries load right after the pool; tick that step when their badge refreshes.
+            if (typeof renderInjuryAge === 'function' && !renderInjuryAge._loadStep) {
+                const base = renderInjuryAge;
+                renderInjuryAge = function () { _loadInjDone = true; loadStep('inj', 'done'); return base.apply(this, arguments); };
+                renderInjuryAge._loadStep = true;
+            }
+        }
+        // Wait briefly for injuries so the list ends fully checked, then close.
+        function loadFinishSoon() {
+            loadStep('pool', 'done'); loadStep('own', 'done'); loadStep('slate', 'done');
+            const t0 = Date.now();
+            const tick = () => {
+                if (_loadInjDone || Date.now() - t0 > 3500) setTimeout(() => { if (!lineupGenerationRunning) hideLoadingUI(); }, 500);
+                else setTimeout(tick, 150);
+            };
+            tick();
+        }
+        function buildClock(ms) {
+            const s = Math.max(0, Math.floor(ms / 1000));
+            return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        }
+        function buildStatsUpdate() {
+            const list = (typeof generatedLineups !== 'undefined' && generatedLineups) || [];
+            const target = Number(window._buildTarget) || 0;
+            const n = list.length;
+            const countEl = document.getElementById('buildCount');
+            if (countEl) countEl.textContent = target ? (n >= target ? 'Built ' + target + ' of ' + target + ' · finishing up…' : 'Building lineup ' + (n + 1) + ' of ' + target) : 'Building lineups…';
+            const el = document.getElementById('buildElapsed');
+            if (el) el.textContent = '⏱ ' + buildClock(Date.now() - (window._buildStartedAt || Date.now()));
+            let best = 0;
+            for (const l of list) { const v = Number(l && l.totalPoints) || 0; if (v > best) best = v; }
+            const bestEl = document.getElementById('buildBest');
+            if (bestEl) bestEl.textContent = best > 0 ? 'Best so far: ' + best.toFixed(1) + ' pts' : '';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const f = document.getElementById('progressFill');
+            if (f && typeof MutationObserver === 'function') new MutationObserver(loadPctSync).observe(f, { attributes: true, attributeFilter: ['style'] });
+        });
+
         function hideLoadingUI() {
             try {
                 document.getElementById('loadingOverlay')?.classList.remove('active');
                 document.getElementById('loadingMessage')?.classList.add('hidden');
                 const fill = document.getElementById('progressFill');
                 if (fill) fill.style.width = '0%';
+                clearTimeout(_loadSlowTimer);
+                if (!lineupGenerationRunning) loadMode(null);
             } catch (e) {}
         }
         let _busyStarted = 0;
@@ -8969,6 +9085,7 @@
                 if (ov) ov.classList.add('active');
                 if (box) box.classList.remove('hidden');
                 if (txt) txt.textContent = msg || 'Working…';
+                loadMode(null);
                 const pf = document.getElementById('progressFill');
                 if (pf) pf.style.width = '35%';
             } catch (e) {}
@@ -9013,6 +9130,7 @@
                 document.getElementById('loadingMessage').classList.remove('hidden');
                 const lt = document.getElementById('loadingText');
                 if (lt) lt.textContent = 'Loading player data…';
+                loadStepsStart();
                 const pf = document.getElementById('progressFill');
                 if (pf) pf.style.width = '10%';
                 clearTimeout(_fetchLoadingTimer);
@@ -9069,6 +9187,7 @@
                 const ownershipMap = new Map();
                 const ownershipByTeam = new Map();
                 ingestOwnershipRows(parseOwnershipCsv(ownershipCsv), ownershipMap, ownershipByTeam);
+                if (!silent) loadStep('own', 'done');
                 window._ownershipMap = ownershipMap;
                 window._ownershipByTeam = ownershipByTeam;
 
@@ -9331,6 +9450,7 @@
 
                             try { backfillMissingDraftables(rawData, window._draftRows || []); } catch (e) { console.warn('draft backfill', e); }
                             rebuildSlateRoles(rawData);
+                            if (!silent) { loadStep('pool', 'done'); if (!_loadInjDone) loadStep('inj', 'active'); loadStep('slate', 'active'); }
 
                             adjustedProjections = {};
                             rawData.forEach(row => {
@@ -9435,7 +9555,7 @@
                             if (!silent) {
                                 const pf = document.getElementById('progressFill');
                                 if (pf) pf.style.width = '100%';
-                                setTimeout(() => hideLoadingUI(), 900);
+                                loadFinishSoon();
                             }
                         }
                     },
@@ -13841,6 +13961,15 @@
 
         function setLineupRunUI(running) {
             lineupGenerationRunning = running;
+            clearInterval(_buildTick);
+            if (running) {
+                window._buildStartedAt = Date.now();
+                loadMode('build');
+                buildStatsUpdate();
+                _buildTick = setInterval(buildStatsUpdate, 400);
+            } else {
+                loadMode(null);
+            }
             const abortBtn = document.getElementById('abortRunBtn');
             const runBtn = document.getElementById('runButton');
             if (abortBtn) {
@@ -14965,6 +15094,7 @@
                 stacks.forEach(s => s.num = Math.floor(s.num * scale));
             }
 
+            window._buildTarget = numLineups;
             setLineupRunUI(true);
             document.getElementById('loadingOverlay').classList.add('active');
             document.getElementById('loadingMessage').classList.remove('hidden');
@@ -14975,6 +15105,7 @@
                 if (t) t.textContent = text;
                 const f = document.getElementById('progressFill');
                 if (f) f.style.width = Math.min(100, pct) + '%';
+                buildStatsUpdate();
             };
 
             // ---- Performance guards (prevent main-thread freeze) ----
