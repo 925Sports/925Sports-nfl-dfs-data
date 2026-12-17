@@ -5078,8 +5078,8 @@
         window.RECIPE_CORR = {
             classic_cash_simple: { forcePc: true, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
             cash_doubleup:        { forcePc: true, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
-            cash_floor_lock:     { forcePc: true, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
-            cash_3rb_floor:      { forcePc: true, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
+            cash_floor_lock:     { forcePc: false, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
+            cash_3rb_floor:      { forcePc: false, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
             cash_eat_chalk:      { forcePc: true, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
             classic_cash_stack:  { forcePc: true,  twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true },
             classic_gpp_simple:  { forcePc: true,  twoPc: false, wrte: false, fadeDst: true,  bring: 'none', noOppDst: true },
@@ -5279,6 +5279,13 @@
             return fallback;
         }
         function playerMaxAllowed(p, playerCounts) {
+            // 925 Favorite forces its value QB / TE / DST into every lineup; the preset's
+            // 65% max exposure used to drop them after ~65% of lineups.
+            if (p && window._favoriteForced && window._favoriteForced.length &&
+                (window._favoriteForced.includes(p.displayName) || window._favoriteForced.includes(p.baseName))) {
+                const usedF = playerCounts ? (playerCounts[p.displayName] || playerCounts[p.baseName] || playerCounts[p.name] || 0) : 0;
+                return { pct: 100, allowed: Math.max(1, numLineups), leftover: Math.max(1, numLineups) - usedF };
+            }
             const pct = Math.min(
                 lookupExposurePct(maxExposures, p, 100),
                 (Number(maxExposure) || 1) * 100 + (Number(window._fillMaxBump) || 0)
@@ -5792,19 +5799,27 @@
             if (isSd && ranked[0] && typeof setBuildAroundCpt === 'function') {
                 setBuildAroundCpt(ranked[0].displayName || ranked[0]['Player Name']);
             }
-            ranked.slice(0, isSd ? 3 : 8).forEach((p, i) => {
+            // On Showdown a 100% + 25% + 25% CPT minimum adds up to 150% of lineups, which
+            // is impossible ("Min exposures for CPT exceed 100%"). Keep the top CPT at 100%
+            // and skip the extra CPT minimums.
+            ranked.slice(0, isSd ? 1 : 8).forEach((p, i) => {
                 const name = p.displayName || p['Player Name'];
                 if (!name) return;
                 const min = i === 0 ? 100 : 25;
                 minExposures[name] = Math.max(Number(minExposures[name])||0, min);
-                if (p.baseName) minExposures[p.baseName] = Math.max(Number(minExposures[p.baseName])||0, min);
+                // Showdown: don't also key the bare name, or the CPT minimum is counted twice
+                // ("Min exposures for CPT exceed 100%": 100% CPT + 100% bare name).
+                if (!isSd && p.baseName) minExposures[p.baseName] = Math.max(Number(minExposures[p.baseName])||0, min);
             });
-            if (typeof setExp === 'function') setExp(100);
+            const mx = document.getElementById('maxExposureSlider');
+            if (mx) { mx.value = 100; maxExpUserLocked = true; updateMaxExposure(); }
             if (typeof setSalaryLeftover === 'function') setSalaryLeftover(isSd ? 5000 : 4000);
             if (typeof updatePlayerTable === 'function') updatePlayerTable();
         }
 
         function applyRecipe(key, btn) {
+            const _recipeTagsBefore = (typeof presetTagSnapshot === 'function') ? presetTagSnapshot() : null;
+            const _recipeCptBefore = buildAroundCpt;
             try {
             if (key === 'classic_gpp_simple') {
                 applyPreset('classic_gpp');
@@ -5857,18 +5872,19 @@
                 applyPreset('cash_3rb');
                 setNextStep('Cash 3RB floor on. High-tier three live backs, cheap DST, leftover ≤$500, then Run.');
             } else if (key === 'extreme_chalk' || key === 'sd_extreme_chalk') {
-                window._buildMode = 'chalk';
                 if (typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate)) applyPreset('sd_cash');
                 else applyPreset('cash_eat_chalk');
+                window._buildMode = 'chalk'; // after applyPreset, which clears the previous build mode
                 if (typeof applyExtremeChalkMins === 'function') applyExtremeChalkMins();
                 const rand = document.getElementById('randomnessSlider');
                 if (rand) { rand.value = 5; if (typeof updateRandomness === 'function') updateRandomness(); }
                 setNextStep('Extreme chalk on. Highest-owned cores are locked in. Showdown totals use CPT ownership for the captain. Run.');
             } else if (key === 'optimal_builds' || key === 'sd_optimal') {
-                window._buildMode = 'optimal';
                 if (typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate)) applyPreset('sd_cash');
                 else applyPreset('classic_cash');
-                if (typeof setExp === 'function') setExp(100);
+                window._buildMode = 'optimal'; // after applyPreset, which clears the previous build mode
+                const mx = document.getElementById('maxExposureSlider');
+            if (mx) { mx.value = 100; maxExpUserLocked = true; updateMaxExposure(); }
                 if (typeof setSalaryLeftover === 'function') setSalaryLeftover(5000);
                 const rand = document.getElementById('randomnessSlider');
                 if (rand) { rand.value = 0; if (typeof updateRandomness === 'function') updateRandomness(); }
@@ -5895,6 +5911,8 @@
             } catch (err) {
                 console.warn('applyRecipe preset failed', key, err);
             }
+            if (_recipeTagsBefore) snapshotPresetTags(_recipeTagsBefore);
+            if (buildAroundCpt && buildAroundCpt !== _recipeCptBefore) window._presetCpt = buildAroundCpt;
             const hit = btn
                 || (typeof event !== 'undefined' && event && event.target && event.target.closest && event.target.closest('[data-recipe]'))
                 || document.querySelector('[data-recipe="' + key + '"]');
@@ -9817,7 +9835,9 @@
                 maxSalary = 50000;
                 minSalary = 48000;
                 minTotalOwnership = 0; maxTotalOwnership = 500;
-                if (minUniquePlayers > 2) minUniquePlayers = 1;
+                // Keep a Min Unique that a Showdown preset/recipe chose (e.g. Showdown GPP = 3).
+                const presetKeepsUnique = /^(sd_|balanced|stackheavy)/.test(String(activePreset || '')) || /^sd_/.test(String(window._activeRecipe || ''));
+                if (minUniquePlayers > 2 && !presetKeepsUnique) minUniquePlayers = 1;
                 const u = document.getElementById('minUniqueInput');
                 if (u) u.value = minUniquePlayers;
             } else {
@@ -10590,6 +10610,59 @@
             return [...seen.values()].filter(p => (Number(p.rushAtt || p['Proj Rush Att']) || 0) >= 12 || (Number(p.ownership) || 0) >= 12 || (Number(p.projectedFP) || 0) >= 12).length;
         }
 
+        // Presets used to leave pieces of the previous preset behind (build mode, chalk
+        // min-exposures, Four Uniques caps, salary floor, lineup count, stack rules,
+        // Showdown split...). Each preset/recipe now starts from the slate defaults and
+        // then applies only its own settings. Player tags the user set by hand are kept;
+        // only tags a previous preset added are removed.
+        function clearPresetSideEffects() {
+            window._buildMode = '';
+            window._cashChalkBoost = false;
+            const t = window._presetTags || { min: {}, max: {}, prio: {} };
+            Object.keys(t.min).forEach(k => { if (Number(minExposures[k]) === Number(t.min[k])) delete minExposures[k]; });
+            Object.keys(t.max).forEach(k => { if (Number(maxExposures[k]) === Number(t.max[k])) delete maxExposures[k]; });
+            Object.keys(t.prio).forEach(k => { if (playerPriority[k] === t.prio[k]) delete playerPriority[k]; });
+            window._presetTags = { min: {}, max: {}, prio: {} };
+            if (window._presetCpt && buildAroundCpt === window._presetCpt && typeof setBuildAroundCpt === 'function') setBuildAroundCpt('');
+            window._presetCpt = null;
+            if (window._presetCountSet && numLineups === 1) {
+                numLineups = 20;
+                const n = document.getElementById('numLineupsInput');
+                if (n) n.value = 20;
+            }
+            window._presetCountSet = false;
+            const sd = typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate);
+            const cap = (typeof siteSalaryCap === 'function') ? siteSalaryCap() : 50000;
+            maxSalary = cap;
+            minSalary = sd ? cap - 2000 : cap - 600;
+            ['minSalarySlider', 'maxSalarySlider'].forEach(id => { const el = document.getElementById(id); if (el) el.max = cap; });
+            const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setV('minSalarySlider', minSalary); setV('maxSalarySlider', maxSalary); setV('minSalaryInput', minSalary); setV('maxSalaryInput', maxSalary);
+            try { updateSalaryRangeTrack(); } catch (e) {}
+            // Neutral stack rules; each preset turns on what it needs.
+            ['classicForcePassStack', 'classicQbWrTe', 'classicQbTwoPc', 'classicFadeGameDst', 'classicQbTwoPcSmashBb', 'autoStack',
+             'showdownAutoStack', 'sdCptPassBringBack', 'sdCptRbStackDst'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+            const bb = document.getElementById('classicBringBack');
+            if (bb) bb.value = 'none';
+            const split = document.getElementById('showdownSplitSelect');
+            if (split && split.value !== 'any') { split.value = 'any'; try { onShowdownSplitChange(); } catch (e) {} }
+            if (typeof setShowdownKDst === 'function') setShowdownKDst(0, 2);
+            const status = document.getElementById('recipeCorrStatus');
+            if (status) { status.textContent = ''; status.style.display = 'none'; }
+            try { updateCoreBar(); } catch (e) {}
+        }
+        function snapshotPresetTags(before) {
+            const t = window._presetTags || { min: {}, max: {}, prio: {} };
+            const diff = (obj, prev, store) => Object.keys(obj || {}).forEach(k => { if (prev[k] !== obj[k]) store[k] = obj[k]; });
+            diff(minExposures, before.min, t.min);
+            diff(maxExposures, before.max, t.max);
+            diff(playerPriority, before.prio, t.prio);
+            window._presetTags = t;
+        }
+        function presetTagSnapshot() {
+            return { min: { ...minExposures }, max: { ...maxExposures }, prio: { ...playerPriority } };
+        }
+
         function applyPreset(type) {
             const btn = event && event.target && event.target.closest ? event.target.closest('.preset-btn') : (event && event.target);
             // Toggle off if same preset clicked again
@@ -10601,6 +10674,8 @@
                 showdownMinKDst = 0;
                 const kd = document.getElementById('sdMinKDst');
                 if (kd) kd.value = 0;
+                clearPresetSideEffects();
+                window._activeRecipe = null;
                 return;
             }
 
@@ -10608,6 +10683,9 @@
             if (btn && btn.classList.contains('preset-btn')) btn.classList.add('active');
             if (btn && btn.classList.contains('preset-btn')) markActiveRecipe(null);
             activePreset = type;
+            clearPresetSideEffects();
+            const _tagsBefore = presetTagSnapshot();
+            const _cptBefore = buildAroundCpt;
 
             const setOwn = (min, max) => {
                 const b = (typeof scaleOwnBandForSlate === 'function') ? scaleOwnBandForSlate(min, max) : { min, max };
@@ -10619,6 +10697,7 @@
                 numLineups = Math.max(1, parseInt(n, 10) || 1);
                 const el = document.getElementById('numLineupsInput');
                 if (el) el.value = numLineups;
+                if (numLineups === 1) window._presetCountSet = true;
             };
             const setExp = (v) => { document.getElementById('maxExposureSlider').value = v; maxExpUserLocked = true; updateMaxExposure(); };
             const setLev = (v) => { document.getElementById('leverageSlider').value = v; updateLeverage(); };
@@ -10659,7 +10738,7 @@
                 window._gppShape = '20';
             } else if (type === 'leverage') {
                 ensureClassicSlate();
-                setExp(35); setOwn(0, 180); setLev(70); setRand(50); setUnique(1); setMulti(20);
+                setExp(35); setOwn(0, 180); setLev(70); setRand(50); setUnique(1); setMulti(150);
             } else if (type === 'classic_3rb') {
                 ensureClassicSlate();
                 setExp(60); setOwn(100, 260); setLev(15); setRand(20); setUnique(2); setMulti(20);
@@ -10710,7 +10789,7 @@
                     alert('No Showdown slate found in the data. Load Showdown player data first.');
                     return;
                 }
-                setExp(35); setOwn(0, 180); setLev(50); setRand(40); setUnique(3); setMulti(20);
+                setExp(35); setOwn(0, 180); setLev(50); setRand(40); setUnique(2); setMulti(20);
                 setSplit(type === 'sd_grind' ? '4-2' : '5-1');
                 setSalaryLeftover(2000);
                 applyShowdownCorrProfile('smash');
@@ -10728,7 +10807,7 @@
                 ensureClassicSlate();
                 setExp(80); setOwn(160, 300); setLev(0); setRand(6); setUnique(1); setMulti(1);
                 setSalaryLeftover(500);
-                resetClassicCorr({ forcePc: true, twoPc: false, wrte: false, fadeDst: false, bring: 'none' });
+                resetClassicCorr({ forcePc: false, twoPc: false, wrte: false, fadeDst: false, bring: 'none' });
                 window._cashChalkBoost = true;
             } else if (type === 'cash_3rb') {
                 ensureClassicSlate();
@@ -10746,7 +10825,7 @@
                 tagChalkForCash();
             } else if (type === 'gpp_milly') {
                 ensureClassicSlate();
-                setExp(32); setOwn(0, 200); setLev(55); setRand(45); setUnique(1); setMulti(150);
+                setExp(32); setOwn(0, 200); setLev(55); setRand(45); setMulti(150); setUnique(5);
                 resetClassicCorr({ forcePc: true, twoPc: true, wrte: false, fadeDst: true, bring: 'rb', noOppDst: true });
             } else if (type === 'gpp_mini') {
                 ensureClassicSlate();
@@ -10761,8 +10840,9 @@
                 setExp(55); setOwn(0, 200); setLev(25); setRand(30); setUnique(3); setMulti(20);
             } else if (type === 'stackheavy') {
                 setExp(50); setRand(25); setUnique(2); setMulti(20);
-                if (!selectedSlate?.includes('Showdown')) {
+                if (!isShowdownSlateName(selectedSlate)) {
                     if (document.getElementById('autoStack')) document.getElementById('autoStack').checked = true;
+                    resetClassicCorr({ forcePc: true, twoPc: false, wrte: false, fadeDst: false, bring: 'none', noOppDst: true });
                 } else if (document.getElementById('showdownAutoStack')) {
                     document.getElementById('showdownAutoStack').checked = true;
                 }
@@ -10832,6 +10912,8 @@
                     'Four Uniques mix on — chalk capped ~40%, low-own names Mid-tiered. ' +
                     'Next: confirm 4+ players under 10% still in the pool, add one game stack, Run 20–150.'
             };
+            snapshotPresetTags(_tagsBefore);
+            if (buildAroundCpt && buildAroundCpt !== _cptBefore) window._presetCpt = buildAroundCpt;
             setNextStep(nextMap[type] || 'Preset applied. Tag a few players with exposure tiers in the Player Pool, then Run.');
             refreshChecklist();
             updateStickyBar();
@@ -10915,7 +10997,9 @@
                 'FLEX locked to RB (3 RBs)',
                 `Chalk boost: ${studRBs.slice(0,2).map(p=>p.displayName).join(', ')} / ${studWRs.slice(0,2).map(p=>p.displayName).join(', ')}`
             ].join('\n');
-            alert(summary);
+            // Forced picks must be allowed in every lineup: lift their own max exposure to 100%.
+            (window._favoriteForced || []).forEach(n => { maxExposures[n] = 100; });
+            setNextStep(summary.replace(/\n/g, ' · '));
         }
 
         function filterPlayersSearch() {
@@ -12300,11 +12384,59 @@
                     out.push(p);
                 }
             });
+            // Stack rules need their pieces in the pool. The per-position caps above could
+            // drop a team's only TE (QB + WR + TE then silently skipped for that QB) or the
+            // opponent's RB (bring-back skipped), e.g. Bengals TE / Saints RB on the 12/20 slate.
+            if (!isShowdown) {
+                const on = (id) => !!(document.getElementById(id) && document.getElementById(id).checked);
+                const bring = (document.getElementById('classicBringBack') || {}).value || 'none';
+                const pos = (p) => String(p.Position || '').split('/')[0];
+                const addBest = (pred, n) => {
+                    src.filter(pred).sort((a, b) => (Number(b.projectedFP) || 0) - (Number(a.projectedFP) || 0)).slice(0, n).forEach(p => {
+                        if (!seen.has(p.displayName)) { seen.add(p.displayName); out.push(p); }
+                    });
+                };
+                const qbTeams = [...new Set(out.filter(p => pos(p) === 'QB').map(p => p.Team))];
+                qbTeams.forEach(team => {
+                    if (on('classicQbWrTe')) {
+                        addBest(p => p.Team === team && pos(p) === 'WR', 2);
+                        addBest(p => p.Team === team && pos(p) === 'TE', 2);
+                    } else if (on('classicQbTwoPc') || on('classicForcePassStack')) {
+                        addBest(p => p.Team === team && (pos(p) === 'WR' || pos(p) === 'TE'), 2);
+                    }
+                    const opp = (src.find(p => p.Team === team && p.Opponent) || {}).Opponent;
+                    if (opp && bring !== 'none') {
+                        if (bring === 'rb' || bring === 'either') addBest(p => p.Team === opp && pos(p) === 'RB', 1);
+                        if (bring === 'pc' || bring === 'either') addBest(p => p.Team === opp && (pos(p) === 'WR' || pos(p) === 'TE'), 1);
+                    }
+                });
+            }
             return out;
         }
         function genPool() {
             return (window._genPool && window._genPool.length) ? window._genPool : (filteredData || []);
         }
+        // Favorite smash / Grind "RB CPT lean": decide up front which lineup numbers should
+        // have a running back captain (about 70%, spread evenly through the build). For those
+        // lineups the solve only allows RB captains; if that solve fails, it is retried with any captain.
+        function rbCptLeanActive() {
+            return /^(sd_gpp_smash|sd_grind)$/.test(String(activePreset || '')) && isShowdownSlateName(selectedSlate);
+        }
+        function rbCptLeanShareBelow() {
+            const built = (generatedLineups || []).filter(l => l && l.lineup && l.lineup.captain);
+            if (!built.length) return true;
+            const rb = built.filter(l => sdUnderlyingPos(l.lineup.captain, genPool()) === 'RB').length;
+            return rb / built.length < 0.7;
+        }
+        function rbCptLeanWantsRbNow() {
+            if (!rbCptLeanActive() || buildAroundCpt || window._rbCptLeanSkip) return false;
+            const n = Math.max(1, numLineups);
+            const idx = (generatedLineups || []).length;
+            if (idx >= n) return false;
+            const share = 0.7;
+            return Math.floor((idx + 1) * share) > Math.floor(idx * share);
+        }
+
         function createModel(enforceStack = false, enforceGroup = false, playerCounts = {}, currentGenerated = 0,
             stackCap = null, stackRec = null, group = null, tempMinSalary = minSalary, relaxedMax = maxExposure,
             previousLineups = [], randomnessFactor = 0.3, forceQBStack = false, forceShowdownStack = false,
@@ -12504,6 +12636,36 @@
                     model.constraints[nextCpt.baseName].min = 1;
                     model.variables[vCap].points += 800;
                 }
+            }
+
+            // RB CPT lean: for lineups planned as RB captain, drop the other captain variables.
+            window._rbCptLeanForced = false;
+            if (isShowdown && rbCptLeanWantsRbNow() && !window._cptForceBase) {
+                const rbCaps = Object.keys(model.variables).filter(v => {
+                    if (!/_Captain$/.test(v)) return false;
+                    const p = genPool().find(x => x.baseName === v.replace(/_Captain$/, '') && isShowdownCaptain(x));
+                    return p && sdUnderlyingPos(p, genPool()) === 'RB';
+                });
+                if (rbCaps.length) {
+                    Object.keys(model.variables).forEach(v => { if (/_Captain$/.test(v) && !rbCaps.includes(v)) delete model.variables[v]; });
+                    window._rbCptLeanForced = true;
+                }
+            }
+
+            // RB CPT lean retry: rule out lineups already built so the retry finds a new RB captain lineup.
+            // Added after the captain restriction so earlier non-RB captain lineups do not lose their captain variable.
+            if (isShowdown && window._rbCptLeanNoGood && rbCptLeanWantsRbNow()) {
+                (generatedLineups || []).forEach((lu, i) => {
+                    if (!lu || !lu.lineup || !lu.lineup.captain) return;
+                    const capV = cptBare(lu.lineup.captain) + '_Captain';
+                    const flexV = (lu.lineup.flex || []).map(f => cptBare(f) + '_FLEX');
+                    const vars = [capV, ...flexV].filter(v => model.variables[v]);
+                    if (!model.variables[capV]) return; // captain not allowed in this solve, so this lineup cannot repeat
+                    if (vars.length < 6) return;
+                    const cName = 'rb_lean_nogood_' + i;
+                    model.constraints[cName] = { max: 5 };
+                    vars.forEach(v => { model.variables[v][cName] = 1; });
+                });
             }
 
             // Game stack: at least N players from selected game(s)
@@ -12745,7 +12907,7 @@
                 const fadeGame = document.getElementById('classicFadeGameDst')?.checked;
                 let bringKind = document.getElementById('classicBringBack')?.value || 'none';
                 const bringMin = Math.max(1, Math.min(2, parseInt(document.getElementById('classicBringBackMin')?.value) || 1));
-                const bigField = !/cash|chalk|optimal|floor|doubleup/i.test(String(window._buildMode || window._activeRecipe || activePreset || '')) && ((Number(multiEntryTarget) || 0) >= 100 || (Number(numLineups) || 0) >= 100);
+                const bigField = !/cash|chalk|optimal|floor|doubleup|leverage/i.test(String(window._buildMode || window._activeRecipe || activePreset || '')) && ((Number(multiEntryTarget) || 0) >= 100 || (Number(numLineups) || 0) >= 100);
                 if (bigField) { wantTwoPc = true; if (!bringKind || bringKind === 'none') bringKind = 'rb'; }
                 if (wantForcePc || wantWrTe || wantTwoPc || fadeGame || (bringKind && bringKind !== 'none')) {
                     const teams = [...new Set(genPool().map(p => p.Team))];
@@ -14235,6 +14397,19 @@
             const caps = (pool || []).filter(p => typeof isShowdownCaptain === 'function' ? isShowdownCaptain(p) : (p.slotType === 'Captain'));
             const flexes = (pool || []).filter(p => p.slotType === 'FLEX' || String(p.displayName || '').endsWith(' (FLEX)'));
             if (caps.length < 1 || flexes.length < 5) return null;
+            // RB CPT lean: while the RB captain share is under target, try RB captains first.
+            if (!window._rbCptLeanAnyFill && rbCptLeanActive() && !buildAroundCpt && rbCptLeanShareBelow()) {
+                const rbCaps = caps.filter(p => sdUnderlyingPos(p, pool) === 'RB');
+                if (rbCaps.length && rbCaps.length < caps.length) {
+                    const rbSet = new Set(rbCaps.map(p => cptBare(p)));
+                    const rbPool = rbCaps.concat((pool || []).filter(p => !(typeof isShowdownCaptain === 'function' ? isShowdownCaptain(p) : (p.slotType === 'Captain')) || rbSet.has(cptBare(p))));
+                    const got = buildShowdownByRules(rbPool, lineupSet, playerCounts);
+                    if (got) return got;
+                    window._rbCptLeanAnyFill = true;
+                    try { return buildShowdownByRules(pool, lineupSet, playerCounts); }
+                    finally { window._rbCptLeanAnyFill = false; }
+                }
+            }
             const tA = normalizeTeam(showdownTeamA || '');
             const tB = normalizeTeam(showdownTeamB || '');
             const minA = Math.max(1, showdownMinTeamA || 0);
@@ -14764,6 +14939,7 @@
             let globalRand = userRand;
             window._softGroups = false;
             window._cptFail = {};
+            window._rbCptLeanSkip = false;
             window._cptForceBase = null;
             window._cptPlanNote = (isShowdown && typeof describeCptPlan === 'function') ? describeCptPlan() : '';
             if (window._cptPlanNote) logMessages.push(window._cptPlanNote);
@@ -14794,7 +14970,7 @@
             };
 
             // One solve attempt; always yields after so the tab stays responsive
-            const trySolve = async (opts) => {
+            const trySolveInner = async (opts) => {
                 totalAttempts++;
                 const {
                     enforceStack = false, enforceGroup = false,
@@ -14901,6 +15077,25 @@
                     await yieldToUI();
                     return null;
                 }
+            };
+
+            // RB CPT lean: if a solve planned for an RB captain fails, retry it with any captain.
+            const trySolve = async (opts) => {
+                const before = generatedLineups.length;
+                const got = await trySolveInner(opts);
+                if (generatedLineups.length > before || !window._rbCptLeanForced || !rbCptLeanActive()) return got;
+                // Retry the RB captain solve a few times with more randomness (a repeat of an
+                // earlier lineup is the usual reason), then fall back to any captain.
+                window._rbCptLeanNoGood = true;
+                try {
+                    for (let k = 1; k <= 6 && generatedLineups.length === before; k++) {
+                        await trySolveInner(Object.assign({}, opts || {}, { rand: Math.min(0.8, 0.25 + 0.1 * k) }));
+                    }
+                } finally { window._rbCptLeanNoGood = false; }
+                if (generatedLineups.length > before) return generatedLineups[generatedLineups.length - 1];
+                window._rbCptLeanSkip = true;
+                try { return await trySolveInner(opts); }
+                finally { window._rbCptLeanSkip = false; }
             };
 
             // Phase 1: Stacks
