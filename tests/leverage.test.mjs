@@ -13,7 +13,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
 const b = await openBuilder({ statApi, viewport: { width: 1400, height: 1000 } });
 const { page } = b;
-await page.waitForFunction(() => !!window._statApi, null, { timeout: 30000 }).catch(() => {});
+await page.waitForFunction(() => !!window._liveFeed, null, { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1500);
 const pickRole = (re) => page.evaluate((src) => { const r = new RegExp(src); return [...new Set(rawData.map(x => x.Role))].filter(x => r.test(x)).sort()[0] || null; }, re.source);
 

@@ -1,0 +1,84 @@
+name: CI check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inline scripts in index.html parse
+        run: |
+          node -e '
+          const fs = require("fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const re = /<script(\s[^>]*)?>([\s\S]*?)<\/script>/g;
+          let m, i = 0;
+          while ((m = re.exec(html))) {
+            if (m[1] && /src=/.test(m[1])) continue;
+            fs.writeFileSync("/tmp/inline" + (i++) + ".js", m[2]);
+          }
+          console.log("inline scripts:", i);
+          if (!i) process.exit(1);
+          '
+          for f in /tmp/inline*.js; do node --check "$f"; done
+
+      - name: White-label check (no third-party source names)
+        run: |
+          PATTERNS=$(sed -E 's/[[:space:]]+#.*$//' .github/whitelabel-banned.txt | grep -vE '^\s*(#|$)' | sed -E 's/[[:space:]]+$//' | paste -sd '|' -)
+          FILES="index.html"
+          # Every repo data file the page loads, from its raw URLs plus the feed and lines files.
+          for f in $(grep -oE 'raw\.githubusercontent\.com/925Sports/925Sports-nfl-dfs-data/[^"'"'"' ]+' index.html | sed -E 's#.*/main/##; s#\?.*##' | sort -u) projections_feed.json game_lines.json headshots.json; do
+            [ -f "$f" ] && FILES="$FILES $f"
+          done
+          echo "Checking: $FILES"
+          fail=0
+          for f in $FILES; do
+            # "ABC/ESPN" is a TV broadcast listing in the sheet data, not a data source.
+            sed -E 's#ABC/ESPN#ABC-TV#gI' "$f" > /tmp/wl_in.txt
+            if [ "$f" = "players.csv" ] || [ "$f" = "final.csv" ]; then
+              # Header row only: sheet column labels such as "(Underdog)" are not shown in the UI.
+              sed -n '2,$p' /tmp/wl_in.txt > /tmp/wl_rows.txt && mv /tmp/wl_rows.txt /tmp/wl_in.txt
+            fi
+            if grep -inE "$PATTERNS" /tmp/wl_in.txt > /tmp/wl.txt; then
+              echo "::error file=$f::Third-party source name found in $f"
+              head -5 /tmp/wl.txt | cut -c1-200
+              fail=1
+            fi
+          done
+          # The page must not call outside data services or proxies directly.
+          if grep -nE 'site\.api\.|api\.allorigins|corsproxy|docs\.google\.com|github\.com/nflverse' index.html; then
+            echo "::error file=index.html::index.html calls an outside data service directly"
+            fail=1
+          fi
+          [ "$fail" = 0 ] && echo "White-label check passed" || exit 1
+
+      - name: Python syntax
+        run: python3 -m py_compile *.py
+
+      - name: Data files are valid
+        run: |
+          python3 - <<'EOF'
+          import csv, json
+          feed = json.load(open("projections_feed.json"))
+          assert isinstance(feed.get("slates"), dict) and feed["slates"], "projections_feed.json has no slates"
+          for f in ("stat_api_nfl.json", "game_lines.json", "headshots.json", "fanduel_projections.json"):
+              try:
+                  json.load(open(f))
+              except FileNotFoundError:
+                  print("missing (ok):", f)
+          for f in ("players.csv", "drafttable.csv", "ownership.csv", "final.csv"):
+              rows = list(csv.DictReader(open(f, encoding="utf-8-sig")))
+              assert rows, f + " is empty"
+          print("feed slates:", len(feed["slates"]))
+          EOF

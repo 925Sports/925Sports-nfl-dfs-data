@@ -40,7 +40,7 @@ const pickRole = (page, re) => page.evaluate((src) => { const r = new RegExp(src
   const { page, errors } = b;
   const main = await pickRole(page, /^Classic .*1:00\s*PM, \d+ Games$/);
   await page.evaluate((r) => updateSlate(r), main);
-  check('desktop: STAT-API ownership label', /STAT-API GPP/.test(await page.textContent('#ownSourceNote')), await page.textContent('#ownSourceNote'));
+  check('desktop: live feed ownership label', /Live feed GPP/.test(await page.textContent('#ownSourceNote')), await page.textContent('#ownSourceNote'));
   check('desktop: snaps columns', /Proj Snaps/.test(await page.textContent('#tableHeader')));
   const inactive = JSON.parse(fs.readFileSync(fixture, 'utf8')).inactive_test_player;
   check('desktop: STAT-API OUT_INACTIVE excluded', await page.evaluate((n) => !filteredData.some(p => p.baseName === n), inactive), inactive);
@@ -65,7 +65,7 @@ const pickRole = (page, re) => page.evaluate((src) => { const r = new RegExp(src
   const band = await page.evaluate(() => [minTotalOwnership, maxTotalOwnership]);
   check('desktop: one-click fix builds lineups', true, 'band now ' + band.join('–'));
 
-  const sd = await page.evaluate(() => Object.keys(window._statApi.slates).map(k => window._statApi.slates[k]).find(s => s.site === 'dk' && s.type === 'showdown'));
+  const sd = await page.evaluate(() => Object.keys(window._liveFeed.slates).map(k => window._liveFeed.slates[k]).find(s => s.site === 'dk' && s.type === 'showdown'));
   const sdRole = await page.evaluate((teams) => [...new Set(rawData.map(x => x.Role))].find(x => /^Showdown Captain Mode/.test(x) && teams.every(t => x.includes(t))), sd.teams);
   await page.evaluate((r) => { document.getElementById('minOwnershipSlider').value = 0; document.getElementById('maxOwnershipSlider').value = 500; updateOwnershipRange(); updateSlate(r); }, sdRole);
   check('desktop: Showdown real CPT ownership', /real CPT/.test(await page.textContent('#ownSourceNote')), await page.textContent('#ownSourceNote'));

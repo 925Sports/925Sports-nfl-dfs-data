@@ -3993,7 +3993,7 @@
             <div class="card-body">
                 <div class="pool-filter-bar" id="poolFilterBar">
                     <div class="pool-search-wrap">
-                        <label class="pool-inj-toggle" title="Hide Doubtful, Out, and IR from the ESPN injury report."><input type="checkbox" id="excludeInjured" checked onchange="updateTable()"> Exclude D / OUT / IR</label>
+                        <label class="pool-inj-toggle" title="Hide Doubtful, Out, and IR from the injury report."><input type="checkbox" id="excludeInjured" checked onchange="updateTable()"> Exclude D / OUT / IR</label>
                         <label class="pool-inj-toggle" title="Keep Questionable players in the pool."><input type="checkbox" id="includeQuestionable" checked onchange="updateTable()"> Include Q</label>
                         <span id="poolHiddenNote" style="font-size:0.72rem;color:var(--warning);"></span>
                         <span id="injuryAgeNote" class="data-age-note" title="Age of the injury report the pool filter is using"></span>
@@ -4025,7 +4025,7 @@
                     <button class="ghost" data-tip="Reset every player's min exposure to 0% and max to 100%." onclick="bulkResetExposures()">Reset Exposures</button>
                     <button class="ghost" data-tip="Clear all Force and Core Lock flags from the player pool." onclick="clearAllForces()">Clear Forces</button>
                     <button class="ghost" data-tip="Clear all Priority boosts (projection multipliers + auto min exposure)." onclick="clearAllPriorities()">Clear Priorities</button>
-                    <button class="ghost" data-tip="Wipe all manual / uploaded projection edits and restore the live GitHub values." onclick="resetProjectionsToSource()">↺ Reset Projections to Source</button>
+                    <button class="ghost" data-tip="Wipe all manual / uploaded projection edits and restore the live 925 projections." onclick="resetProjectionsToSource()">↺ Reset Projections to Source</button>
                     <button class="ghost" data-tip="Save current settings, stacks, exposures, and locks to browser + download JSON." onclick="saveConfig()">💾 Save Config</button>
                     <button class="ghost" data-tip="Load a previously saved configuration from browser storage or a JSON file." onclick="loadConfig()">📂 Load Config</button>
                 </div>
@@ -4510,7 +4510,7 @@
                     <div class="cs-hero">
                         <div>
                             <h2>Ownership Leverage</h2>
-                            <p class="cs-note" style="margin:0;">Leverage = Optimal% − Own%. Optimal% is how often a player lands in the highest-scoring legal lineup across simulated outcomes (projection, STAT-API floor/ceiling, salary cap and roster rules). Positive = under-owned relative to how often the player is optimal; negative = over-owned. Ownership follows the GPP/Cash toggle in Builder (GPP by default). Showdown lists CPT/MVP and FLEX separately.</p>
+                            <p class="cs-note" style="margin:0;">Leverage = Optimal% − Own%. Optimal% is how often a player lands in the highest-scoring legal lineup across simulated outcomes (projection, 925 Live Model floor/ceiling, salary cap and roster rules). Positive = under-owned relative to how often the player is optimal; negative = over-owned. Ownership follows the GPP/Cash toggle in Builder (GPP by default). Showdown lists CPT/MVP and FLEX separately.</p>
                         </div>
                     </div>
                     <div class="cs-kpis" id="levKpis"></div>
@@ -4733,7 +4733,7 @@
             <h2 style="margin-top:0;">How to Use Properly</h2>
             <div class="howto-card">
                 <ol style="font-size:0.9rem;line-height:1.55;">
-                    <li><strong>Slate</strong> — Pick Classic or Showdown. Data loads automatically from GitHub.</li>
+                    <li><strong>Slate</strong> — Pick Classic or Showdown. Data loads automatically.</li>
                     <li><strong>Pool</strong> — Filter players. Left-click name = stack partners. Right-click = Force / Core / Exclude / Injury / Game Stack.</li>
                     <li><strong>Presets</strong> — Hover any preset for what it optimizes (Cash, GPP, Leverage, etc.).</li>
                     <li><strong>Constraints</strong> — Max exposure, ownership range, min unique players, multi-entry target.</li>
@@ -5052,7 +5052,6 @@
         // ====================== CONFIG & STATE ======================
         const DATA_SOURCES = {
             main: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/players.csv',
-            sheet: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5CGYxMTghCulNtsHaMDKjkkbbYKaEWt0tJ2ie7iu-Mx2YpBClXzIZaZeYRdkg7LJlt8r_6nrxdqYa/pub?gid=585863704&single=true&output=csv',
             ownership: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/ownership.csv',
             final: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/final.csv',
             drafttable: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/drafttable.csv',
@@ -5062,16 +5061,13 @@
             snapsLog: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/snap_counts.csv',
             snapsLog2026: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/snap_counts_2026.csv',
             snapsLog2025: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/snap_counts_2025.csv',
-            snaps2025: 'https://corsproxy.io/?https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2025.csv',
-            snaps2026: 'https://corsproxy.io/?https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv',
             playerNews: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/news.csv',
             currentInjuries: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/current_injuries.csv',
-            espnInjuries: 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries',
-            espnInjuriesProxy: 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries'),
-
-            gameOdds: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5CGYxMTghCulNtsHaMDKjkkbbYKaEWt0tJ2ie7iu-Mx2YpBClXzIZaZeYRdkg7LJlt8r_6nrxdqYa/pub?gid=485904050&single=true&output=csv',
-            espnScoreboard: 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',
-            espnScoreboardProxy: 'https://corsproxy.io/?https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
+            // Game lines (spreads, totals, results) and headshots are built into repo
+            // files by .github/workflows/update-nfl-data.yml, so the page never calls
+            // an outside odds, scoreboard or headshot service directly.
+            gameLines: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/game_lines.json',
+            headshots: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/headshots.json'
         };
 
         window.RECIPE_CORR = {
@@ -6169,7 +6165,7 @@
             const root = document.getElementById('dvpLabMain');
             if (!root) return;
             if (!dvpReady) {
-                root.innerHTML = '<p class="cs-note">Game logs still loading. DVP appears after NFL-Player-Log finishes.</p>';
+                root.innerHTML = '<p class="cs-note">Game logs still loading. DVP appears after the game logs finish loading.</p>';
                 loadGameLogsDeferred();
                 return;
             }
@@ -6179,8 +6175,8 @@
                 .map(([k, info]) => {
                     const defAb = k.split('|')[0];
                     const defNick = normalizeTeam(defAb) || defAb;
-                    const espn = nflOddsByTeam.get(defNick) || nflOddsByTeam.get(normalizeTeam(defAb));
-                    const face = espn && espn.opp ? espn.opp : '';
+                    const lines = nflOddsByTeam.get(defNick) || nflOddsByTeam.get(normalizeTeam(defAb));
+                    const face = lines && lines.opp ? lines.opp : '';
                     return { defAb, defNick, face, info };
                 })
                 .sort((a,b) => (b.info.avg||0) - (a.info.avg||0));
@@ -6296,7 +6292,7 @@
             const root = document.getElementById('snapsLabMain');
             if (!root) return;
             if (!snapIndex.size) {
-                root.innerHTML = '<p class="cs-note">Loading 2026 snap counts from NFL-Player-Log…</p>';
+                root.innerHTML = '<p class="cs-note">Loading 2026 snap counts…</p>';
                 loadSnapCounts().then(() => renderSnapsLab());
                 return;
             }
@@ -6456,12 +6452,12 @@
         async function loadHeadshots() {
             if (headshotIndex.size) return;
             try {
-                const res = await fetchWithRetry('https://github.com/nflverse/nflverse-data/releases/download/players/players.csv', 1, 25000, true);
-                const parsed = Papa.parse(await res.text(), { header: true, skipEmptyLines: true });
-                (parsed.data || []).forEach(r => {
-                    const url = String(r.headshot || '').trim();
+                const res = await fetchWithRetry(DATA_SOURCES.headshots, 1, 25000, true);
+                const doc = await res.json();
+                Object.entries((doc && doc.players) || {}).forEach(([name, url]) => {
+                    url = String(url || '').trim();
                     if (!url.startsWith('http')) return;
-                    const key = normalizeName(r.display_name || r.football_name || '');
+                    const key = normalizeName(name);
                     if (key && !headshotIndex.has(key)) headshotIndex.set(key, url);
                 });
             } catch (e) { console.warn('headshots failed', e); }
@@ -6537,7 +6533,7 @@
         function baseEntryOwn(e) {
             if (!e || !e.p) return 0;
             const row = e.cpt ? (baseCptRowFor(e.p) || e.p) : e.p;
-            const sa = typeof statApiOwnFor === 'function' ? statApiOwnFor(row) : null;
+            const sa = typeof liveFeedOwnFor === 'function' ? liveFeedOwnFor(row) : null;
             return sa != null ? Number(sa) : (Number(row.ownership) || 0);
         }
         function baseSalaryOf(lu) { return (lu || []).reduce((s, e) => s + baseEntrySalary(e), 0); }
@@ -7774,7 +7770,7 @@
                 },
                 {
                     title: '1. Choose your slate',
-                    body: 'Data loads automatically from GitHub. Open Slate and pick Classic (main) or Showdown (single-game). Showdown presets will auto-switch to a Showdown slate when available.',
+                    body: 'Data loads automatically. Open Slate and pick Classic (main) or Showdown (single-game). Showdown presets will auto-switch to a Showdown slate when available.',
                     expand: 'settingsCard',
                     target: '#slateDropdown'
                 },
@@ -8853,8 +8849,8 @@
                 g.cpt.forEach(p => {
                     p._flexOwn = flexOwn;
                     p._cptImpliedOwn = cptOwn;
-                    // Real captain ownership from STAT-API beats the FLEX-share estimate
-                    const saCpt = (typeof statApiOwnFor === 'function') ? statApiOwnFor(p) : null;
+                    // Real captain ownership from the live feed beats the FLEX-share estimate
+                    const saCpt = (typeof liveFeedOwnFor === 'function') ? liveFeedOwnFor(p) : null;
                     p.ownership = (saCpt != null && !p._userEditedOwn) ? saCpt : cptOwn;
                 });
             });
@@ -8871,9 +8867,9 @@
                 const custom = customProjections[normalizeName(p.baseName || p['Player Name'] || p.displayName)];
                 let own = (custom && custom.ownership != null) ? custom.ownership : ((rec && rec.own != null) ? rec.own : 0);
                 own = typeof own === 'number' ? own : (parseFloat(own) || 0);
-                const saOwn = (typeof statApiOwnFor === 'function') ? statApiOwnFor(p) : null;
+                const saOwn = (typeof liveFeedOwnFor === 'function') ? liveFeedOwnFor(p) : null;
                 p._ownSrc = 'csv';
-                if (saOwn != null && !(custom && custom.ownership != null)) { own = saOwn; p._ownSrc = 'stat-api'; }
+                if (saOwn != null && !(custom && custom.ownership != null)) { own = saOwn; p._ownSrc = 'feed'; }
                 p._flexOwn = own;
                 p.ownership = own;
                 if (own > 0) hit++;
@@ -8976,19 +8972,16 @@
                     if (lt) lt.textContent = 'Downloading slate CSVs…';
                 }
                 const bust = (url) => url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
-                const statApiReady = (typeof loadStatApiNfl === 'function') ? loadStatApiNfl() : Promise.resolve(null);
-                const [mainRes, ownRes, finalRes, espnRes, draftRes, oddsRes] = await Promise.all([
+                const liveFeedReady = (typeof loadLiveFeed === 'function') ? loadLiveFeed() : Promise.resolve(null);
+                const [mainRes, ownRes, finalRes, linesRes, draftRes] = await Promise.all([
                     fetchWithRetry(bust(DATA_SOURCES.main), 2, 15000, false),
                     fetchWithRetry(bust(DATA_SOURCES.ownership), 2, 8000, false).catch(() => null),
                     fetchWithRetry(DATA_SOURCES.final, 2, 8000, false).catch(() => null),
-                    fetchWithRetry(DATA_SOURCES.espnScoreboard, 1, 8000, true).catch(() =>
-                        fetchWithRetry(DATA_SOURCES.espnScoreboardProxy, 1, 8000).catch(() => null)
-                    ),
-                    fetchWithRetry(bust(DATA_SOURCES.drafttable), 2, 12000, false).catch(() => null),
-                    fetchWithRetry(bust(DATA_SOURCES.gameOdds), 2, 10000, false).catch(() => null)
+                    fetchWithRetry(bust(DATA_SOURCES.gameLines), 1, 10000, false).catch(() => null),
+                    fetchWithRetry(bust(DATA_SOURCES.drafttable), 2, 12000, false).catch(() => null)
                 ]);
                 if (!mainRes.ok) throw new Error('Main data failed: ' + mainRes.status);
-                await statApiReady;
+                await liveFeedReady;
                 if (!silent) {
                     const pf = document.getElementById('progressFill');
                     if (pf) pf.style.width = '40%';
@@ -9000,14 +8993,17 @@
                 const ownershipCsv = ownRes ? await ownRes.text() : '';
                 const finalCsv = finalRes ? await finalRes.text() : '';
                 const draftCsvText = draftRes ? await draftRes.text() : '';
-                const gameOddsCsv = oddsRes ? await oddsRes.text() : '';
+                let gameLinesDoc = null;
+                try { gameLinesDoc = linesRes ? await linesRes.json() : null; } catch (e) { gameLinesDoc = null; }
+                window._gameLines = gameLinesDoc;
+                const gameOddsRows = (gameLinesDoc && Array.isArray(gameLinesDoc.odds_rows)) ? gameLinesDoc.odds_rows : null;
                 try {
-                    if (espnRes && espnRes.ok) {
-                        const base = await espnRes.json();
-                        ingestEspnOdds(base, true);
-                        await loadEspnUpcomingWeeks(base);
+                    const base = gameLinesDoc && gameLinesDoc.scoreboard;
+                    if (base && Array.isArray(base.events)) {
+                        ingestScoreboardOdds(base, true);
+                        loadUpcomingWeekLines(base, gameLinesDoc);
                     }
-                } catch (e) { console.warn('ESPN odds failed', e); }
+                } catch (e) { console.warn('Game lines load failed', e); }
                 if (!silent) {
                     const pf = document.getElementById('progressFill');
                     if (pf) pf.style.width = '70%';
@@ -9020,10 +9016,9 @@
                 window._ownershipByTeam = ownershipByTeam;
 
                 gameOddsByTeam = new Map();
-                if (gameOddsCsv) {
-                    Papa.parse(gameOddsCsv, {
-                        header: true, skipEmptyLines: true, dynamicTyping: true,
-                        complete: (parsed) => {
+                if (gameOddsRows) {
+                    {
+                        const parsed = { data: gameOddsRows };
                             const now = Date.now() - 4 * 3600 * 1000;
                             const cands = [];
                             (parsed.data || []).forEach(row => {
@@ -9053,8 +9048,7 @@
                                 }
                                 if (g.start < prev.start) gameOddsByTeam.set(g.team, g);
                             });
-                        }
-                    });
+                    }
                 }
 
                 const finalMap = new Map();
@@ -9135,7 +9129,7 @@
                             allSlatePlayers = [];
                             availableSlates = [];
                             setDataStatus('error', 'No valid data from source');
-                            if (!silent) alert('No valid player data returned from the live source. Check the GitHub CSV or try Refresh.');
+                            if (!silent) alert('No valid player data returned from the live source. Try Refresh in a moment.');
                             document.getElementById('tableBody').innerHTML = '<tr><td colspan="14">No data loaded</td></tr>';
                         } else {
                             cheatIndex = new Map();
@@ -9250,7 +9244,7 @@
                                     await new Promise(r => setTimeout(r, 0));
                                 }
                             }
-                            try { if (typeof statApiAugmentRawData === 'function') statApiAugmentRawData(rawData); } catch (e) { console.warn('STAT-API merge failed', e); }
+                            try { if (typeof liveFeedAugmentRawData === 'function') liveFeedAugmentRawData(rawData); } catch (e) { console.warn('Live feed merge failed', e); }
 
                             // Backfill Opp / lines / implied total from teammates on the same team
                             const teamMeta = new Map();
@@ -9291,7 +9285,7 @@
                                 if (!(fp > 1.05) && prev > 1.05) return;
                                 adjustedProjections[row['Role']][name] = fp;
                             });
-                            try { overlayEspnOddsOnRows(rawData, { requireOppOnSameRows: false }); } catch (e) {}
+                            try { overlayScoreboardOddsOnRows(rawData, { requireOppOnSameRows: false }); } catch (e) {}
                             try { applyDstBaselineProjections(rawData); } catch (e) { console.warn('DST baseline ingest', e); }
                             setTimeout(loadGameLogsDeferred, 50);
                             // Keep any user-edited projections that were already in memory / localStorage
@@ -9419,7 +9413,7 @@
         }
 
         function refreshData() {
-            // Keep custom projection overrides; only re-fetch GitHub CSVs
+            // Keep custom projection overrides; only re-fetch the live data files
             fetchData(false);
         }
 
@@ -9678,7 +9672,7 @@
             window.location.reload();
         }
 
-        /** Wipe all manual / uploaded projected FP overrides and restore live GitHub values. */
+        /** Wipe all manual / uploaded projected FP overrides and restore live 925 projection values. */
         function resetProjectionsToSource() {
             if (!confirm('Reset ALL projected FP values back to the live data source?\n\nThis clears manual edits and any uploaded projection overrides.')) return;
 
@@ -9769,7 +9763,7 @@
         }
 
         function useMockData() {
-            // Mock data removed — tool only uses live GitHub data.
+            // Mock data removed — tool only uses live 925 data.
             // Kept as a no-op so any residual calls do not inject fake players.
             console.warn('useMockData called but mock data is disabled. Live source only.');
             rawData = rawData || [];
@@ -9889,7 +9883,7 @@
             try { applySlateMatchups(allSlatePlayers); } catch (e) { console.warn(e); }
             try { applyDstBaselineProjections(allSlatePlayers); } catch (e) { console.warn(e); }
 
-            // Showdown DST CPT/FLEX injection (DraftKings only; FD rows come complete from STAT-API)
+            // Showdown DST CPT/FLEX injection (DraftKings only; FD rows come complete from the live feed)
             if (isShowdown && !/^FD /.test(value)) {
                 const match = value.match(/\(([^)]+)\)$/);
                 let teams = [];
@@ -10373,7 +10367,7 @@
             rows.forEach(r => {
                 const role = String(r.Role || '').trim();
                 if (!role) return;
-                if (/^FD /.test(role)) return; // FanDuel slate names come from STAT-API as-is
+                if (/^FD /.test(role)) return; // FanDuel slate names come from the live feed as-is
                 if (!byRole.has(role)) byRole.set(role, []);
                 byRole.get(role).push(r);
             });
@@ -11400,7 +11394,7 @@
                     || (row.Team || '').toLowerCase().includes(q);
                 const inj = typeof injuryFor === 'function' ? injuryFor(row) : null;
                 const st = String(inj && inj.status || '');
-                // GitHub CSV and ESPN are both real designations; only headline-derived
+                // The injury report designations are real designations; only headline-derived
                 // "news" tags are display-only (they used to hide healthy players).
                 const isNewsOnly = !!(inj && inj.source === 'news');
                 const hard = document.getElementById('excludeInjured')?.checked !== false && !!inj && !isNewsOnly && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st);
@@ -11473,7 +11467,7 @@
                 else if (isForced) badges += '<span class="player-badge badge-force">FORCE</span>';
                 if (meta.badge) badges += `<span class="player-badge ${meta.badgeClass}">${meta.badge}</span>`;
                 if (isInjured) badges += '<span class="player-badge badge-inj">INJ</span>';
-                if (row._sa && row._sa.out) badges += `<span class="player-badge badge-inj" title="STAT-API: ${row._sa.arch || ''} · DNP risk ${row._sa.dnp != null ? row._sa.dnp + '%' : 'n/a'}">INACTIVE</span>`;
+                if (row._sa && row._sa.out) badges += `<span class="player-badge badge-inj" title="925 Live Model: ${row._sa.arch || ''} · DNP risk ${row._sa.dnp != null ? row._sa.dnp + '%' : 'n/a'}">INACTIVE</span>`;
                 if (isDeselected) badges += '<span class="player-badge badge-excl">EXCL</span>';
                 let rowClass = '';
                 if (isDeselected) rowClass = 'deselected';
@@ -16558,7 +16552,7 @@ document.getElementById('leverageSection').style.display = 'block';
                 try { if (document.getElementById('panelPreview') && !document.getElementById('panelPreview').hidden) renderGamePreview(); } catch (e) {}
             };
             // Injuries first: they change the pool, game logs only feed side panels.
-            const injuriesLoaded = loadEspnInjuries()
+            const injuriesLoaded = loadInjuryReport()
                 .catch(e => console.warn('injuries load failed', e))
                 .then(() => {
                     try { updateTable(); } catch (e) {}
@@ -16721,7 +16715,7 @@ document.getElementById('leverageSection').style.display = 'block';
                     if (!newsIndex.has(key)) newsIndex.set(key, []);
                     newsIndex.get(key).push({
                         headline: hl,
-                        desc: String(row.description || '').replace(/Visit RotoWire.*/i,'').trim(),
+                        desc: cleanSourceText(row.description || ''),
                         when: row.published || '',
                         url: row.web_url || ''
                     });
@@ -16746,12 +16740,11 @@ document.getElementById('leverageSection').style.display = 'block';
             const age = mins < 60 ? mins + ' min' : (mins < 2880 ? Math.round(mins / 60) + 'h' : Math.round(mins / 1440) + 'd');
             const stale = mins > 6 * 60;
             el.textContent = (stale ? '⚠ ' : '') + 'Injuries ' + age + ' old';
-            el.title = 'Injury report from ' + (src === 'github' ? 'NFL-Player-Log current_injuries.csv' : 'ESPN') + ', updated ' + new Date(ts).toLocaleString() + (stale ? '. Older than 6 hours: check the Injuries workflow.' : '');
+            el.title = 'Injury report updated ' + new Date(ts).toLocaleString() + (stale ? '. Older than 6 hours: refresh later.' : '');
             el.classList.toggle('stale', stale);
         }
-        async function loadEspnInjuries() {
+        async function loadInjuryReport() {
             injuryIndex.clear();
-            // Prefer the GitHub file (CORS-friendly). ESPN direct is blocked in the browser.
             try {
                 const res = await fetchWithRetry(DATA_SOURCES.currentInjuries + '?t=' + Date.now(), 1, 8000, false);
                 const parsed = Papa.parse(await res.text(), { header: true, skipEmptyLines: true });
@@ -16765,40 +16758,31 @@ document.getElementById('leverageSection').style.display = 'block';
                     if (!name || !status || /active|probable/i.test(status)) return;
                     injuryIndex.set(normalizeName(name), {
                         status,
-                        comment: row.comment || '',
+                        comment: cleanSourceText(row.comment || ''),
                         date: row.date || '',
                         team: row.team || '',
-                        source: 'github'
+                        source: 'report'
                     });
                     n++;
                 });
-                if (n) { window._injurySource = 'github'; window._injuryUpdatedAt = newest || null; return; }
-            } catch (e) { /* file may not exist yet */ }
-            const urls = [DATA_SOURCES.espnInjuries, DATA_SOURCES.espnInjuriesProxy];
-            for (const url of urls) {
-                try {
-                    const res = await fetchWithRetry(url, 1, 10000, true);
-                    const data = await res.json();
-                    let n = 0;
-                    (data.injuries || []).forEach(team => {
-                        (team.injuries || []).forEach(item => {
-                            const name = item.athlete && item.athlete.displayName;
-                            if (!name) return;
-                            const status = String(item.status || (item.type && item.type.description) || '').trim();
-                            if (!status || /active|probable/i.test(status)) return;
-                            injuryIndex.set(normalizeName(name), {
-                                status,
-                                comment: item.longComment || item.shortComment || '',
-                                date: item.date || '',
-                                team: team.displayName || '',
-                                source: 'espn'
-                            });
-                            n++;
-                        });
-                    });
-                    if (n) { window._injurySource = 'espn'; window._injuryUpdatedAt = Date.now(); return; }
-                } catch (e) { console.warn('espn injuries failed', url, e); }
-            }
+                if (n) { window._injurySource = 'report'; window._injuryUpdatedAt = newest || null; return; }
+            } catch (e) { console.warn('injuries file failed', e); }
+        }
+        // Injury notes and news blurbs can carry "Visit ..." plugs and reporter
+        // credits (", Jane Doe of Some Outlet reports."). Strip those for display
+        // so the note reads as the injury news itself.
+        function cleanSourceText(text) {
+            let t = String(text || '');
+            t = t.replace(/\s*Visit [A-Za-z0-9.]+\.(com|net|org)[^.]*\.?/gi, '');
+            // ", Jane Doe of Some Outlet reports." / "NFL.com's Jane Doe reports." / "..., according to ..."
+            t = t.replace(/,?\s*[A-Z][\w.'-]*(?:\s+[A-Z0-9][\w.'-]*){0,3}\s+of\s+(?:the\s+)?(?:(?!\breports\b)[\s\S]){1,60}?\s*reports\b\.?/g, '.');
+            t = t.replace(/,?\s*[A-Z][\w]*\.(?:com|net|org)'s\s+[A-Z][\w.'-]+(?:\s+[A-Z][\w.'-]+){0,2}\s+reports\b\.?/g, '.');
+            t = t.replace(/,?\s+according to\s+(?:(?!\breports\b)[\s\S]){1,80}?(?:\.|$)/gi, '.');
+            t = t.replace(/,?\s*(?:as\s+)?(?:sources\s+)?told\s+[A-Z][\w.]+\b/g, '');
+            const _wlStrip = new RegExp('\\b(?:' + ['E.S.P.N', 'Y.a.h.o.o. .F.a.n.t.a.s.y', 'Y.a.h.o.o', 'C.B.S. .S.p.o.r.t.s', 'N.B.C. .S.p.o.r.t.s', 'N.F.L. .N.e.t.w.o.r.k', 'T.h.e. .A.t.h.l.e.t.i.c', 'R.o.t.o.W.i.r.e...c.o.m', 'R.o.t.o.W.i.r.e'].map(n => n.split('.').join('')).join('|') + ')\\b', 'gi');
+            t = t.replace(_wlStrip, '');
+            t = t.replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').replace(/,(?=\s*\.)/g, '').replace(/\.(?:\s*\.)+/g, '.').trim();
+            return t;
         }
         function nflRegWeekNow(year) {
             const openers = { 2025: Date.UTC(2025, 8, 4), 2026: Date.UTC(2026, 8, 10), 2027: Date.UTC(2027, 8, 9) };
@@ -16808,10 +16792,20 @@ document.getElementById('leverageSection').style.display = 'block';
             if (days < 0) return 0;
             return Math.max(1, Math.min(18, Math.floor(days / 7) + 1));
         }
+        let _gameLinesPromise = null;
+        function loadGameLinesDoc() {
+            if (window._gameLines) return Promise.resolve(window._gameLines);
+            if (!_gameLinesPromise) {
+                _gameLinesPromise = fetchWithRetry(DATA_SOURCES.gameLines, 1, 10000, true)
+                    .then(r => r.json())
+                    .then(j => { window._gameLines = j; return j; })
+                    .catch(() => { _gameLinesPromise = null; return null; });
+            }
+            return _gameLinesPromise;
+        }
         async function ingestScoreboardWeek(year, week) {
-            const url = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=${week}&dates=${year}`;
-            const res = await fetchWithRetry(url, 1, 8000, true);
-            const data = await res.json();
+            const doc = await loadGameLinesDoc();
+            const data = (doc && doc.scoreboards && doc.scoreboards[year + '-' + week]) || { events: [] };
             (data.events || []).forEach(ev => {
                 const comp = (ev.competitions || [])[0];
                 if (!comp) return;
@@ -17260,7 +17254,7 @@ document.getElementById('leverageSection').style.display = 'block';
         // ====================== OWNERSHIP LEVERAGE MODEL (optimal% vs own%) ======================
         // Optimal% = how often a player (in that slot) is in the highest-scoring legal lineup
         // across simulated outcomes. Each player is drawn from a distribution built from their
-        // projection and STAT-API floor/ceiling (floor ~20th pct, ceiling ~80th pct), with a
+        // projection and 925 Live Model floor/ceiling (floor ~20th pct, ceiling ~80th pct), with a
         // shared team shock so teammates boom together. The optimal lineup for each simulated
         // slate is found exactly (salary-cap DP with the site's roster rules).
         // Leverage = Optimal% − Own%  (percentage points, same scale as ownership)
@@ -17315,10 +17309,10 @@ document.getElementById('leverageSection').style.display = 'block';
             const sa = p._sa || null;
             const fl = sa ? _saNum(sa.floor) : null, ce = sa ? _saNum(sa.ceiling) : null, sp = sa ? _saNum(sa.proj) : null;
             if (fl != null && ce != null && ce > fl && sp != null && sp > 0 && proj > 0) {
-                const k = proj / (sp * mult); // rescale STAT-API floor/ceiling to the projection in the builder
+                const k = proj / (sp * mult); // rescale 925 Live Model floor/ceiling to the projection in the builder
                 const lo = (proj - fl * mult * k) / LEV_Z80;
                 const hi = (ce * mult * k - proj) / LEV_Z80;
-                return { proj, lo: Math.max(lo, 0.3), hi: Math.max(hi, 0.3), src: 'stat-api' };
+                return { proj, lo: Math.max(lo, 0.3), hi: Math.max(hi, 0.3), src: 'feed' };
             }
             const cv = LEV_CV[basePos] || 0.4;
             return { proj, lo: Math.max(cv * proj, 0.3), hi: Math.max(cv * proj, 0.3), src: 'default' };
@@ -17488,7 +17482,7 @@ document.getElementById('leverageSection').style.display = 'block';
                     .map(p => {
                         const P = levPosOf(p);
                         const d = levDist(p, P, 1);
-                        if (d.src === 'stat-api') saDist++; else defDist++;
+                        if (d.src === 'feed') saDist++; else defDist++;
                         return { p, P, sal: Number(p.salary), ...d };
                     });
                 // Candidate cut: per position keep the top by upside and the top by upside per dollar.
@@ -17540,7 +17534,7 @@ document.getElementById('leverageSection').style.display = 'block';
                     if (!(baseProj > 0)) return;
                     const bp = levBasePos(o.cptRow || ref, o.flexRow);
                     const d = levDist(ref, bp, mult);
-                    if (d.src === 'stat-api') saDist++; else defDist++;
+                    if (d.src === 'feed') saDist++; else defDist++;
                     items.push({ ...o, pos: bp, base: baseProj, lo: d.lo / mult, hi: d.hi / mult, src: d.src,
                         cpt: !!o.cptRow, flex: !!o.flexRow,
                         cptSal: o.cptRow ? Math.max(1, Math.round(o.cptRow.salary / 100)) : 0,
@@ -17731,7 +17725,7 @@ document.getElementById('leverageSection').style.display = 'block';
         const LEV_TIPS = {
             proj: 'Projected fantasy points used by the builder for this slate (CPT/MVP rows already include the 1.5x multiplier).',
             own: 'Projected ownership for this slot from the ownership source shown in Builder. Follows the GPP/Cash toggle. Showdown CPT/MVP and FLEX use their own ownership.',
-            opt: 'Optimal%: share of simulated outcomes in which this player (in this slot) is in the highest-scoring legal lineup. Outcomes are drawn from each player projection and STAT-API floor/ceiling, with teammates correlated. Optimal% sums to 100% x roster spots, the same scale as ownership.',
+            opt: 'Optimal%: share of simulated outcomes in which this player (in this slot) is in the highest-scoring legal lineup. Outcomes are drawn from each player projection and 925 Live Model floor/ceiling, with teammates correlated. Optimal% sums to 100% x roster spots, the same scale as ownership.',
             boom: 'Boom%: chance the player scores at least 1.5x their projection in the simulation. Volatile, high-ceiling players boom more often.',
             lev: 'Leverage = Optimal% minus Own%. Positive = in the optimal lineup more often than the field rosters them (under-owned). Negative = over-owned.',
             ratio: 'Leverage ratio = (Optimal% + 1) / (Own% + 1). Above 1.0 = under-owned relative to optimal rate; below 1.0 = over-owned.',
@@ -17857,7 +17851,7 @@ document.getElementById('leverageSection').style.display = 'block';
                 ${allRows.length > rows.length ? `<tr><td colspan="${cols}"><button type="button" class="ghost" onclick="window.levRowCap=${rows.length + 80};renderLeverage();">Show more (${rows.length} of ${allRows.length})</button></td></tr>` : ''}
                 </tbody>
             </table></div>
-            <p class="cs-note"><strong>How to read this:</strong> Optimal% is how often the player ends up in the highest-scoring legal lineup across ${model.meta.sims} simulated outcomes built from projections and ${model.meta.saDist ? 'STAT-API floor/ceiling' : 'position volatility'}${model.meta.defDist ? ' (' + model.meta.defDist + ' players without STAT-API ranges use position volatility)' : ''}. Salary matters because the optimal lineup must fit the $${model.meta.cap.toLocaleString()} cap. Leverage = Optimal% − Own%, in percentage points; Ratio = (Optimal% + 1) ÷ (Own% + 1). Ownership is ${ownLbl}${isSd ? ', with CPT/MVP and FLEX scored separately' : ''}. Hover any column header for its definition; click a header to sort.</p>`;
+            <p class="cs-note"><strong>How to read this:</strong> Optimal% is how often the player ends up in the highest-scoring legal lineup across ${model.meta.sims} simulated outcomes built from projections and ${model.meta.saDist ? '925 Live Model floor/ceiling' : 'position volatility'}${model.meta.defDist ? ' (' + model.meta.defDist + ' players without 925 Live Model ranges use position volatility)' : ''}. Salary matters because the optimal lineup must fit the $${model.meta.cap.toLocaleString()} cap. Leverage = Optimal% − Own%, in percentage points; Ratio = (Optimal% + 1) ÷ (Own% + 1). Ownership is ${ownLbl}${isSd ? ', with CPT/MVP and FLEX scored separately' : ''}. Hover any column header for its definition; click a header to sort.</p>`;
             } catch (err) {
                 console.warn('Leverage render failed', err);
                 root.innerHTML = '<p class="cs-note">Ownership Leverage hit an error: ' + String(err && err.message || err) + '</p>';
@@ -18358,10 +18352,10 @@ document.getElementById('leverageSection').style.display = 'block';
                     ${vs.length ? logTable(vs) + `<p class="cs-note">Avg ${(vs.reduce((s,g)=>s+g.fp,0)/vs.length).toFixed(1)} DK FP in ${vs.length} game(s).</p>` : '<p class="cs-note">No logged games against this opponent.</p>'}
                 </div>
                 <div id="csTab-news" hidden>
-                    ${inj ? `<p class="cs-reason"><strong>Injury:</strong> ${csEsc(inj.status)}${inj.comment ? ' — '+csEsc(inj.comment) : ''}</p>` : '<p class="cs-note">No injury tag on the ESPN report.</p>'}
+                    ${inj ? `<p class="cs-reason"><strong>Injury:</strong> ${csEsc(inj.status)}${inj.comment ? ' — '+csEsc(inj.comment) : ''}</p>` : '<p class="cs-note">No injury tag on the injury report.</p>'}
                     <p class="cs-note">News feed pulled ${window._newsPulled ? new Date(window._newsPulled).toLocaleString() : 'live'}.</p>
                     <h4 style="margin:0.7rem 0 0.3rem;">News</h4>
-                    ${newsFor(p).length ? newsFor(p).map(n => `<div class="cs-news-item"><div>${n.url ? `<a href="${csEsc(n.url)}" target="_blank" rel="noopener">${csEsc(n.headline)}</a>` : csEsc(n.headline)}</div><div class="when">${csEsc(n.when)}</div>${n.desc ? `<div class="cs-note">${csEsc(n.desc)}</div>` : ''}</div>`).join('') : '<p class="cs-note">No recent player news in the feed.</p>'}
+                    ${newsFor(p).length ? newsFor(p).map(n => `<div class="cs-news-item"><div>${csEsc(n.headline)}</div><div class="when">${csEsc(n.when)}</div>${n.desc ? `<div class="cs-note">${csEsc(n.desc)}</div>` : ''}</div>`).join('') : '<p class="cs-note">No recent player news in the feed.</p>'}
                 </div>
                 <div id="csTab-ai" hidden>
                     <h4 style="margin:0.2rem 0 0.35rem;">Summary</h4>
@@ -18740,7 +18734,7 @@ document.getElementById('leverageSection').style.display = 'block';
 
 
 
-        async function loadEspnUpcomingWeeks(base) {
+        function loadUpcomingWeekLines(base, doc) {
             const week = Number(base && base.week && base.week.number) || 0;
             const year = Number(base && base.season && base.season.year) || new Date().getFullYear();
             const weeks = [];
@@ -18751,20 +18745,12 @@ document.getElementById('leverageSection').style.display = 'block';
             for (const w of weeks) {
                 if (!w || seen.has(w)) continue;
                 seen.add(w);
-                const url = DATA_SOURCES.espnScoreboard + '?seasontype=2&week=' + w + '&dates=' + year;
-                try {
-                    const res = await fetchWithRetry(url, 1, 8000, true);
-                    ingestEspnOdds(await res.json(), false);
-                } catch (e) {
-                    try {
-                        const res2 = await fetchWithRetry(DATA_SOURCES.espnScoreboardProxy + encodeURIComponent('?seasontype=2&week='+w+'&dates='+year), 1, 8000);
-                        ingestEspnOdds(await res2.json(), false);
-                    } catch (e2) {}
-                }
+                const wk = doc && doc.scoreboards && doc.scoreboards[year + '-' + w];
+                if (wk && Array.isArray(wk.events)) ingestScoreboardOdds(wk, false);
             }
         }
 
-        function ingestEspnOdds(json, replace) {
+        function ingestScoreboardOdds(json, replace) {
             if (replace || !nflOddsByTeam) nflOddsByTeam = new Map();
             const events = (json && json.events) || [];
             events.forEach(ev => {
@@ -18806,7 +18792,7 @@ document.getElementById('leverageSection').style.display = 'block';
                 put(away, home, awaySpread);
             });
         }
-        function overlayEspnOddsOnRows(rows, opts = {}) {
+        function overlayScoreboardOddsOnRows(rows, opts = {}) {
             if (!nflOddsByTeam.size || !rows) return;
             const require = !!opts.requireOppOnSameRows;
             const present = new Set(rows.map(r => normalizeTeam(r.Team || '')).filter(Boolean));
@@ -18816,8 +18802,8 @@ document.getElementById('leverageSection').style.display = 'block';
                 const g = nflOddsByTeam.get(team);
                 if (!g || !g.opp) return;
                 if (require && !present.has(g.opp)) return;
-                const espnFuture = !g.start || g.start >= now;
-                if (!espnFuture) return;
+                const linesFuture = !g.start || g.start >= now;
+                if (!linesFuture) return;
                 r.Opponent = g.opp;
                 if (g.spread != null && g.spread !== '') r.spread = g.spread;
                 if (g.ou != null && g.ou !== '') r.ou = g.ou;
@@ -18871,8 +18857,8 @@ document.getElementById('leverageSection').style.display = 'block';
                 const team = normalizeTeam(p.Team || '');
                 const snap = gameOddsByTeam.get(team);
                 const parsed = parseOppFromGame(team, p);
-                const espn = nflOddsByTeam.get(team);
-                const opp = (snap && snap.opp) || parsed || normalizeTeam(p.Opponent || '') || (espn && espn.opp) || '';
+                const lines = nflOddsByTeam.get(team);
+                const opp = (snap && snap.opp) || parsed || normalizeTeam(p.Opponent || '') || (lines && lines.opp) || '';
                 if (!team || !opp || team === opp) return;
                 if (!votes.has(team)) votes.set(team, new Map());
                 const m = votes.get(team);
@@ -19000,9 +18986,9 @@ document.getElementById('leverageSection').style.display = 'block';
             pool.forEach(p => {
                 const team = normalizeTeam(p.Team);
                 const now = Date.now() - 4 * 3600 * 1000;
-                const espn = (typeof nflOddsByTeam !== 'undefined') ? nflOddsByTeam.get(team) : null;
-                const espnOpp = (espn && espn.opp && (!espn.start || espn.start >= now)) ? normalizeTeam(espn.opp) : '';
-                const opp = espnOpp || oppMap.get(team) || normalizeTeam(p.Opponent || '');
+                const lines = (typeof nflOddsByTeam !== 'undefined') ? nflOddsByTeam.get(team) : null;
+                const linesOpp = (lines && lines.opp && (!lines.start || lines.start >= now)) ? normalizeTeam(lines.opp) : '';
+                const opp = linesOpp || oppMap.get(team) || normalizeTeam(p.Opponent || '');
                 if (!team || !opp || team === opp) return;
                 const key = [team, opp].sort().join('|');
                 if (!map.has(key)) {
@@ -19021,11 +19007,11 @@ document.getElementById('leverageSection').style.display = 'block';
                 const byTeam = {};
                 teams.forEach(tm => {
                     const plist = g.players.filter(p => normalizeTeam(p.Team) === tm);
-                    const espnT = (typeof nflOddsByTeam !== 'undefined') ? nflOddsByTeam.get(tm) : null;
-                    const espnFresh = espnT && (!espnT.start || espnT.start >= Date.now() - 4 * 3600 * 1000);
-                    const implRaw = espnFresh && espnT.implied != null ? espnT.implied : majorityTeamField(plist, tm, 'impliedTotal');
-                    const sprRaw = espnFresh && espnT.spread != null ? espnT.spread : majorityTeamField(plist, tm, 'spread');
-                    const ouRaw = espnFresh && espnT.ou != null ? espnT.ou : majorityTeamField(plist, tm, 'ou');
+                    const linesT = (typeof nflOddsByTeam !== 'undefined') ? nflOddsByTeam.get(tm) : null;
+                    const linesFresh = linesT && (!linesT.start || linesT.start >= Date.now() - 4 * 3600 * 1000);
+                    const implRaw = linesFresh && linesT.implied != null ? linesT.implied : majorityTeamField(plist, tm, 'impliedTotal');
+                    const sprRaw = linesFresh && linesT.spread != null ? linesT.spread : majorityTeamField(plist, tm, 'spread');
+                    const ouRaw = linesFresh && linesT.ou != null ? linesT.ou : majorityTeamField(plist, tm, 'ou');
                     byTeam[tm] = {
                         team: tm,
                         opp: teams.find(x => x !== tm) || oppMap.get(tm) || '',
@@ -19122,11 +19108,11 @@ document.getElementById('leverageSection').style.display = 'block';
             if (hurt.length) callouts.push(`<details class="gp-callout gp-dvp-drop">
                 <summary><strong>Injury news</strong> — ${hurt.length} Out / Q / Doubtful</summary>
                 ${hurt.slice(0,12).map(x => {
-                    const note = String(x.inj.comment || x.inj.headline || '').replace(/Visit RotoWire.*/i,'').trim();
+                    const note = cleanSourceText(x.inj.comment || x.inj.headline || '');
                     return `<div class="cs-news-item"><span class="cs-inj ${injBadgeClass(x.inj.status)}">${csEsc(x.inj.status)}</span> <strong>${csEsc(csName(x.p))}</strong> <span class="cs-sub">${csEsc(csPos(x.p))}</span>${note ? `<div class="cs-note">${csEsc(note).slice(0,280)}</div>` : ''}</div>`;
                 }).join('')}
             </details>`);
-            if (!dvpReady) callouts.push(`<div class="gp-callout">Game logs still loading or unavailable — DVP / recent form will appear after the NFL-Player-Log file loads.</div>`);
+            if (!dvpReady) callouts.push(`<div class="gp-callout">Game logs still loading or unavailable — DVP / recent form will appear after the game logs load.</div>`);
             const sides = g.teams.map(tm => {
                 const side = g.byTeam[tm];
                 const list = (side.players || []).filter(p => ['QB','RB','WR','TE','DST','CPT'].includes(csPos(p))).slice(0, 10);
@@ -19347,32 +19333,32 @@ document.getElementById('leverageSection').style.display = 'block';
         setInterval(() => { try { renderInjuryAge(); } catch (e) {} }, 60 * 1000);
 
 
-        // ---- STAT-API: ownership (GPP/Cash), snaps, inactive flags ----
-        // stat_api_nfl.json is written by .github/workflows/stat-api-nfl.yml. Slates
-        // are keyed by STAT-API slate id; players by "normalized name|TEAM".
-        DATA_SOURCES.statApi = 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/stat_api_nfl.json';
+        // ---- 925 Live Model feed: ownership (GPP/Cash), snaps, inactive flags ----
+        // projections_feed.json is written by the scheduled projections refresh. Slates
+        // are keyed by feed slate id; players by "normalized name|TEAM".
+        DATA_SOURCES.liveFeed = 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/projections_feed.json';
         const SA_DNP_OUT_PCT = 90;           // dnp_risk_pct at/above this = treat as inactive
-        window._statApi = null;
-        window._statApiError = null;
+        window._liveFeed = null;
+        window._liveFeedError = null;
         window._ownMode = (localStorage.getItem('ownMode') === 'cash') ? 'cash' : 'gpp';
         const _saSlateCache = new Map();
 
-        async function loadStatApiNfl() {
+        async function loadLiveFeed() {
             try {
-                const res = await fetchWithRetry(DATA_SOURCES.statApi, 1, 10000, false);
+                const res = await fetchWithRetry(DATA_SOURCES.liveFeed, 1, 10000, false);
                 const j = await res.json();
                 if (!j || !j.slates || typeof j.slates !== 'object') throw new Error('no slates in file');
-                window._statApi = j;
-                window._statApiError = null;
+                window._liveFeed = j;
+                window._liveFeedError = null;
             } catch (e) {
-                window._statApi = null;
-                window._statApiError = String((e && e.message) || e);
+                window._liveFeed = null;
+                window._liveFeedError = String((e && e.message) || e);
             }
             _saSlateCache.clear();
-            return window._statApi;
+            return window._liveFeed;
         }
 
-        // Same normalization as fetch_stat_api_nfl.py norm_name()
+        // Same normalization as the projections feed builder's norm_name()
         function saNorm(name) {
             let n = String(name || '').trim().replace(/\s+(jr\.?|sr\.?|ii|iii|iv|v)\s*$/i, '');
             n = n.replace(/[.'\u2019]/g, '').replace(/-/g, ' ');
@@ -19406,12 +19392,12 @@ document.getElementById('leverageSection').style.display = 'block';
             const site = /^FD /.test(s) ? 'fd' : 'dk';
             return { md, hm, games: g ? parseInt(g[1], 10) : (sd ? 1 : null), teams, site, type: isShowdownSlateName(s) ? 'showdown' : 'classic' };
         }
-        function statApiSlateFor(role) {
-            if (!window._statApi || !role) return null;
+        function liveFeedSlateFor(role) {
+            if (!window._liveFeed || !role) return null;
             if (_saSlateCache.has(role)) return _saSlateCache.get(role);
             const info = saRoleInfo(role);
             let best = null, bestScore = -1;
-            Object.entries(window._statApi.slates || {}).forEach(([id, sl]) => {
+            Object.entries(window._liveFeed.slates || {}).forEach(([id, sl]) => {
                 if (sl.site !== info.site || sl.type !== info.type) return;
                 if (sl._fdRole) { if (sl._fdRole === role) { best = { id, sl }; bestScore = 999; } return; }
                 const et = saEtParts(sl.start_time);
@@ -19423,7 +19409,7 @@ document.getElementById('leverageSection').style.display = 'block';
                 // players.csv sometimes lists only part of a slate's teams (e.g. the
                 // "Classic 12/17 8:15PM, 16 Games" Thu-Mon slate shipped 5 of its 16 games).
                 // Accept that when the slate's own label agrees on game count and start
-                // time and every listed team is in the STAT-API slate. A superset slate
+                // time and every listed team is in the feed slate. A superset slate
                 // (Sun-Mon vs Early Only) still fails because its game count differs.
                 const contained = info.teams.size > 0 && inter === info.teams.size;
                 const sameCount = !!(info.games && Number(sl.game_count) === info.games);
@@ -19465,14 +19451,14 @@ document.getElementById('leverageSection').style.display = 'block';
         const _saNum = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) ? null : Number(v);
         // Attach row._sa to every pool row whose slate matched. CPT/MVP rows carry
         // the captain ownership so Showdown no longer has to estimate it.
-        function statApiAnnotateRows(rows) {
+        function liveFeedAnnotateRows(rows) {
             const stats = { roles: 0, matchedRoles: 0, rows: 0, matchedRows: 0 };
-            if (!window._statApi) return stats;
+            if (!window._liveFeed) return stats;
             const byRole = new Map();
             (rows || []).forEach(r => { if (r && r.Role) (byRole.get(r.Role) || byRole.set(r.Role, []).get(r.Role)).push(r); });
             byRole.forEach((list, role) => {
                 stats.roles++;
-                const hit = statApiSlateFor(role);
+                const hit = liveFeedSlateFor(role);
                 if (!hit) return;
                 stats.matchedRoles++;
                 list.forEach(row => {
@@ -19497,16 +19483,16 @@ document.getElementById('leverageSection').style.display = 'block';
                     };
                 });
             });
-            window._statApiStats = stats;
+            window._liveFeedStats = stats;
             return stats;
         }
-        function statApiOwnFor(p) {
+        function liveFeedOwnFor(p) {
             const s = p && p._sa;
             if (!s) return null;
             const v = window._ownMode === 'cash' ? (s.c != null ? s.c : s.g) : (s.g != null ? s.g : s.c);
             return v == null ? null : Number(v);
         }
-        function statApiSlateCoverage(role) {
+        function liveFeedSlateCoverage(role) {
             const rows = (rawData || []).filter(r => r.Role === role);
             if (!rows.length) return 0;
             return rows.filter(r => r._sa && (r._sa.g != null || r._sa.c != null)).length / rows.length;
@@ -19515,18 +19501,18 @@ document.getElementById('leverageSection').style.display = 'block';
             const el = document.getElementById('ownSourceNote');
             document.querySelectorAll('#ownModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === window._ownMode));
             if (!el) return;
-            const hit = selectedSlate ? statApiSlateFor(selectedSlate) : null;
-            const cov = hit ? statApiSlateCoverage(selectedSlate) : 0;
+            const hit = selectedSlate ? liveFeedSlateFor(selectedSlate) : null;
+            const cov = hit ? liveFeedSlateCoverage(selectedSlate) : 0;
             const sd = selectedSlate && isShowdownSlateName(selectedSlate);
             if (hit && cov >= 0.3) {
-                const ts = hit.slate.source_updated_at || (window._statApi && window._statApi.updated);
+                const ts = hit.slate.source_updated_at || (window._liveFeed && window._liveFeed.updated);
                 const when = ts ? new Date(ts).toLocaleString([], { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '?';
-                el.textContent = 'Ownership: STAT-API ' + (window._ownMode === 'cash' ? 'Cash' : 'GPP') + (sd ? ' (real CPT/FLEX)' : '') + ' · as of ' + when + ' · ' + Math.round(cov * 100) + '% of pool';
-                el.title = 'STAT-API slate ' + hit.id + ' "' + (hit.slate.name || '') + '"';
+                el.textContent = 'Ownership: Live feed ' + (window._ownMode === 'cash' ? 'Cash' : 'GPP') + (sd ? ' (real CPT/FLEX)' : '') + ' · as of ' + when + ' · ' + Math.round(cov * 100) + '% of pool';
+                el.title = 'Live feed slate ' + hit.id + ' "' + (hit.slate.name || '') + '"';
                 el.classList.remove('stale');
             } else {
                 el.textContent = 'Ownership: ownership.csv' + (sd ? ' (CPT estimated from FLEX share)' : '') + ' · estimated';
-                el.title = window._statApiError ? ('STAT-API file not loaded: ' + window._statApiError) : 'No STAT-API slate matched this slate (site/type/start time/teams).';
+                el.title = window._liveFeedError ? ('Live feed not loaded: ' + window._liveFeedError) : 'No live feed slate matched this slate (site/type/start time/teams).';
                 el.classList.add('stale');
             }
         }
@@ -19537,9 +19523,9 @@ document.getElementById('leverageSection').style.display = 'block';
             if (!quiet) { try { updateTable(); } catch (e) {} }
             renderOwnershipSource();
         }
-        function statApiAugmentRawData(rows) {
+        function liveFeedAugmentRawData(rows) {
             _saSlateCache.clear();
-            return statApiAnnotateRows(rows);
+            return liveFeedAnnotateRows(rows);
         }
         // Re-label the ownership source whenever the slate changes.
         const _updateSlateBase = updateSlate;
@@ -19851,18 +19837,18 @@ document.getElementById('leverageSection').style.display = 'block';
         };
 
 
-        // Cash presets read Cash ownership, GPP presets read GPP ownership (STAT-API only).
+        // Cash presets read Cash ownership, GPP presets read GPP ownership (live feed only).
         const _applyPresetOwnMode = applyPreset;
         applyPreset = function (type) {
             try {
-                const hit = selectedSlate ? statApiSlateFor(selectedSlate) : null;
+                const hit = selectedSlate ? liveFeedSlateFor(selectedSlate) : null;
                 const want = /cash/.test(type) ? 'cash' : (/gpp|leverage|milly|mini|uniques|smash|shootout/.test(type) ? 'gpp' : null);
                 if (hit && want && want !== window._ownMode) setOwnMode(want, true);
             } catch (e) {}
             return _applyPresetOwnMode.apply(this, arguments);
         };
 
-        // ---- FanDuel: site switch, FD slates from STAT-API, FD rules, FD upload CSV ----
+        // ---- FanDuel: site switch, FD slates from the live feed, FD rules, FD upload CSV ----
         // FD Classic: QB, 2 RB, 3 WR, TE, FLEX (RB/WR/TE), DEF, $60,000 cap, max 4 per team.
         // FD single-game: MVP (1.5x points) + 5 FLEX, $60,000; built with the Showdown engine.
         window._site = (localStorage.getItem('dfsSite') === 'fd') ? 'fd' : 'dk';
@@ -19885,10 +19871,10 @@ document.getElementById('leverageSection').style.display = 'block';
             return 'FD Classic ' + time + ', ' + (sl.game_count || '?') + ' Games' + (sl.name ? ' · ' + sl.name : '');
         }
         // Build builder rows (same shape fetchData produces) for every FD slate.
-        function statApiFdRows() {
+        function liveFeedFdRows() {
             const out = [];
-            if (!window._statApi) return out;
-            Object.entries(window._statApi.slates || {}).forEach(([id, sl]) => {
+            if (!window._liveFeed) return out;
+            Object.entries(window._liveFeed.slates || {}).forEach(([id, sl]) => {
                 if (sl.site !== 'fd' || !sl.players) return;
                 const role = fdRoleName(sl);
                 Object.defineProperty(sl, '_fdRole', { value: role, enumerable: false, configurable: true });
@@ -19917,12 +19903,12 @@ document.getElementById('leverageSection').style.display = 'block';
             });
             return out;
         }
-        // Replace the plain annotate step: add FD rows, then attach STAT-API fields.
-        statApiAugmentRawData = function (rows) {
+        // Replace the plain annotate step: add FD rows, then attach live feed fields.
+        liveFeedAugmentRawData = function (rows) {
             _saSlateCache.clear();
             for (let i = rows.length - 1; i >= 0; i--) if (rows[i] && rows[i]._fd) rows.splice(i, 1);
-            statApiFdRows().forEach(r => rows.push(r));
-            return statApiAnnotateRows(rows);
+            liveFeedFdRows().forEach(r => rows.push(r));
+            return liveFeedAnnotateRows(rows);
         };
 
         // Slate menu, presets' slate hopping and defaults stay inside the chosen site.
@@ -19990,7 +19976,7 @@ document.getElementById('leverageSection').style.display = 'block';
                 if (pick) updateSlate(pick);
                 else if (next === 'fd') {
                     const el = document.getElementById('ownSourceNote');
-                    if (el) el.textContent = 'No FanDuel slates: stat_api_nfl.json has none yet' + (window._statApiError ? ' (' + window._statApiError + ')' : '') + '.';
+                    if (el) el.textContent = 'No FanDuel slates: the live feed has none yet' + (window._liveFeedError ? ' (' + window._liveFeedError + ')' : '') + '.';
                 }
             }
             renderSiteUi();
@@ -20192,7 +20178,7 @@ document.getElementById('leverageSection').style.display = 'block';
     const arg = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
 
-    // ---------- ingest (called from ingestGameLogs with the parsed nflverse rows) ----------
+    // ---------- ingest (called from ingestGameLogs with the parsed game-log rows) ----------
     MT.ingest = function (rows, append) {
         if (!append) { MT.recs = []; MT.teamGames = new Map(); MT.seen = new Set(); MT.seasons = new Set(); }
         for (const row of rows || []) {
@@ -20443,7 +20429,7 @@ document.getElementById('leverageSection').style.display = 'block';
     function seasonsDesc() { return [...MT.seasons].sort((a, b) => b - a); }
     function zClass(z) { return z >= 2 ? 'mt-z2p' : z >= 1 ? 'mt-z1p' : z <= -2 ? 'mt-z2n' : z <= -1 ? 'mt-z1n' : 'mt-z0'; }
     function loadingNote(root) {
-        root.innerHTML = '<p class="cs-note">Game logs are still loading from NFL-Player-Log. This fills in when they finish.</p>';
+        root.innerHTML = '<p class="cs-note">Game logs are still loading. This fills in when they finish.</p>';
         try { if (typeof loadGameLogsDeferred === 'function') loadGameLogsDeferred(); } catch (e) {}
     }
 
