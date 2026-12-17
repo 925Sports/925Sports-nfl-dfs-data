@@ -12441,7 +12441,9 @@
                     if (slot === 'FLEX' && !isShowdown) {
                         const ts = player.gameStartTime && typeof player.gameStartTime.getTime === 'function'
                             ? player.gameStartTime.getTime() : 0;
-                        if (ts && latestTime && ts < latestTime) adjustedPoints *= 0.001;
+                        // (Late-swap FLEX is handled after the solve in buildLineup, which moves the
+                        // latest-starting skill player into FLEX. Zeroing early players' FLEX value here
+                        // forced a late-game player into every lineup and leaked into later slots.)
                     }
                     if (slot === 'FLEX' && !isShowdown && Array.isArray(player.positions)
                         && player.positions.length
@@ -12783,10 +12785,9 @@
                                 model.constraints[cName] = { min: 0 };
                                 qbVars.forEach(v => model.variables[v][cName] = -bringMin);
                                 bbVars.forEach(v => model.variables[v][cName] = 1);
-                                bbVars.forEach(v => {
-                                    const p = genPool().find(x => x.baseName === v.replace(/_WR$|_FLEX$|_TE$|_RB$|_QB$|_DST$|_Captain$/, ''));
-                                    if (p && p.Position === 'RB' && model.variables[v]) model.variables[v].points = (Number(model.variables[v].points) || 0) + 2.5;
-                                });
+                                // (A flat +2.5 used to be added to these RBs. It ran once per team, so every
+                                // RB on the slate got it whether or not his opponent's QB was used, which
+                                // tilted every lineup toward RBs. The bring-back itself is the rule above.)
                             }
                         }
                         if (fadeGame) {
@@ -13123,14 +13124,11 @@
                 });
             }
 
-                        // Uniqueness vs recent lineups only (keep window small — large windows freeze the solver)
-            const uniqNeed = isShowdown ? Math.min(2, minUniquePlayers || 0) : Math.min(4, minUniquePlayers || 0);
-            const uniqN = uniqNeed > 0
-                ? Math.min(3, previousLineups.length)
-                : 0;
-            if (uniqN > 0 && uniqNeed > 0) {
-                const recent = previousLineups.slice(-uniqN);
-                recent.forEach((prev, i) => {
+            // Min unique vs EVERY earlier lineup in the run (was: last 3 only, capped at 4/2).
+            // jsLPSolver handles 150 of these rows in ~10s total, so the user's setting is honored.
+            const uniqNeed = Math.min(isShowdown ? 5 : 8, Math.max(0, minUniquePlayers || 0));
+            if (uniqNeed > 0 && previousLineups.length) {
+                previousLineups.forEach((prev, i) => {
                     const prevVars = getVarNamesFromLineup(prev, isShowdown).filter(v => model.variables[v]);
                     if (prevVars.length) {
                         const cName = `avoid_${i}`;
@@ -13719,7 +13717,9 @@
         }
         function toLu(p) {
             return {
-                name: p.displayName, id: p.id, baseName: p.baseName,
+                // Idempotent: sdSpendLeftover hands back already-converted rows, and a second
+                // toLu() used to drop the name (blank player, exposure miss, broken dedupe).
+                name: p.displayName || p.name, id: p.id, baseName: p.baseName,
                 salary: p.salary, projectedFP: p.projectedFP, ownership: p.ownership || 0,
                 Team: p.Team || p.team || '', team: p.Team || p.team || '',
                 Position: p.Position || '', slotType: p.slotType || '',
@@ -13936,6 +13936,8 @@
                         const cands = flexPool.filter(p => {
                             const bare = p.baseName || p.displayName;
                             if (used.has(bare) || used.has(p.displayName)) return false;
+                            // Respect max exposure: this swap runs after the solver picked the lineup.
+                            if (window._runCounts && playerMaxAllowed(p, window._runCounts).leftover <= 0) return false;
                             const gain = (Number(p.salary) || 0) - (Number(slot.p.salary) || 0);
                             return gain >= 300 && gain <= room + 1;
                         }).sort((a, b) => (Number(b.projectedFP) || 0) - (Number(a.projectedFP) || 0)).slice(0, 10);
@@ -13953,7 +13955,7 @@
                             if (!ok) continue;
                             const dPts = (Number(lu.totalPoints) || 0) - pts;
                             if (sal < floor) { if (dPts < -4) continue; }
-                            else if (dPts < -1.2) continue;
+                            else if (dPts < 0) continue; // never trade projection for salary use once above the floor
                             cur = lu.lineup.flex.slice();
                             swapped = true;
                             break;
@@ -13981,7 +13983,7 @@
             if (window._softFillMode) {
                 if (!sdRosterLegal(lu)) return null;
             } else if (!sdLineupOk(lu)) return null;
-            const signature = `${cap.displayName}|${flex.map(p=>p.displayName).sort().join(',')}`;
+            const signature = `${cap.displayName || cap.name}|${flex.map(p=>p.displayName || p.name).sort().join(',')}`;
             if (lineupSet && lineupSet.has(signature)) return null;
             if (lineupSet) lineupSet.add(signature);
             return lu;
@@ -14678,6 +14680,7 @@
 
             const playerCounts = {};
             availablePlayers.forEach(p => playerCounts[p.displayName] = 0);
+            window._runCounts = playerCounts;
             const lineupSet = new Set();
             generatedLineups = [];
             lineupChecked = new Set();
@@ -14737,7 +14740,9 @@
             const groupPressure = (groupList || []).length > 0;
             let globalTempMin = minSalary;
             let globalRelaxed = maxExposure;
-            let globalRand = Math.min(0.28, Math.max(0.12, randomnessFactorBase || 0.22));
+            // Honor the Randomness slider exactly (0% used to become 22%).
+            const userRand = Math.max(0, Math.min(0.8, Number(randomnessFactorBase) || 0));
+            let globalRand = userRand;
             window._softGroups = false;
             window._cptFail = {};
             window._cptForceBase = null;
@@ -14758,6 +14763,17 @@
                     : (Object.keys(lineup.lineup).length === 9);
             };
 
+            // Fallback builders (greedy / swap / mutate) skip the solver, so check min unique here.
+            const luKeys = (lu) => isShowdown
+                ? ['C:' + (lu.lineup.captain?.baseName || lu.lineup.captain?.name), ...(lu.lineup.flex || []).map(f => 'F:' + (f.baseName || f.name))]
+                : Object.values(lu.lineup).filter(Boolean).map(p => p.baseName || p.name);
+            const uniqOk = (lu) => {
+                const need = Math.min(isShowdown ? 5 : 8, Math.max(0, minUniquePlayers || 0));
+                if (!need || !lu) return true;
+                const k = new Set(luKeys(lu));
+                return generatedLineups.every(o => { let sh = 0; luKeys(o).forEach(x => { if (k.has(x)) sh++; }); return k.size - sh >= need; });
+            };
+
             // One solve attempt; always yields after so the tab stays responsive
             const trySolve = async (opts) => {
                 totalAttempts++;
@@ -14772,7 +14788,8 @@
                 } = opts || {};
                 try {
                     const useMin = (tempMin != null) ? tempMin : globalTempMin;
-                    const useRand = (rand != null) ? rand : globalRand;
+                    // First lineup of the run = exact optimum for the settings (no noise).
+                    const useRand = generatedLineups.length === 0 ? 0 : ((rand != null) ? rand : globalRand);
                     const model = createModel(
                         enforceStack, enforceGroup, playerCounts, generatedLineups.length,
                         stackCap, stackRec, group,
@@ -14815,7 +14832,7 @@
                         if (allowGreedy) {
                             const fb = greedyBuildLineup(isShowdown, lineupSet, playerCounts, group)
                                 || (typeof swapFillLineup === 'function' ? swapFillLineup(isShowdown, lineupSet, playerCounts) : null);
-                            if (fb && validLineup(fb) && (!isShowdown || sdLineupOk(fb)) && ownBandOk(fb)) {
+                            if (fb && validLineup(fb) && (!isShowdown || sdLineupOk(fb)) && ownBandOk(fb) && uniqOk(fb)) {
                                 generatedLineups.push(fb);
                                 updatePlayerCounts(fb, playerCounts, isShowdown);
                                 updateProgress((generatedLineups.length / numLineups) * 100, `${label} · ${generatedLineups.length}/${numLineups}`);
@@ -14853,7 +14870,7 @@
                     }
                     // Slight re-tighten after success so we don't stay fully relaxed forever
                     globalTempMin = Math.min(minSalary, globalTempMin + 500);
-                    globalRand = Math.max(randomnessFactorBase, globalRand - 0.03);
+                    globalRand = Math.max(userRand, globalRand - 0.03);
                     updateProgress(
                         (generatedLineups.length / numLineups) * 100,
                         `${label} · ${generatedLineups.length}/${numLineups}`
@@ -14920,7 +14937,7 @@
                         group,
                         label: 'Group phase',
                         tempMin: dip,
-                        rand: 0.16 + Math.min(0.12, fails * 0.04),
+                        rand: Math.min(0.8, userRand + Math.min(0.12, fails * 0.04)),
                         allowGreedy: fails >= 3
                     });
                     if (got) { group.generated++; fails = 0; }
@@ -14928,7 +14945,7 @@
                         fails++;
                         if (fails >= 2) {
                             const fb = greedyBuildLineup(isShowdown, lineupSet, playerCounts, group);
-                            if (fb && validLineup(fb)) {
+                            if (fb && validLineup(fb) && uniqOk(fb)) {
                                 generatedLineups.push(fb);
                                 updatePlayerCounts(fb, playerCounts, isShowdown);
                                 group.generated++;
@@ -14944,7 +14961,7 @@
             // Phase 3: remaining field — keep salary/projection quality
             let fails = 0;
             globalTempMin = minSalary;
-            globalRand = Math.min(0.26, Math.max(0.14, randomnessFactorBase || 0.2));
+            globalRand = userRand;
             while (generatedLineups.length < numLineups && fails < MAX_CONSEC_FAIL && stillHaveBudget()) {
                 const got = await trySolve({ label: 'Building remaining', tempMin: minSalary, rand: globalRand });
                 if (got) fails = 0;
@@ -14954,7 +14971,7 @@
                         const fb = (isShowdown ? mutateShowdownLineup(true, lineupSet, playerCounts) : null)
                             || (typeof swapFillLineup === 'function' ? swapFillLineup(isShowdown, lineupSet, playerCounts) : null)
                             || greedyBuildLineup(isShowdown, lineupSet, playerCounts);
-                        if (fb && validLineup(fb) && ownBandOk(fb)) {
+                        if (fb && validLineup(fb) && ownBandOk(fb) && uniqOk(fb)) {
                             generatedLineups.push(fb);
                             updatePlayerCounts(fb, playerCounts, isShowdown);
                             fails = 0;
@@ -15028,7 +15045,7 @@
                         ? buildShowdownByRules(genEligible(true, playerCounts), lineupSet, playerCounts) : null)
                         || (isShowdown ? mutateShowdownLineup(true, lineupSet, playerCounts) : null)
                         || greedyBuildLineup(isShowdown, lineupSet, playerCounts);
-                    if (!fb || !validLineup(fb) || (isShowdown && !sdLineupOk(fb))) continue;
+                    if (!fb || !validLineup(fb) || (isShowdown && !sdLineupOk(fb)) || !uniqOk(fb)) continue;
                     tagLineupQuality(fb);
                     generatedLineups.push(fb);
                     updatePlayerCounts(fb, playerCounts, isShowdown);
