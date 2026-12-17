@@ -132,14 +132,21 @@ const pickRole = (page, re) => page.evaluate((src) => { const r = new RegExp(src
   check('mobile: table text >= 0.8rem', m.thFont >= 0.8 * m.rootFont - 0.01, m.thFont + 'px');
   await page.screenshot({ path: path.join(SHOTS, 'mobile-top.png') });
   await page.evaluate(() => { const t = document.getElementById('dataTable'); t.scrollIntoView({ block: 'start' }); window.scrollBy(0, -60); });
-  await page.evaluate(() => { const w = document.querySelector('#poolCard .table-wrapper'); if (w) w.scrollLeft = 400; });
-  await page.waitForTimeout(200);
-  const sticky = await page.evaluate(() => {
+  // Phones show the player pool as cards: no sideways scrolling, every card fits the screen.
+  const cards = await page.evaluate(() => {
     const w = document.querySelector('#poolCard .table-wrapper');
-    const cell = document.querySelector('#dataTable td.player-name-cell');
-    return { scrolled: w ? w.scrollLeft : 0, cellLeft: cell ? Math.round(cell.getBoundingClientRect().left - w.getBoundingClientRect().left) : null };
+    const rows = [...document.querySelectorAll('#dataTable tbody tr')].slice(0, 8);
+    const vw = document.documentElement.clientWidth;
+    return {
+      sideScroll: w ? w.scrollWidth - w.clientWidth : null,
+      pageScroll: document.documentElement.scrollWidth - vw,
+      rows: rows.length,
+      fit: rows.every(r => { const b = r.getBoundingClientRect(); return b.left >= 0 && b.right <= vw + 1; }),
+      flex: rows[0] ? getComputedStyle(rows[0]).display : '',
+      inputs: rows[0] ? rows[0].querySelectorAll('input[type="number"]').length : 0
+    };
   });
-  check('mobile: player column sticks while scrolling', sticky.scrolled > 0 && sticky.cellLeft !== null && sticky.cellLeft <= 2, JSON.stringify(sticky));
+  check('mobile: player pool shows as cards that fit the screen', cards.rows > 0 && cards.flex === 'flex' && cards.fit && cards.sideScroll <= 1 && cards.pageScroll <= 1 && cards.inputs >= 4, JSON.stringify(cards));
   await page.screenshot({ path: path.join(SHOTS, 'mobile-pool-scrolled.png') });
   const r = await clickRun(page, '#mRunBtn', 3);
   check('mobile: run from sticky bar', r.n >= 1, 'n=' + r.n);
