@@ -11955,6 +11955,9 @@
             const good = generatedLineups.filter(l => l._score > -100 && l.proper !== false);
             generatedLineups = good.length ? good : generatedLineups.filter(l => l._score > -100);
             if (generatedLineups.length > numLineups) generatedLineups = generatedLineups.slice(0, numLineups);
+            // Show (and export) the kept lineups best first: highest projected points at #1.
+            // The score above still decides which lineups are kept when trimming.
+            generatedLineups.sort((a, b) => ((b.totalPoints || 0) - (a.totalPoints || 0)) || ((b._score || 0) - (a._score || 0)));
         }
 
         function updateLineupTable() {
