@@ -12417,6 +12417,27 @@
         function genPool() {
             return (window._genPool && window._genPool.length) ? window._genPool : (filteredData || []);
         }
+        // Favorite smash / Grind "RB CPT lean": decide up front which lineup numbers should
+        // have a running back captain (about 70%, spread evenly through the build). For those
+        // lineups the solve only allows RB captains; if that solve fails, it is retried with any captain.
+        function rbCptLeanActive() {
+            return /^(sd_gpp_smash|sd_grind)$/.test(String(activePreset || '')) && isShowdownSlateName(selectedSlate);
+        }
+        function rbCptLeanShareBelow() {
+            const built = (generatedLineups || []).filter(l => l && l.lineup && l.lineup.captain);
+            if (!built.length) return true;
+            const rb = built.filter(l => sdUnderlyingPos(l.lineup.captain, genPool()) === 'RB').length;
+            return rb / built.length < 0.7;
+        }
+        function rbCptLeanWantsRbNow() {
+            if (!rbCptLeanActive() || buildAroundCpt || window._rbCptLeanSkip) return false;
+            const n = Math.max(1, numLineups);
+            const idx = (generatedLineups || []).length;
+            if (idx >= n) return false;
+            const share = 0.7;
+            return Math.floor((idx + 1) * share) > Math.floor(idx * share);
+        }
+
         function createModel(enforceStack = false, enforceGroup = false, playerCounts = {}, currentGenerated = 0,
             stackCap = null, stackRec = null, group = null, tempMinSalary = minSalary, relaxedMax = maxExposure,
             previousLineups = [], randomnessFactor = 0.3, forceQBStack = false, forceShowdownStack = false,
@@ -12616,6 +12637,36 @@
                     model.constraints[nextCpt.baseName].min = 1;
                     model.variables[vCap].points += 800;
                 }
+            }
+
+            // RB CPT lean: for lineups planned as RB captain, drop the other captain variables.
+            window._rbCptLeanForced = false;
+            if (isShowdown && rbCptLeanWantsRbNow() && !window._cptForceBase) {
+                const rbCaps = Object.keys(model.variables).filter(v => {
+                    if (!/_Captain$/.test(v)) return false;
+                    const p = genPool().find(x => x.baseName === v.replace(/_Captain$/, '') && isShowdownCaptain(x));
+                    return p && sdUnderlyingPos(p, genPool()) === 'RB';
+                });
+                if (rbCaps.length) {
+                    Object.keys(model.variables).forEach(v => { if (/_Captain$/.test(v) && !rbCaps.includes(v)) delete model.variables[v]; });
+                    window._rbCptLeanForced = true;
+                }
+            }
+
+            // RB CPT lean retry: rule out lineups already built so the retry finds a new RB captain lineup.
+            // Added after the captain restriction so earlier non-RB captain lineups do not lose their captain variable.
+            if (isShowdown && window._rbCptLeanNoGood && rbCptLeanWantsRbNow()) {
+                (generatedLineups || []).forEach((lu, i) => {
+                    if (!lu || !lu.lineup || !lu.lineup.captain) return;
+                    const capV = cptBare(lu.lineup.captain) + '_Captain';
+                    const flexV = (lu.lineup.flex || []).map(f => cptBare(f) + '_FLEX');
+                    const vars = [capV, ...flexV].filter(v => model.variables[v]);
+                    if (!model.variables[capV]) return; // captain not allowed in this solve, so this lineup cannot repeat
+                    if (vars.length < 6) return;
+                    const cName = 'rb_lean_nogood_' + i;
+                    model.constraints[cName] = { max: 5 };
+                    vars.forEach(v => { model.variables[v][cName] = 1; });
+                });
             }
 
             // Game stack: at least N players from selected game(s)
@@ -14347,6 +14398,19 @@
             const caps = (pool || []).filter(p => typeof isShowdownCaptain === 'function' ? isShowdownCaptain(p) : (p.slotType === 'Captain'));
             const flexes = (pool || []).filter(p => p.slotType === 'FLEX' || String(p.displayName || '').endsWith(' (FLEX)'));
             if (caps.length < 1 || flexes.length < 5) return null;
+            // RB CPT lean: while the RB captain share is under target, try RB captains first.
+            if (!window._rbCptLeanAnyFill && rbCptLeanActive() && !buildAroundCpt && rbCptLeanShareBelow()) {
+                const rbCaps = caps.filter(p => sdUnderlyingPos(p, pool) === 'RB');
+                if (rbCaps.length && rbCaps.length < caps.length) {
+                    const rbSet = new Set(rbCaps.map(p => cptBare(p)));
+                    const rbPool = rbCaps.concat((pool || []).filter(p => !(typeof isShowdownCaptain === 'function' ? isShowdownCaptain(p) : (p.slotType === 'Captain')) || rbSet.has(cptBare(p))));
+                    const got = buildShowdownByRules(rbPool, lineupSet, playerCounts);
+                    if (got) return got;
+                    window._rbCptLeanAnyFill = true;
+                    try { return buildShowdownByRules(pool, lineupSet, playerCounts); }
+                    finally { window._rbCptLeanAnyFill = false; }
+                }
+            }
             const tA = normalizeTeam(showdownTeamA || '');
             const tB = normalizeTeam(showdownTeamB || '');
             const minA = Math.max(1, showdownMinTeamA || 0);
@@ -14876,6 +14940,7 @@
             let globalRand = userRand;
             window._softGroups = false;
             window._cptFail = {};
+            window._rbCptLeanSkip = false;
             window._cptForceBase = null;
             window._cptPlanNote = (isShowdown && typeof describeCptPlan === 'function') ? describeCptPlan() : '';
             if (window._cptPlanNote) logMessages.push(window._cptPlanNote);
@@ -14906,7 +14971,7 @@
             };
 
             // One solve attempt; always yields after so the tab stays responsive
-            const trySolve = async (opts) => {
+            const trySolveInner = async (opts) => {
                 totalAttempts++;
                 const {
                     enforceStack = false, enforceGroup = false,
@@ -15013,6 +15078,25 @@
                     await yieldToUI();
                     return null;
                 }
+            };
+
+            // RB CPT lean: if a solve planned for an RB captain fails, retry it with any captain.
+            const trySolve = async (opts) => {
+                const before = generatedLineups.length;
+                const got = await trySolveInner(opts);
+                if (generatedLineups.length > before || !window._rbCptLeanForced || !rbCptLeanActive()) return got;
+                // Retry the RB captain solve a few times with more randomness (a repeat of an
+                // earlier lineup is the usual reason), then fall back to any captain.
+                window._rbCptLeanNoGood = true;
+                try {
+                    for (let k = 1; k <= 6 && generatedLineups.length === before; k++) {
+                        await trySolveInner(Object.assign({}, opts || {}, { rand: Math.min(0.8, 0.25 + 0.1 * k) }));
+                    }
+                } finally { window._rbCptLeanNoGood = false; }
+                if (generatedLineups.length > before) return generatedLineups[generatedLineups.length - 1];
+                window._rbCptLeanSkip = true;
+                try { return await trySolveInner(opts); }
+                finally { window._rbCptLeanSkip = false; }
             };
 
             // Phase 1: Stacks
