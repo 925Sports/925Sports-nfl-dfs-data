@@ -18278,8 +18278,17 @@
                 info.teams.forEach(t => { if (st.has(t)) inter++; });
                 const union = new Set([...info.teams, ...st]).size || 1;
                 const jac = inter / union;
-                if (jac < 0.8) return; // a superset slate (e.g. Sun-Mon vs Early Only) is not the same slate
-                let score = jac * 10;
+                // players.csv sometimes lists only part of a slate's teams (e.g. the
+                // "Classic 12/17 8:15PM, 16 Games" Thu-Mon slate shipped 5 of its 16 games).
+                // Accept that when the slate's own label agrees on game count and start
+                // time and every listed team is in the STAT-API slate. A superset slate
+                // (Sun-Mon vs Early Only) still fails because its game count differs.
+                const contained = info.teams.size > 0 && inter === info.teams.size;
+                const sameCount = !!(info.games && Number(sl.game_count) === info.games);
+                const sameStart = !!(et && info.md && info.hm && et.md === info.md && et.hm === info.hm);
+                const partialPool = jac < 0.8 && contained && sameCount && sameStart && info.teams.size >= 2;
+                if (jac < 0.8 && !partialPool) return;
+                let score = jac * 10 - (partialPool ? 5 : 0);
                 if (et && info.md && et.md === info.md) score += 4;
                 if (et && info.hm && et.hm === info.hm) score += 4;
                 if (info.games && Number(sl.game_count) === info.games) score += 3;
