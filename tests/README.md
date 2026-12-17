@@ -22,3 +22,7 @@ node smoke.test.mjs                        # desktop + 390px phone, DK/FD genera
 - **fixtures/stat_api_nfl.sample.json**: synthetic file in the shape `fetch_stat_api_nfl.py` writes
   (rebuild with `python3 fixtures/make_stat_api_fixture.py`). FD ids and salaries in it are made up.
 - **fixtures/current_injuries.sample.csv**: snapshot of NFL-Player-Log `data/current_injuries.csv`.
+- **leverage.test.mjs**: Ownership Leverage model. Checks the exact optimal-lineup solvers against brute force,
+  that Optimal% sums to the roster spots (900 Classic, 100 CPT + 500 FLEX Showdown), Leverage = Optimal% − Own%,
+  the GPP/Cash toggle, sorting, position/slot filters, and that the optimizer's leverage weight raises lineup leverage.
+  Uses the repo's `stat_api_nfl.json` when present.
