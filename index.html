@@ -4069,7 +4069,7 @@
                         </select>
                     </label>
                     <button type="button" class="primary" style="font-size:0.78rem;margin-left:auto;" onclick="rebuildImproperLineups()" data-tip="Drop Needs-review lineups and rebuild those slots with the current rules.">Rebuild needs-review</button>
-                    <button type="button" class="ghost" style="font-size:0.78rem;" onclick="downloadProperLineups()" data-tip="DraftKings CSV of Proper lineups only.">⬇ Proper CSV</button>
+                    <button type="button" class="ghost" style="font-size:0.78rem;" onclick="downloadProperLineups()" data-tip="Upload CSV (DraftKings or FanDuel, matching the selected site) with Proper lineups only.">⬇ Proper CSV</button>
                 </div>
 
 
@@ -4131,7 +4131,7 @@
 
                 <div style="display:flex;flex-wrap:wrap;gap:0.6rem;margin-top:1rem;align-items:center;">
                     <button class="success" id="downloadCsvBtn" data-tip="Download an upload CSV for the selected site. DraftKings Classic: QB,RB,RB,WR,WR,WR,TE,FLEX,DST, Showdown: CPT + 5 FLEX, cells Name (ID); upload under Lineups, or paste the player columns into the Edit Entries template. FanDuel Classic: QB,RB,RB,WR,WR,WR,TE,FLEX,DEF, Single Game: MVP + 5 FLEX, cells id:Name." onclick="downloadLineups()">⬇ Download CSV (DK Upload)</button>
-                    <button class="success" data-tip="Export only checked lineups as DraftKings CSV." onclick="exportCheckedLineups()">⬇ Export Checked</button>
+                    <button class="success" data-tip="Export only checked lineups as an upload CSV for the selected site (DraftKings or FanDuel)." onclick="exportCheckedLineups()">⬇ Export Checked</button>
                     <button class="ghost" data-tip="Download a readable CSV with names, salary, projected points, and ownership." onclick="downloadLineupsDetailed()">⬇ Detailed CSV</button>
                     <button class="ghost" data-tip="Copy all lineups as plain text for Discord, Twitter, or notes." onclick="copyLineupsAsText()">📋 Copy as Text</button>
                     <button class="ghost" onclick="toggleAllLineupChecks(true)">Select All</button>
@@ -4188,7 +4188,7 @@
                     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem;align-items:center;">
                         <button class="ghost" onclick="toggleAllMcChecks(true)">Select All</button>
                         <button class="ghost" onclick="toggleAllMcChecks(false)">Clear</button>
-                        <button class="success" data-tip="Export only the checked simulation lineups as a DraftKings CSV." onclick="exportCheckedMcLineups()">⬇ Export Checked Lineups</button>
+                        <button class="success" data-tip="Export only the checked simulation lineups as an upload CSV for the selected site (DraftKings or FanDuel)." onclick="exportCheckedMcLineups()">⬇ Export Checked Lineups</button>
                         <span id="mcCheckedCount" style="font-size:0.8rem;color:var(--muted);">0 selected</span>
                     </div>
                     <div class="table-wrapper">
@@ -7723,7 +7723,7 @@
                 isSd
                     ? 'Showdown check: CPT vs FLEX mix, ≥1 from each team, and K/DST count if you set a minimum.'
                     : 'Classic check: no player above your max exposure; stacks look intentional.',
-                'Primary action: <strong>Download CSV</strong> for DraftKings.',
+                'Primary action: <strong>Download CSV</strong> for ' + (((typeof isFdSlate === 'function') && isFdSlate(selectedSlate)) ? 'FanDuel' : 'DraftKings') + '.',
                 'Optional: run <strong>Simulation</strong> to rank by boom % / floor, then export only checked lineups.'
             ];
             list.innerHTML = items.filter(Boolean).map(t => `<li>${t}</li>`).join('');
@@ -18025,6 +18025,18 @@ document.getElementById('leverageSection').style.display = 'block';
         function luSave() {
             try { localStorage.setItem('nflCsLineup', JSON.stringify({ open: !!luState.open, slots: luState.slots || {} })); } catch (e) {}
         }
+        function luIsFd() {
+            return (typeof isFdSlate === 'function') ? !!isFdSlate(selectedSlate) : window._site === 'fd';
+        }
+        function luSalaryCap() {
+            return luIsFd() ? 60000 : 50000;
+        }
+        function luSlotLabel(slot) {
+            if (!luIsFd()) return slot;
+            if (slot === 'CPT') return 'MVP';
+            if (slot === 'DST') return 'DEF';
+            return slot;
+        }
         function luSalary() {
             return Object.values(luState.slots || {}).reduce((s, p) => s + (Number(p && p.salary) || 0), 0);
         }
@@ -18095,15 +18107,15 @@ document.getElementById('leverageSection').style.display = 'block';
             const body = document.getElementById('luDockBody');
             const fab = document.getElementById('luFab');
             const meta = document.getElementById('luMeta');
-            const cap = luIsShowdown() ? 50000 : 50000;
+            const cap = luSalaryCap();
             const sal = luSalary();
             const filled = luCount();
             if (fab) fab.textContent = `Lineup ${filled}/${slots.length} · $${sal.toLocaleString()}`;
-            if (meta) meta.textContent = `${filled}/${slots.length} · $${sal.toLocaleString()} / $${cap.toLocaleString()}`;
+            if (meta) meta.textContent = `${filled}/${slots.length} · $${sal.toLocaleString()} / $${cap.toLocaleString()}` + (sal > cap ? ' · over cap' : '');
             if (!body) return;
             body.innerHTML = slots.map(slot => {
                 const pl = luState.slots && luState.slots[slot];
-                return `<div class="lu-slot"><span class="pos">${slot}</span><span>${pl ? csEsc(pl.name) + ' · ' + csEsc(pl.team) : '—'}</span><span>${pl ? '$' + pl.salary : ''}</span>${pl ? `<button type="button" class="ghost" onclick="luRemove('${slot}')">✕</button>` : '<span></span>'}</div>`;
+                return `<div class="lu-slot"><span class="pos">${luSlotLabel(slot)}</span><span>${pl ? csEsc(pl.name) + ' · ' + csEsc(pl.team) : '—'}</span><span>${pl ? '$' + pl.salary : ''}</span>${pl ? `<button type="button" class="ghost" onclick="luRemove('${slot}')">✕</button>` : '<span></span>'}</div>`;
             }).join('') + `<div style="display:flex;gap:0.4rem;margin-top:0.7rem;"><button type="button" class="ghost" onclick="luClear()">Clear</button></div>`;
         }
         document.addEventListener('click', (e) => {
@@ -19973,6 +19985,7 @@ document.getElementById('leverageSection').style.display = 'block';
             ['minSalarySlider', 'maxSalarySlider', 'minSalaryInput', 'maxSalaryInput'].forEach(id => { const el = document.getElementById(id); if (el && Number(el.max) !== cap) el.max = cap; });
             const dl = document.getElementById('downloadCsvBtn');
             if (dl) dl.textContent = window._site === 'fd' ? '⬇ Download CSV (FanDuel Upload)' : '⬇ Download CSV (DK Upload)';
+            try { if (typeof luRender === 'function') luRender(); } catch (e) {}
             document.body.classList.toggle('site-fd', window._site === 'fd');
         }
         function setSite(site) {
