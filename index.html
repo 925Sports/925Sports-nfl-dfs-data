@@ -3190,6 +3190,70 @@
         body.m-ui #dataTable thead th:nth-child(2) { z-index: 3; }
         body.m-ui #dataTable td input[type="number"] { min-height: 40px; }
         body.m-ui .app-header h1 { font-size: clamp(1.05rem, 4.6vw, 1.4rem); }
+        /* ---- Compact phone header: title, status and Refresh on two short rows; the rest under ⋯ ---- */
+        .m-hdr-more { display: none; }
+        body.m-ui .app-header, body.m-ui .main { box-sizing: border-box; max-width: 100%; }
+        body.m-ui { overflow-x: hidden; }
+        body.m-ui .pool-search-wrap { flex-wrap: wrap; row-gap: 0.45rem; }
+        body.m-ui #poolSearchInput { flex: 1 1 100%; min-width: 0; width: 100%; }
+        body.m-ui .app-header { position: relative; padding: 0.55rem 0.75rem 0.5rem; gap: 0.35rem 0.5rem; border-radius: 0 0 12px 12px; }
+        body.m-ui .app-header h1 { font-size: 1.05rem; margin: 0; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body.m-ui .app-header h1 .brand-mark { font-size: 0.75rem; }
+        body.m-ui .header-actions { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+        body.m-ui .header-actions > .data-status { order: -1; flex: 1 1 0; min-width: 0; font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        body.m-ui .header-actions > button[onclick="refreshData()"] { min-height: 36px; padding: 0.3rem 0.7rem; font-size: 0.82rem; }
+        body.m-ui .m-hdr-more { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; min-width: 40px; padding: 0.3rem 0.6rem; font-size: 1rem; font-weight: 700; }
+        body.m-ui:not(.m-hdr-open) .header-actions > :not(.data-status):not(.m-hdr-more):not(button[onclick="refreshData()"]) { display: none !important; }
+        body.m-ui.m-hdr-open .header-actions > :not(.data-status):not(.m-hdr-more) { min-height: 38px; }
+        /* Workspace tabs: one swipeable row instead of four wrapped rows */
+        body.m-ui .workspace-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 0.35rem; padding-bottom: 0.25rem; margin-bottom: 0.6rem; scroll-snap-type: x proximity; }
+        body.m-ui .workspace-tabs::-webkit-scrollbar { display: none; }
+        body.m-ui .workspace-tab { flex: 0 0 auto; min-height: 40px; padding: 0.4rem 0.8rem; font-size: 0.85rem; white-space: nowrap; scroll-snap-align: start; }
+        /* ---- Player pool as cards on phones ---- */
+        .m-pool-sort { display: none; }
+        body.m-ui .m-pool-sort { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+        body.m-ui .m-pool-sort select { flex: 1 1 auto; }
+        body.m-ui #dataTable, body.m-ui #dataTable tbody { display: block; width: 100%; }
+        body.m-ui #dataTable thead { display: none; }
+        body.m-ui .table-wrapper:has(#dataTable) { overflow-x: visible; }
+        body.m-ui #dataTable tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; padding: 0.55rem 0.6rem; margin: 0 0 0.5rem; border: 1px solid var(--border-color); border-radius: 12px; background: var(--card-bg); }
+        body.m-ui #dataTable tbody td { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 !important; border: none !important; background: transparent; font-size: 0.8rem !important; }
+        body.m-ui #dataTable td.player-name-cell { position: static; box-shadow: none; min-width: 0; flex: 1 1 calc(100% - 3rem); order: 1; background: transparent; }
+        body.m-ui #dataTable td.player-name-cell .player-prio-wrap { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; }
+        body.m-ui #dataTable td.player-name-cell .pool-name-row { flex: 1 1 auto; font-weight: 700; font-size: 0.95rem; }
+        body.m-ui #dataTable td.player-name-cell select { min-height: 36px; font-size: 14px; max-width: 11rem; }
+        body.m-ui #dataTable tbody td:nth-child(1) { order: 0; flex: 0 0 auto; }
+        body.m-ui #dataTable tbody td:nth-child(6) { order: 2; font-weight: 700; color: var(--accent); }
+        body.m-ui #dataTable tbody td:nth-child(3) { order: 3; }
+        body.m-ui #dataTable tbody td:nth-child(4) { order: 4; color: var(--muted); }
+        body.m-ui #dataTable tbody td:nth-child(4)::before { content: 'vs'; color: var(--muted); }
+        body.m-ui #dataTable tbody td:nth-child(7) { order: 5; font-weight: 700; }
+        body.m-ui #dataTable tbody td:nth-child(7)::before { content: '$'; }
+        body.m-ui #dataTable tbody td:nth-child(5) { order: 6; }
+        body.m-ui #dataTable tbody td:nth-child(5)::before { content: 'Impl'; color: var(--muted); }
+        body.m-ui #dataTable tbody td:nth-child(9) { order: 7; }
+        body.m-ui #dataTable tbody td:nth-child(9)::before { content: 'Value'; color: var(--muted); }
+        body.m-ui #dataTable tbody td:nth-child(12) { order: 8; }
+        body.m-ui #dataTable tbody td:nth-child(12)::before { content: 'Snap'; color: var(--muted); }
+        body.m-ui #dataTable tbody td:nth-child(11) { display: none !important; }
+        body.m-ui #dataTable tbody td:nth-child(8), body.m-ui #dataTable tbody td:nth-child(10),
+        body.m-ui #dataTable tbody td:nth-child(13), body.m-ui #dataTable tbody td:nth-child(14) { order: 10; flex: 1 1 20%; flex-direction: column; align-items: stretch; gap: 0.1rem; }
+        body.m-ui #dataTable tbody td:nth-child(8)::before { content: 'Proj FP'; }
+        body.m-ui #dataTable tbody td:nth-child(10)::before { content: 'Own %'; }
+        body.m-ui #dataTable tbody td:nth-child(13)::before { content: 'Min %'; }
+        body.m-ui #dataTable tbody td:nth-child(14)::before { content: 'Max %'; }
+        body.m-ui #dataTable tbody td:nth-child(8)::before, body.m-ui #dataTable tbody td:nth-child(10)::before,
+        body.m-ui #dataTable tbody td:nth-child(13)::before, body.m-ui #dataTable tbody td:nth-child(14)::before { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+        body.m-ui #dataTable tbody td input[type="number"] { width: 100% !important; min-height: 38px; font-size: 16px; text-align: center; padding: 0.2rem; }
+        body.m-ui #dataTable tbody tr::before { content: ''; order: 9; flex-basis: 100%; height: 0; }
+        body.m-ui #dataTable td.player-name-cell, body.m-ui #dataTable td.player-name-cell * { text-align: left; }
+        body.m-ui #dataTable td.player-name-cell { justify-content: flex-start; }
+        body.m-ui #dataTable td.player-name-cell .player-prio-wrap { flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; }
+        body.m-ui #dataTable td.player-name-cell .pool-name-row { flex: 0 1 auto; justify-content: flex-start; }
+        body.m-ui #dataTable td.player-name-cell select { width: auto; max-width: 9.5rem; margin-left: auto; }
+        body.m-ui #dataTable .pool-card-btn { min-height: 30px; min-width: 32px; }
+        body.m-ui #dataTable td.player-name-cell:hover { background: transparent; color: var(--accent); text-decoration: none; }
+        body.m-ui #dataTable tbody tr td:nth-child(10) { font-size: 0 !important; }
         body.m-ui .card-header { font-size: clamp(0.95rem, 4vw, 1.1rem); min-height: 44px; }
         body.m-ui .settings-section-title { font-size: clamp(0.9rem, 3.8vw, 1rem); padding-top: 0.7rem; padding-bottom: 0.7rem; }
         body.m-ui label { font-size: clamp(0.82rem, 3.5vw, 0.92rem); }
@@ -3287,6 +3351,7 @@
                     <span class="slider"></span>
                 </label>
             </div>
+            <button type="button" class="ghost m-hdr-more" id="mHdrMore" aria-expanded="false" aria-label="More header options" onclick="toggleMobileHeader()">⋯</button>
         </div>
     </header>
 
@@ -4028,6 +4093,15 @@
                     <button class="ghost" data-tip="Wipe all manual / uploaded projection edits and restore the live GitHub values." onclick="resetProjectionsToSource()">↺ Reset Projections to Source</button>
                     <button class="ghost" data-tip="Save current settings, stacks, exposures, and locks to browser + download JSON." onclick="saveConfig()">💾 Save Config</button>
                     <button class="ghost" data-tip="Load a previously saved configuration from browser storage or a JSON file." onclick="loadConfig()">📂 Load Config</button>
+                </div>
+                <div class="m-pool-sort"><label for="mPoolSort">Sort</label>
+                    <select id="mPoolSort" onchange="mPoolSortBy(this.value)">
+                        <option value="Projected FP">Projected FP (high → low)</option>
+                        <option value="Salary">Salary (high → low)</option>
+                        <option value="Value">Value (high → low)</option>
+                        <option value="Projected Ownership">Ownership (high → low)</option>
+                        <option value="Player">Name (A → Z)</option>
+                    </select>
                 </div>
                 <div class="table-wrapper">
                     <table id="dataTable">
@@ -20092,6 +20166,16 @@ document.getElementById('leverageSection').style.display = 'block';
                 });
             }
             updateStickyBar();
+        }
+        function toggleMobileHeader() {
+            const open = document.body.classList.toggle('m-hdr-open');
+            const b = document.getElementById('mHdrMore');
+            if (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.textContent = open ? '✕' : '⋯'; }
+        }
+        function mPoolSortBy(col) {
+            sortColumn = col;
+            sortDirection = col === 'Player' ? 'asc' : 'desc';
+            updateTable();
         }
         toggleMobileUi = function () {
             const now = document.body.classList.contains('m-ui');
