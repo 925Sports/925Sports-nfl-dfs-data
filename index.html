@@ -968,6 +968,58 @@
         .pivot-list { max-height:240px; overflow:auto; border:1px solid var(--border-color); border-radius:10px; }
         .pivot-row { display:grid; grid-template-columns:22px 1.6fr 0.5fr 0.7fr 0.5fr; gap:0.4rem; align-items:center; padding:0.32rem 0.5rem; border-bottom:1px solid var(--border-color); }
         .pivot-row:hover { background:rgba(255,255,255,0.03); }
+
+        /* Base + Swaps */
+        @media (max-width: 767px) { body.ws-base .lu-fab, body.m-ui.ws-base .m-run-bar { display:none !important; } }
+        #panelBase .base-over { color:#f87171; font-weight:700; }
+        #panelBase .base-bad { color:#f87171; font-size:0.82rem; margin:0.25rem 0; }
+        #panelBase .base-ok { color:#34d399; font-size:0.8rem; margin:0.25rem 0; }
+        #panelBase .base-hint { margin:0.2rem 0 0; font-size:0.75rem; }
+        #panelBase .dk-slot { grid-template-columns:46px 1.4fr 0.6fr 0.5fr 0.6fr 64px; }
+        #panelBase .base-slot-btns { display:flex; gap:2px; justify-content:flex-end; }
+        #panelBase .base-lock.on { border-color:var(--brand-teal); }
+        #panelBase .base-actions { flex-wrap:wrap; justify-content:flex-start; }
+        #panelBase .pivot-row { grid-template-columns:22px 1.6fr 0.45fr 0.6fr 0.8fr 0.5fr; font-size:0.82rem; }
+        #panelBase .pivot-row.pivot-bad { opacity:0.55; }
+        #panelBase .base-checks { display:flex; flex-direction:column; gap:0.25rem; font-size:0.82rem; align-self:center; }
+        #panelBase .base-checks label, #panelBase .pivot-bar label { display:flex; align-items:center; gap:0.35rem; }
+        #panelBase .base-summary { font-size:0.85rem; margin:0.8rem 0 0.4rem; color:var(--muted); }
+        #panelBase .base-res-actions { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.4rem 0; }
+        #panelBase .base-res-wrap { overflow:auto; max-height:620px; }
+        #panelBase .base-res-table { white-space:nowrap; font-size:0.82rem; }
+        #panelBase .base-res-table td.base-changed { color:var(--brand-teal); font-weight:700; }
+        #panelBase .base-swap-cell { color:var(--muted); font-size:0.76rem; }
+        #panelBase .base-exp-list { display:flex; flex-wrap:wrap; gap:0.35rem; margin:0.4rem 0; }
+        #panelBase .base-exp { border:1px solid var(--border-color); border-radius:999px; padding:0.15rem 0.55rem; font-size:0.78rem; }
+        #panelBase input[type="text"], #panelBase input[type="number"], #panelBase select { background:var(--input-bg, var(--card-bg)); color:var(--text); border:1px solid var(--border-color); border-radius:8px; padding:0.35rem 0.5rem; }
+        #panelBase #baseSearch { width:100%; box-sizing:border-box; margin-bottom:0.4rem; }
+        #panelBase .base-toolbar label { display:block; font-size:0.72rem; color:var(--muted); margin-bottom:0.15rem; }
+        #panelBase .base-toolbar input[type="number"], #panelBase .base-toolbar select { width:100%; box-sizing:border-box; }
+        #panelBase .base-checks label { color:var(--text); font-size:0.8rem; }
+        #panelBase .base-checks input[type="checkbox"], #panelBase .pivot-bar input[type="checkbox"], #panelBase .pivot-row input[type="checkbox"] { width:18px; height:18px; flex:0 0 auto; }
+        #panelBase .base-pivot { display:flex; flex-direction:column; align-items:flex-start; gap:0.1rem; line-height:1.25; }
+        #panelBase .dk-row > span, #panelBase .dk-slot > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        #panelBase .dk-slot > span:nth-child(2) { white-space:normal; }
+        #panelBase .dk-slot .cs-sub { white-space:nowrap; }
+        #panelBase .base-scroll-hint { display:none; font-size:0.75rem; margin:0.2rem 0; }
+        @media (max-width: 1100px) { #panelBase .base-scroll-hint { display:block; } }
+        @media (max-width: 767px) {
+            #panelBase button, #panelBase .cs-seg button { min-height:44px; }
+            #panelBase .base-add, #panelBase .base-x, #panelBase .base-lock { min-width:40px; min-height:40px; }
+            #panelBase .dk-row, #panelBase .dk-slot { font-size:0.88rem; min-height:46px; padding:0.3rem 0.4rem; }
+            #panelBase .dk-slot { grid-template-columns:38px minmax(0,1.6fr) 0.55fr 0.75fr 86px; }
+            #panelBase .dk-slot > span:nth-child(3) { display:none; }
+            #panelBase .dk-row { grid-template-columns:minmax(0,1.7fr) 0.7fr 0.5fr 0.7fr 44px; }
+            #panelBase .pool-card-btn { display:none; }
+            #panelBase .pivot-row { grid-template-columns:26px minmax(0,1.6fr) 0.45fr 0.7fr 0.85fr; }
+            #panelBase .pivot-row > span:last-child, #panelBase .pivot-head > span:last-child { display:none; }
+            #panelBase input, #panelBase select { font-size:16px; min-height:44px; }
+            #panelBase .pivot-row { min-height:44px; font-size:0.86rem; }
+            #panelBase .pivot-row input[type="checkbox"], #panelBase input[type="checkbox"] { width:22px; height:22px; }
+            #panelBase .base-pivot { min-height:44px; }
+            #panelBase .base-res-table { font-size:0.8rem; }
+            #panelBase .base-toolbar > div { flex:1 1 45%; }
+        }
 .preset-btn.contest-classic { border-color: var(--brand-teal); }
         .preset-btn.contest-showdown { border-color: var(--brand-aqua); }
         .preset-group-label {
@@ -3146,6 +3198,69 @@
         /* keep floating buttons above the Run bar */
         body.m-ui .lu-fab { bottom: calc(92px + env(safe-area-inset-bottom)); }
         body.m-ui .tour-panel { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+        /* ===== Harris Index + Matchup +/- ===== */
+        .mt-controls { display:flex; flex-wrap:wrap; gap:0.5rem 0.8rem; align-items:center; margin:0.4rem 0 0.6rem; }
+        .mt-controls label { display:flex; align-items:center; gap:0.35rem; font-size:0.85rem; margin:0; }
+        .mt-controls select, .mt-controls input[type="number"] { min-height:38px; font-size:0.9rem; }
+        .mt-controls input[type="number"] { width:4.2rem; }
+        .mt-controls input[type="text"] { min-height:38px; flex:1; min-width:180px; font-size:0.9rem; color:var(--text-color); background:var(--input-bg); border:1px solid var(--border-color); border-radius:8px; padding:0 0.6rem; }
+        body[data-theme="dark"] .mt-controls input[type="text"], body[data-theme="dark"] .mt-controls input[type="number"], body[data-theme="dark"] .mt-controls select { color:#eef2ff !important; background:#121a2c !important; caret-color:#eef2ff; }
+        .mt-controls .cs-seg button { min-height:36px; font-size:0.82rem; }
+        .mt-check input { width:18px; height:18px; }
+        .mt-explain { margin:0 0 0.6rem; font-size:0.82rem; line-height:1.45; }
+        .mt-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--border-color); border-radius:10px; }
+        .mt-tall { max-height:70vh; overflow-y:auto; }
+        .mt-grid, .mt-table { width:100%; border-collapse:separate; border-spacing:0; font-size:0.86rem; }
+        .mt-grid th, .mt-grid td, .mt-table th, .mt-table td { padding:0.3rem 0.45rem; border-bottom:1px solid var(--border-color); text-align:center; white-space:nowrap; }
+        .mt-grid thead th, .mt-table thead th { position:sticky; top:0; z-index:2; background:var(--table-head-bg); font-size:0.72rem; text-transform:uppercase; letter-spacing:0.03em; cursor:pointer; user-select:none; }
+        .mt-sticky { position:sticky; left:0; z-index:1; background:var(--card-bg); text-align:left !important; }
+        thead .mt-sticky { z-index:3; background:var(--table-head-bg); }
+        .mt-grid { min-width:560px; }
+        #harrisMain td, #harrisMain th, #matchupMain td, #matchupMain th { font-size:0.875rem; }
+        #harrisMain thead th, #matchupMain thead th { font-size:0.72rem; }
+        #harrisMain .mt-cell small { font-size:0.68rem; }
+        body.m-ui #harrisMain table td, body.m-ui #harrisMain table tbody th, body.m-ui #matchupMain table td, body.m-ui #matchupMain table tbody th { font-size:0.85rem !important; }
+        body.m-ui #harrisMain .mt-cell { padding:0 !important; }
+        .mt-cell { padding:0 !important; }
+        .mt-cell button { all:unset; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-height:42px; padding:0.2rem 0.3rem; cursor:pointer; }
+        .mt-cell b { font-size:0.95rem; }
+        .mt-cell small { font-size:0.66rem; opacity:0.75; }
+        .mt-small button { opacity:0.55; }
+        .mt-sel { outline:2px solid var(--accent); outline-offset:-2px; }
+        .mt-z2p { background:rgba(16,185,129,0.55); } .mt-z1p { background:rgba(16,185,129,0.22); }
+        .mt-z2n { background:rgba(239,68,68,0.55); } .mt-z1n { background:rgba(239,68,68,0.22); }
+        .mt-on-slate .mt-sticky { box-shadow: inset 3px 0 0 var(--accent); }
+        .mt-badge { display:inline-block; padding:0.1rem 0.4rem; border-radius:999px; font-size:0.72rem; font-weight:700; background:rgba(71,198,200,0.18); color:var(--text-color); }
+        .mt-sdrow td, .mt-sdrow th { font-size:0.75rem; color:var(--muted); }
+        .mt-na { opacity:0.5; }
+        .mt-spots { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:0.5rem; }
+        .mt-spots h5 { margin:0.2rem 0; }
+        .mt-chip { display:inline-flex; align-items:center; gap:0.3rem; padding:0.25rem 0.5rem; margin:0.15rem; border-radius:8px; font-size:0.82rem; border:1px solid var(--border-color); }
+        .mt-detail { margin-top:0.7rem; }
+        .mt-detail h4 { margin:0 0 0.4rem; font-size:0.95rem; }
+        .mt-pos { color:#10b981; font-weight:700; } .mt-neg { color:#ef4444; font-weight:700; }
+        .mt-ptable { min-width:720px; }
+        .mt-prow { cursor:pointer; } .mt-prow:hover td, .mt-prow:hover th { background:rgba(71,198,200,0.08); }
+        .mt-prow td, .mt-prow th { height:40px; }
+        .mt-open td, .mt-open th { background:rgba(71,198,200,0.10); }
+        .mt-drill > td { text-align:left !important; white-space:normal !important; padding:0.5rem !important; }
+        .mt-drill .mt-table { font-size:0.84rem; }
+        .mt-drill .mt-table th, .mt-drill .mt-table td { padding:0.3rem 0.35rem; }
+        .mt-drill > td > * { position:sticky; left:0.5rem; max-width:min(640px, calc(100vw - 4rem)); }
+        .mt-caret { display:inline-block; width:0.8rem; color:var(--accent); }
+        .mt-dot { color:var(--accent); font-size:0.6rem; vertical-align:middle; }
+        .mt-mini { display:inline-block; padding:0 0.3rem; border-radius:6px; font-size:0.75rem; }
+        .mt-more { margin-top:0.5rem; min-height:40px; }
+        #dvpViewSeg { margin:0.2rem 0 0.6rem; }
+        body.m-ui #panelDvp, body.m-ui #panelMatchup { padding-bottom:96px; }
+        #dvpViewSeg button { min-height:36px; font-size:0.85rem; }
+        @media (max-width: 640px) {
+            .mt-grid, .mt-table { font-size:0.84rem; }
+            .mt-controls { gap:0.45rem; }
+            .mt-controls input[type="text"] { min-width:100%; }
+            .mt-tall { max-height:none; }
+        }
     </style>
 </head>
 <body data-theme="dark">
@@ -3184,6 +3299,7 @@
             <button type="button" class="workspace-tab" id="tabBtnSlate" onclick="switchWorkspace('slate')">🛰️ Slate Preview</button>
             <button type="button" class="workspace-tab" id="tabBtnStacks" onclick="switchWorkspace('stacks')">🔗 Stacks Lab</button>
             <button type="button" class="workspace-tab" id="tabBtnDvp" onclick="switchWorkspace('dvp')">🛡️ DVP</button>
+            <button type="button" class="workspace-tab" id="tabBtnMatchup" onclick="switchWorkspace('matchup')">🎯 Matchup +/-</button>
             <button type="button" class="workspace-tab" id="tabBtnSnaps" onclick="switchWorkspace('snaps')">📊 Snaps</button>
             <button type="button" class="workspace-tab" id="tabBtnBase" onclick="switchWorkspace('base')">🔁 Base + Swaps</button>
 
@@ -4247,6 +4363,11 @@
                             <p class="cs-note" style="margin:0;">What each defense allows per game. Rank 1 = easiest (most DK FP). Green = smash spot.</p>
                         </div>
                     </div>
+                    <div class="cs-seg" id="dvpViewSeg">
+                        <button type="button" data-view="classic" class="active" onclick="setDvpView('classic')">DVP table</button>
+                        <button type="button" data-view="harris" onclick="setDvpView('harris')">Harris Index</button>
+                    </div>
+                    <div id="dvpClassicWrap">
                     <div class="cs-toolbar" style="margin:0.6rem 0;">
                         <div style="min-width:240px;flex:1;">
                             <label>Search matchup / team</label>
@@ -4260,6 +4381,24 @@
                         <button type="button" onclick="setDvpPos('TE')">TE</button>
                     </div>
                     <div id="dvpLabMain"></div>
+                    </div>
+                    <div id="harrisWrap" hidden>
+                        <div id="harrisMain"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="panelMatchup" class="workspace-panel" hidden>
+            <div class="card">
+                <div class="card-body">
+                    <div class="cs-hero">
+                        <div>
+                            <h2>Player Matchup +/-</h2>
+                            <p class="cs-note" style="margin:0;">Who beats their matchups: each player's points vs what other starters at his position scored against the same defenses.</p>
+                        </div>
+                    </div>
+                    <div id="matchupMain"></div>
                 </div>
             </div>
         </div>
@@ -4270,7 +4409,7 @@
                     <div class="cs-hero">
                         <div>
                             <h2>Base + Swaps</h2>
-                            <p class="cs-note" style="margin:0;">DraftKings-style base. Fill the slots, set pivots, generate small swaps.</p>
+                            <p class="cs-note" style="margin:0;" id="baseHeroNote">Build a base lineup, choose pivots for each slot, then generate small swaps.</p>
                         </div>
                     </div>
                     <div class="dk-build">
@@ -4282,6 +4421,7 @@
                                 <button type="button" onclick="basePos='RB';renderBaseLab()">RB</button>
                                 <button type="button" onclick="basePos='WR';renderBaseLab()">WR</button>
                                 <button type="button" onclick="basePos='TE';renderBaseLab()">TE</button>
+                                <button type="button" class="base-pos-k" onclick="basePos='K';renderBaseLab()">K</button>
                                 <button type="button" onclick="basePos='DST';renderBaseLab()">DST</button>
                             </div>
                             <div id="baseAvail" class="dk-table"></div>
@@ -4291,27 +4431,41 @@
                                 <strong>LINEUP</strong>
                                 <span id="baseSalaryNote">Rem. $50,000</span>
                             </div>
+                            <div id="baseIssues" class="base-issues"></div>
                             <div id="baseLineup" class="dk-slots"></div>
-                            <div class="dk-line-actions">
+                            <div class="dk-line-actions base-actions">
                                 <button type="button" class="ghost" onclick="clearBaseLineup()">Clear</button>
-                                <button type="button" onclick="loadTopBase()">Load top proj</button>
+                                <button type="button" onclick="loadTopBase()" data-tip="Best projected lineup that fits the salary cap and site rules.">Load top proj</button>
+                                <button type="button" class="ghost" id="baseFromGenBtn" onclick="loadBaseFromGenerated()" data-tip="Use the top lineup from the Builder tab as the base.">Use Builder #1</button>
                             </div>
+                            <p class="cs-note base-hint">Tap a filled slot to edit its pivots. 🔒 keeps a player in every variation.</p>
                         </div>
                     </div>
                     <details class="gp-dvp-drop" open style="margin-top:0.8rem;">
                         <summary><strong>Swap-eligible pivots</strong></summary>
                         <div class="pivot-bar">
-                            <label><input type="checkbox" id="basePivotOnly" checked> Only use configured pivots</label>
+                            <label><input type="checkbox" id="basePivotOnly" checked onchange="renderBaseLab()"> Only use configured pivots</label>
                             <span id="pivotWho" class="cs-note">Click a filled slot.</span>
                             <input type="text" id="pivotSearch" placeholder="Search pivots" oninput="renderBaseLab()">
+                            <button type="button" class="ghost" id="baseAutoPivotBtn" onclick="autoBasePivots()" data-tip="Pick the 3 best legal pivots for every unlocked slot.">Auto pivots</button>
+                            <button type="button" class="ghost" onclick="clearBasePivots()">Clear pivots</button>
                         </div>
                         <div id="basePivotCards" class="base-pivots"></div>
                         <div id="basePivotList" class="pivot-list"></div>
-                        <div class="cs-toolbar">
-                            <div><label>Variations</label><input type="number" id="baseVarCount" value="20" min="1" max="150"></div>
-                            <div><label>Swaps</label><input type="number" id="baseSwapCount" value="1" min="1" max="3"></div>
-                            <div><label>Salary tolerance</label><input type="number" id="baseTol" value="1500" min="0" step="100"></div>
-                            <div><label>&nbsp;</label><button type="button" onclick="generateBaseVariations()">Generate</button></div>
+                        <div class="cs-toolbar base-toolbar">
+                            <div><label for="baseVarCount">Variations</label><input type="number" id="baseVarCount" value="20" min="1" max="150"></div>
+                            <div><label for="baseSwapCount">Swaps</label><select id="baseSwapCount" title="Up to this many players changed from the base"><option value="1">1 player</option><option value="2">Up to 2</option><option value="3">Up to 3</option></select></div>
+                            <div><label for="baseRank">Rank by</label><select id="baseRank"><option value="proj">Projection</option><option value="lev">Leverage (proj vs ownership)</option><option value="low">Lowest ownership</option></select></div>
+                            <div><label for="baseTol">Max salary change per swap ($)</label><input type="number" id="baseTol" value="1500" min="0" step="100" title="Limits how far a replacement's salary can be from the player it replaces. 0 = no limit."></div>
+                            <div><label for="baseMinSal">Min salary ($)</label><input type="number" id="baseMinSal" value="0" min="0" step="100"></div>
+                            <div><label for="baseMaxExp">Max exposure per player (%)</label><input type="number" id="baseMaxExp" value="100" min="5" max="100" step="5"></div>
+                            <div><label for="baseMaxOwn">Max total ownership (%)</label><input type="number" id="baseMaxOwn" min="0" step="5" placeholder="No limit"></div>
+                            <div class="base-checks">
+                                <label><input type="checkbox" id="baseRespectExp"> Respect Builder max exposures</label>
+                                <label><input type="checkbox" id="baseNoOut" checked onchange="renderBaseLab()"> Skip OUT / IR players</label>
+                                <label><input type="checkbox" id="baseIncludeBase"> Include base lineup</label>
+                            </div>
+                            <div><label>&nbsp;</label><button type="button" id="baseGenerateBtn" onclick="generateBaseVariations()">Generate</button></div>
                         </div>
                     </details>
                     <div id="baseResults"></div>
@@ -6312,122 +6466,640 @@
                 });
             } catch (e) { console.warn('headshots failed', e); }
         }
+        // ====================== BASE + SWAPS ======================
+        // A base lineup is an array of slot entries { p, cpt }: p is the pool row
+        // (the FLEX row on Showdown/Single Game) and cpt marks the captain/MVP slot.
         let baseLineup = [];
-        let basePivots = {};
+        let basePivots = {};   // basePKey(slot player) -> [basePKey(pivot), ...]
+        let baseLocks = {};    // slot index -> true
         let baseActive = -1;
         let basePos = 'ALL';
         let baseVariations = [];
-        function baseNeed() { return (typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate)) ? 6 : 9; }
-        function baseSlotNames() { return baseNeed() === 6 ? ['CPT','FLEX','FLEX','FLEX','FLEX','FLEX'] : ['QB','RB','RB','WR','WR','WR','TE','FLEX','DST']; }
+        let baseCtxKey = '';
+        let baseLastMsg = '';
+
+        function baseIsSd() { return typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate); }
+        function baseIsFd() { return typeof isFdSlate === 'function' ? isFdSlate(selectedSlate) : /^FD /.test(String(selectedSlate || '')); }
+        function baseCapAmt() { return typeof siteSalaryCap === 'function' ? siteSalaryCap() : (baseIsFd() ? 60000 : 50000); }
+        function baseCapLabel() { return baseIsFd() ? 'MVP' : 'CPT'; }
+        function baseNeed() { return baseIsSd() ? 6 : 9; }
+        function baseSlotNames() {
+            if (baseIsSd()) return [baseCapLabel(), 'FLEX', 'FLEX', 'FLEX', 'FLEX', 'FLEX'];
+            return ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', 'FLEX', baseIsFd() ? 'DEF' : 'DST'];
+        }
+        function baseBare(p) { return String((p && (p.baseName || p.displayName || p.name)) || '').replace(/\s*\((CPT|FLEX|MVP)\)\s*$/, '').trim(); }
+        function basePKey(p) { return baseBare(p) + '|' + normalizeTeam((p && p.Team) || ''); }
+        function basePosOf(p) {
+            const s = String((p && (p.Position || p.position)) || '').split('/')[0].toUpperCase();
+            return /^(DST|DEF|D)$/.test(s) ? 'DST' : s;
+        }
         function baseFits(slot, pos) {
-            if (slot === 'FLEX' || slot === 'CPT') return ['QB','RB','WR','TE','DST','K'].includes(pos) || slot === 'FLEX';
-            if (slot === 'DST') return pos === 'DST';
+            pos = basePosOf({ Position: pos });
+            const anySd = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'].includes(pos);
+            if (slot === 'CPT' || slot === 'MVP') return anySd;
+            if (slot === 'FLEX') return baseIsSd() ? anySd : ['RB', 'WR', 'TE'].includes(pos);
+            if (slot === 'DST' || slot === 'DEF') return pos === 'DST';
             return slot === pos;
         }
+        // Full slate pool (not the optimizer's capped genPool), FLEX rows only on
+        // Showdown, minus players excluded in the Builder.
         function basePool() {
-            return (typeof genPool === 'function' ? genPool() : (filteredData || [])).filter(p => p && !String(p.displayName||'').includes('(CPT)') && !deselectedPlayers.has(p.displayName));
+            const src = (allSlatePlayers && allSlatePlayers.length) ? allSlatePlayers : (filteredData || []);
+            const seen = new Set();
+            const out = [];
+            src.forEach(p => {
+                if (!p || !(Number(p.salary) > 0)) return;
+                const dn = String(p.displayName || '');
+                if (dn.endsWith('(CPT)') || p.slotType === 'Captain') return;
+                if (deselectedPlayers.has(dn) || deselectedPlayers.has(p.baseName) || deselectedPlayers.has(baseBare(p) + ' (CPT)')) return;
+                const k = basePKey(p);
+                if (seen.has(k)) return;
+                seen.add(k);
+                out.push(p);
+            });
+            return out;
+        }
+        function baseCptRowFor(p) {
+            if (!p) return null;
+            const k = basePKey(p);
+            return (allSlatePlayers || []).find(x => x && (x.slotType === 'Captain' || String(x.displayName || '').endsWith('(CPT)')) && basePKey(x) === k) || null;
+        }
+        function baseEntrySalary(e) {
+            if (!e || !e.p) return 0;
+            if (e.cpt) { const c = baseCptRowFor(e.p); return c ? Number(c.salary) || 0 : Math.round((Number(e.p.salary) || 0) * 1.5); }
+            return Number(e.p.salary) || 0;
+        }
+        function baseEntryFP(e) {
+            if (!e || !e.p) return 0;
+            if (e.cpt) { const c = baseCptRowFor(e.p); return c && Number(c.projectedFP) > 0 ? Number(c.projectedFP) : (Number(e.p.projectedFP) || 0) * 1.5; }
+            return Number(e.p.projectedFP) || 0;
+        }
+        function baseEntryOwn(e) {
+            if (!e || !e.p) return 0;
+            const row = e.cpt ? (baseCptRowFor(e.p) || e.p) : e.p;
+            const sa = typeof statApiOwnFor === 'function' ? statApiOwnFor(row) : null;
+            return sa != null ? Number(sa) : (Number(row.ownership) || 0);
+        }
+        function baseSalaryOf(lu) { return (lu || []).reduce((s, e) => s + baseEntrySalary(e), 0); }
+        function baseFPOf(lu) { return (lu || []).reduce((s, e) => s + baseEntryFP(e), 0); }
+        function baseOwnOf(lu) { return (lu || []).reduce((s, e) => s + baseEntryOwn(e), 0); }
+        function baseSig(lu) {
+            const keys = (lu || []).map(e => e && e.p ? basePKey(e.p) : '');
+            if (baseIsSd()) { const c = (lu || []).find(e => e && e.cpt); return 'C:' + (c ? basePKey(c.p) : '') + '|' + keys.slice().sort().join('|'); }
+            return keys.slice().sort().join('|');
+        }
+        function baseIsOut(p) {
+            if (p && p._sa && p._sa.out) return true;
+            try {
+                const inj = typeof injuryFor === 'function' ? injuryFor(p) : null;
+                const s = inj && inj.status ? String(inj.status) : '';
+                if (/\b(out|ir|injured reserve|pup|nfi|sus|susp|suspended)\b/i.test(s) && !/doubt/i.test(s)) return true;
+            } catch (e) {}
+            return false;
+        }
+        function baseGameKey(p) { const a = normalizeTeam(p.Team || ''), b = normalizeTeam(p.Opponent || ''); return [a, b].sort().join('@'); }
+        // Rule violations other than salary ([] = legal).
+        function baseRuleIssues(lu) {
+            const issues = [];
+            const slots = baseSlotNames();
+            const filled = (lu || []).filter(e => e && e.p);
+            if (filled.length !== slots.length) { issues.push(filled.length + '/' + slots.length + ' slots filled'); return issues; }
+            const keys = filled.map(e => basePKey(e.p));
+            if (new Set(keys).size !== keys.length) issues.push('same player twice');
+            if (baseIsSd()) {
+                if (filled.filter(e => e.cpt).length !== 1) issues.push('needs exactly one ' + baseCapLabel());
+                const teams = new Set(filled.map(e => normalizeTeam(e.p.Team || '')));
+                if (teams.size < 2) issues.push('needs at least 1 player from each team');
+                return issues;
+            }
+            lu.forEach((e, i) => { if (e && e.p && !baseFits(slots[i], basePosOf(e.p))) issues.push(baseBare(e.p) + ' (' + basePosOf(e.p) + ') cannot fill ' + slots[i]); });
+            if (baseIsFd()) {
+                const cnt = {};
+                filled.forEach(e => { const t = normalizeTeam(e.p.Team || ''); cnt[t] = (cnt[t] || 0) + 1; });
+                Object.entries(cnt).forEach(([t, n]) => { if (n > 4) issues.push(n + ' players from ' + t + ' (FanDuel max 4)'); });
+            }
+            if (new Set(filled.map(e => baseGameKey(e.p))).size < 2) issues.push('needs players from at least 2 games');
+            return issues;
+        }
+        // Place classic players into QB, RB, RB, WR, WR, WR, TE, FLEX, DST/DEF.
+        function baseAssignClassic(players) {
+            if (players.length !== 9 || players.some(p => !p)) return null;
+            const by = { QB: [], RB: [], WR: [], TE: [], DST: [] };
+            players.forEach(p => { const pos = basePosOf(p); if (by[pos]) by[pos].push(p); });
+            if (by.QB.length !== 1 || by.DST.length !== 1 || by.RB.length < 2 || by.WR.length < 3 || by.TE.length < 1) return null;
+            if (by.RB.length + by.WR.length + by.TE.length !== 7) return null;
+            const used = new Set();
+            const take = (arr, n) => arr.slice(0, n).map(p => { used.add(p); return { p, cpt: false }; });
+            const lu = [take(by.QB, 1)[0], ...take(by.RB, 2), ...take(by.WR, 3), ...take(by.TE, 1)];
+            const flex = players.find(p => !used.has(p));
+            if (!flex || !['RB', 'WR', 'TE'].includes(basePosOf(flex))) return null;
+            lu.push({ p: flex, cpt: false }, take(by.DST, 1)[0]);
+            return lu;
+        }
+        function baseEnsureShape() {
+            const key = String(selectedSlate || '') + '|' + (baseIsFd() ? 'fd' : 'dk');
+            if (key !== baseCtxKey) {
+                if (baseCtxKey) { baseLineup = []; basePivots = {}; baseLocks = {}; baseActive = -1; baseVariations = []; baseLastMsg = ''; const r = document.getElementById('baseResults'); if (r) r.innerHTML = ''; }
+                baseCtxKey = key;
+            }
+            const n = baseNeed();
+            if (baseLineup.length !== n) {
+                baseLineup = Array.from({ length: n }, (_, i) => baseLineup[i] || null);
+                baseLocks = {};
+            }
+            if (baseIsSd()) baseLineup.forEach((e, i) => { if (e) e.cpt = i === 0; });
+        }
+        function baseFindPool(name) {
+            const pool = basePool();
+            return pool.find(x => x.displayName === name) || pool.find(x => basePKey(x) === name) || pool.find(x => baseBare(x) === name) || null;
         }
         function addToBase(name) {
-            const p = basePool().find(x => x.displayName === name || x.baseName === name);
-            if (!p || baseLineup.some(x => x && x.displayName === p.displayName)) return;
+            baseEnsureShape();
+            const p = baseFindPool(name);
+            if (!p) return;
+            if (baseLineup.some(e => e && basePKey(e.p) === basePKey(p))) return;
             const slots = baseSlotNames();
-            while (baseLineup.length < slots.length) baseLineup.push(null);
-            const idx = slots.findIndex((s,i) => !baseLineup[i] && baseFits(s, p.Position));
-            if (idx < 0) return;
-            baseLineup[idx] = p;
+            const sd = baseIsSd();
+            let idx = -1;
+            if (baseActive >= 0 && !baseLineup[baseActive] && baseFits(slots[baseActive], basePosOf(p))) idx = baseActive;
+            // Prefer the player's own position slots; use FLEX only when those are full.
+            if (idx < 0 && !sd) idx = slots.findIndex((s, i) => !baseLineup[i] && s !== 'FLEX' && baseFits(s, basePosOf(p)));
+            if (idx < 0) idx = slots.findIndex((s, i) => !baseLineup[i] && baseFits(s, basePosOf(p)));
+            if (idx < 0) { baseLastMsg = baseBare(p) + ' (' + basePosOf(p) + ') does not fit any open slot.'; renderBaseLab(); return; }
+            baseLastMsg = '';
+            baseLineup[idx] = { p, cpt: sd && idx === 0 };
+            baseActive = idx;
+            baseVariations = [];
             renderBaseLab();
         }
         function removeFromBase(i) {
-            const p = baseLineup[i];
-            if (p) delete basePivots[p.displayName];
+            const e = baseLineup[i];
+            if (e) delete basePivots[basePKey(e.p)];
             baseLineup[i] = null;
-            if (baseActive === i) baseActive = -1;
+            delete baseLocks[i];
+            baseVariations = [];
             renderBaseLab();
         }
-        function clearBaseLineup() { baseLineup = []; basePivots = {}; baseActive = -1; renderBaseLab(); }
+        function toggleBaseLock(i) {
+            if (!baseLineup[i]) return;
+            if (baseLocks[i]) delete baseLocks[i]; else baseLocks[i] = true;
+            renderBaseLab();
+        }
+        function clearBaseLineup() { baseLineup = []; basePivots = {}; baseLocks = {}; baseActive = -1; baseVariations = []; baseLastMsg = ''; const r = document.getElementById('baseResults'); if (r) r.innerHTML = ''; renderBaseLab(); }
+        function clearBasePivots() { basePivots = {}; renderBaseLab(); }
+        function baseResetResults() { baseVariations = []; const r = document.getElementById('baseResults'); if (r) r.innerHTML = ''; }
+
+        // Salary-aware best-projection base: seed with a cheap legal lineup, then
+        // upgrade one player at a time while the lineup stays legal and under the cap.
+        function baseBestLineup(pool) {
+            const cap = baseCapAmt();
+            const sd = baseIsSd();
+            let lu = null;
+            if (sd) {
+                const cheap = pool.slice().sort((a, b) => (a.salary - b.salary) || ((b.projectedFP || 0) - (a.projectedFP || 0)));
+                let pick = cheap.slice(0, 6);
+                if (pick.length === 6 && new Set(pick.map(p => normalizeTeam(p.Team))).size < 2) {
+                    const other = cheap.find(p => normalizeTeam(p.Team) !== normalizeTeam(pick[0].Team));
+                    if (other) pick = pick.slice(0, 5).concat(other);
+                }
+                if (pick.length < 6) return null;
+                lu = pick.map((p, i) => ({ p, cpt: i === 0 }));
+            } else {
+                // Seed: best projected lineup ignoring salary, then repair the salary
+                // by downgrades (fewest projected points lost per dollar saved).
+                const slots = baseSlotNames();
+                const byProj = pool.slice().sort((a, b) => (b.projectedFP || 0) - (a.projectedFP || 0));
+                const used = new Set();
+                const seed = slots.map(slot => {
+                    const hit = byProj.find(p => !used.has(p) && baseFits(slot, basePosOf(p)) && (slot !== 'FLEX' || ['RB', 'WR', 'TE'].includes(basePosOf(p))));
+                    if (hit) used.add(hit);
+                    return hit || null;
+                });
+                if (seed.some(p => !p)) return null;
+                lu = baseAssignClassic(seed);
+                if (!lu) return null;
+                for (let guard = 0; guard < 60 && (baseSalaryOf(lu) > cap || baseRuleIssues(lu).length); guard++) {
+                    const over = baseSalaryOf(lu) > cap;
+                    const inLu = new Set(lu.map(e => basePKey(e.p)));
+                    let best = null;
+                    for (let i = 0; i < lu.length; i++) for (const q of pool) {
+                        if (inLu.has(basePKey(q)) || !baseFits(slots[i], basePosOf(q))) continue;
+                        const cand = baseAssignClassic(lu.map((e, j) => j === i ? q : e.p));
+                        if (!cand) continue;
+                        const saved = baseSalaryOf(lu) - baseSalaryOf(cand);
+                        const lost = baseFPOf(lu) - baseFPOf(cand);
+                        const issuesBefore = baseRuleIssues(lu).length, issuesAfter = baseRuleIssues(cand).length;
+                        if (issuesAfter > issuesBefore) continue;
+                        if (over && saved <= 0 && issuesAfter === issuesBefore) continue;
+                        if (!over && issuesAfter >= issuesBefore) continue;
+                        const ratio = lost / Math.max(saved, 1);
+                        if (!best || ratio < best.ratio) best = { cand, ratio };
+                    }
+                    if (!best) break;
+                    lu = best.cand;
+                }
+                if (baseSalaryOf(lu) > cap || baseRuleIssues(lu).length) {
+                    // Fallback: cheap seed.
+                    const cheapPos = (pos) => pool.filter(p => basePosOf(p) === pos).sort((a, b) => a.salary - b.salary);
+                    lu = null;
+                    outer:
+                    for (const qb of cheapPos('QB').slice(0, 5)) for (const dst of cheapPos('DST').slice(0, 5)) {
+                        const skill = pool.filter(p => ['RB', 'WR', 'TE'].includes(basePosOf(p))).sort((a, b) => a.salary - b.salary);
+                        const cand = baseAssignClassic([qb, ...skill.filter(p => basePosOf(p) === 'RB').slice(0, 3), ...skill.filter(p => basePosOf(p) === 'WR').slice(0, 3), ...skill.filter(p => basePosOf(p) === 'TE').slice(0, 1), dst]);
+                        if (cand && !baseRuleIssues(cand).length && baseSalaryOf(cand) <= cap) { lu = cand; break outer; }
+                    }
+                }
+            }
+            if (!lu || baseSalaryOf(lu) > cap) return null;
+            const improve1 = (lu) => {
+                let improved = true, guard = 0;
+                while (improved && guard++ < 80) {
+                    improved = false;
+                    let bestMove = null;
+                    const inLu = new Set(lu.map(e => basePKey(e.p)));
+                    for (let i = 0; i < lu.length; i++) for (const q of pool) {
+                        if (inLu.has(basePKey(q))) continue;
+                        const cand = baseApplySwaps(lu, [{ i, q }]);
+                        if (!cand || baseRuleIssues(cand).length || baseSalaryOf(cand) > cap) continue;
+                        const gain = baseFPOf(cand) - baseFPOf(lu);
+                        if (gain > 0.001 && (!bestMove || gain > bestMove.gain + 1e-9)) bestMove = { cand, gain };
+                    }
+                    if (sd) for (let j = 1; j < lu.length; j++) {
+                        const cand = baseApplySwaps(lu, [{ i: 0, q: lu[j].p }]);
+                        if (!cand || baseSalaryOf(cand) > cap) continue;
+                        const gain = baseFPOf(cand) - baseFPOf(lu);
+                        if (gain > 0.001 && (!bestMove || gain > bestMove.gain + 1e-9)) bestMove = { cand, gain };
+                    }
+                    if (bestMove) { lu = bestMove.cand; improved = true; }
+                }
+                return lu;
+            };
+            lu = improve1(lu);
+            if (!sd) {
+                // 2-player swaps to escape one-at-a-time local optima. Candidate
+                // replacements are limited to the strongest players per position.
+                const top = {};
+                pool.forEach(p => { const k = basePosOf(p); (top[k] = top[k] || []).push(p); });
+                Object.keys(top).forEach(k => top[k] = top[k].sort((a, b) => (b.projectedFP || 0) - (a.projectedFP || 0)).slice(0, k === 'WR' ? 40 : 24));
+                const slots = baseSlotNames();
+                for (let round = 0; round < 6; round++) {
+                    let bestMove = null;
+                    for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) {
+                        const ci = (top[basePosOf(lu[i].p)] || []).concat(['RB', 'WR', 'TE'].includes(basePosOf(lu[i].p)) ? ['RB', 'WR', 'TE'].filter(x => x !== basePosOf(lu[i].p)).flatMap(x => top[x] || []) : []);
+                        const cj = (top[basePosOf(lu[j].p)] || []).concat(['RB', 'WR', 'TE'].includes(basePosOf(lu[j].p)) ? ['RB', 'WR', 'TE'].filter(x => x !== basePosOf(lu[j].p)).flatMap(x => top[x] || []) : []);
+                        for (const qi of ci) for (const qj of cj) {
+                            if (qi === qj) continue;
+                            const cand = baseApplySwaps(lu, [{ i, q: qi }, { i: j, q: qj }]);
+                            if (!cand || baseRuleIssues(cand).length || baseSalaryOf(cand) > cap) continue;
+                            const gain = baseFPOf(cand) - baseFPOf(lu);
+                            if (gain > 0.001 && (!bestMove || gain > bestMove.gain + 1e-9)) bestMove = { cand, gain };
+                        }
+                    }
+                    if (!bestMove) break;
+                    lu = improve1(bestMove.cand);
+                }
+            }
+            return lu;
+        }
         function loadTopBase() {
-            const slots = baseSlotNames();
-            const pool = basePool().slice().sort((a,b) => (b.projectedFP||0) - (a.projectedFP||0));
-            const used = new Set();
-            baseLineup = slots.map(slot => {
-                const hit = pool.find(p => !used.has(p.displayName) && baseFits(slot, p.Position) && (slot !== 'FLEX' || ['RB','WR','TE'].includes(p.Position)));
-                if (hit) used.add(hit.displayName);
-                return hit || null;
-            });
+            baseEnsureShape();
+            const noOut = document.getElementById('baseNoOut')?.checked !== false;
+            const pool = basePool().filter(p => !(noOut && baseIsOut(p)) && Number(p.projectedFP) > 0);
+            const lu = baseBestLineup(pool);
+            if (!lu) { baseLastMsg = 'Could not build a salary-legal base from this pool.'; renderBaseLab(); return; }
+            baseLineup = lu; basePivots = {}; baseLocks = {}; baseActive = -1; baseLastMsg = '';
+            baseResetResults();
             renderBaseLab();
         }
-        function toggleBasePivot(name) {
-            const p = baseLineup[baseActive];
-            if (!p) return;
-            const list = basePivots[p.displayName] || [];
-            basePivots[p.displayName] = list.includes(name) ? list.filter(n => n !== name) : list.concat(name);
+        function loadBaseFromGenerated() {
+            baseEnsureShape();
+            const g = (generatedLineups || [])[0];
+            if (!g || !g.lineup) { alert('No Builder lineups yet. Run the Builder first, or use "Load top proj".'); return; }
+            const pool = basePool();
+            const find = (x) => x && (pool.find(p => baseBare(p) === baseBare(x)) || null);
+            let lu = null;
+            if (baseIsSd()) {
+                const c = find(g.lineup.captain);
+                const flex = (g.lineup.flex || []).map(find);
+                if (c && flex.length === 5 && flex.every(Boolean)) lu = [{ p: c, cpt: true }, ...flex.map(p => ({ p, cpt: false }))];
+            } else {
+                const ps = (typeof classicPlayersFromLineup === 'function' ? classicPlayersFromLineup(g) : []).map(find);
+                if (ps.length === 9 && ps.every(Boolean)) lu = ps.map(p => ({ p, cpt: false }));
+            }
+            if (!lu) { alert('Could not match that Builder lineup to this slate\'s player pool.'); return; }
+            baseLineup = lu; basePivots = {}; baseLocks = {}; baseActive = -1; baseLastMsg = '';
+            baseResetResults();
+            renderBaseLab();
+        }
+        function toggleBasePivot(key) {
+            const e = baseLineup[baseActive];
+            if (!e) return;
+            const k = basePKey(e.p);
+            const list = basePivots[k] || [];
+            basePivots[k] = list.includes(key) ? list.filter(n => n !== key) : list.concat(key);
+            renderBaseLab();
+        }
+        function baseTolValue() {
+            const el = document.getElementById('baseTol');
+            if (!el || el.value === '') return 1500;
+            const v = Number(el.value);
+            return Number.isFinite(v) && v >= 0 ? v : 1500;
+        }
+        // Apply slot replacements to a lineup. moves: [{ i, q }].
+        function baseApplySwaps(lu, moves) {
+            const sd = baseIsSd();
+            const next = lu.map(e => e ? { p: e.p, cpt: e.cpt } : null);
+            if (next.some(e => !e)) return null;
+            if (sd) {
+                const capMove = moves.find(m => m.i === 0);
+                const flexMoves = moves.filter(m => m.i !== 0);
+                const oldCap = next[0];
+                if (capMove) {
+                    const j = next.findIndex((e, idx) => idx > 0 && basePKey(e.p) === basePKey(capMove.q));
+                    if (j > 0) {
+                        // Captain switch: the old captain takes that flex spot (unless that spot is itself swapped).
+                        if (flexMoves.some(m => m.i === j)) return null;
+                        next[j] = { p: oldCap.p, cpt: false };
+                    }
+                    next[0] = { p: capMove.q, cpt: true };
+                }
+                flexMoves.forEach(m => { next[m.i] = { p: m.q, cpt: false }; });
+                const keys = next.map(e => basePKey(e.p));
+                if (new Set(keys).size !== keys.length) return null;
+                return next;
+            }
+            const players = next.map((e, idx) => { const m = moves.find(x => x.i === idx); return m ? m.q : e.p; });
+            if (new Set(players.map(basePKey)).size !== players.length) return null;
+            return baseAssignClassic(players);
+        }
+        // Pivot candidates for slot i. For the captain slot this includes players
+        // already in the lineup (a captain switch).
+        function basePivotCandidates(i, pool) {
+            const e = baseLineup[i];
+            if (!e) return [];
+            const slots = baseSlotNames();
+            const sd = baseIsSd();
+            const inBase = new Map(baseLineup.map((x, j) => x ? [basePKey(x.p), j] : null).filter(Boolean));
+            const noOut = document.getElementById('baseNoOut')?.checked !== false;
+            const out = [];
+            pool.forEach(q => {
+                const k = basePKey(q);
+                if (k === basePKey(e.p)) return;
+                if (inBase.has(k)) {
+                    const j = inBase.get(k);
+                    if (!(sd && i === 0) || baseLocks[j]) return;
+                }
+                if (!sd) {
+                    const qp = basePosOf(q), ep = basePosOf(e.p);
+                    const skill = ['RB', 'WR', 'TE'];
+                    // Skill players may pivot for another skill slot because the lineup is re-slotted.
+                    if (!baseFits(slots[i], qp) && !(skill.includes(qp) && skill.includes(ep))) return;
+                }
+                if (noOut && baseIsOut(q)) return;
+                out.push(q);
+            });
+            return out;
+        }
+        function autoBasePivots() {
+            baseEnsureShape();
+            const pool = basePool();
+            const cap = baseCapAmt();
+            baseLineup.forEach((e, i) => {
+                if (!e || baseLocks[i]) return;
+                const cands = basePivotCandidates(i, pool).map(q => {
+                    const lu = baseApplySwaps(baseLineup, [{ i, q }]);
+                    return lu && !baseRuleIssues(lu).length && baseSalaryOf(lu) <= cap ? { q, fp: baseFPOf(lu) } : null;
+                }).filter(Boolean).sort((a, b) => b.fp - a.fp).slice(0, 3);
+                basePivots[basePKey(e.p)] = cands.map(c => basePKey(c.q));
+            });
             renderBaseLab();
         }
         function renderBaseLab() {
             const avail = document.getElementById('baseAvail');
             if (!avail) return;
-            document.querySelectorAll('#basePosSeg button').forEach(b => b.classList.toggle('active', b.textContent === basePos));
-            const q = String(document.getElementById('baseSearch')?.value || '').toLowerCase();
-            const inBase = new Set(baseLineup.filter(Boolean).map(p => p.displayName));
-            const pool = basePool().filter(p => (basePos === 'ALL' || p.Position === basePos) && (!q || (p.displayName||'').toLowerCase().includes(q))).slice(0, 60);
-            avail.innerHTML = `<div class="dk-row dk-head"><span>Player</span><span>Opp</span><span>FP</span><span>Sal</span><span></span></div>` + pool.map(p => `<div class="dk-row ${inBase.has(p.displayName)?'in':''}"><span>${csEsc(p.displayName)} ${injAbbr(p)} <button type="button" class="pool-card-btn" onclick="event.stopPropagation();openCsDrawer('${csArg(p.baseName||p.displayName)}')">▣</button></span><span>${csEsc(p.Opponent||'')}</span><span>${(p.projectedFP||0).toFixed(1)}</span><span>$${p.salary}</span><button type="button" onclick="addToBase('${csArg(p.displayName)}')" ${inBase.has(p.displayName)?'disabled':''}>+</button></div>`).join('');
+            baseEnsureShape();
+            const sd = baseIsSd(), fd = baseIsFd(), cap = baseCapAmt();
             const slots = baseSlotNames();
-            while (baseLineup.length < slots.length) baseLineup.push(null);
-            const filled = baseLineup.filter(Boolean);
-            const sal = filled.reduce((s,p)=>s+(Number(p.salary)||0),0);
-            const fp = filled.reduce((s,p)=>s+(Number(p.projectedFP)||0),0);
-            document.getElementById('baseSalaryNote').textContent = `Rem. $${(50000-sal).toLocaleString()} · $${sal.toLocaleString()} · ${fp.toFixed(1)} FP · ${filled.length}/${slots.length}`;
-            document.getElementById('baseLineup').innerHTML = slots.map((slot,i) => {
-                const p = baseLineup[i];
-                return `<div class="dk-slot ${baseActive===i?'active':''}" onclick="baseActive=${i};renderBaseLab()"><span class="pos">${slot}</span>${p ? `<span>${csEsc(p.displayName)} ${injAbbr(p)} <button type="button" class="pool-card-btn" onclick="event.stopPropagation();openCsDrawer('${csArg(p.baseName||p.displayName)}')">▣</button></span><span>${csEsc(p.Opponent||'')}</span><span>${(p.projectedFP||0).toFixed(1)}</span><span>$${p.salary}</span><button type="button" onclick="event.stopPropagation();removeFromBase(${i})">✕</button>` : `<span class="cs-sub">Empty</span>`}</div>`;
+            document.querySelectorAll('#basePosSeg button').forEach(b => b.classList.toggle('active', b.textContent === basePos));
+            document.querySelectorAll('#panelBase .base-pos-k').forEach(b => b.style.display = sd ? '' : 'none');
+            if (!sd && basePos === 'K') basePos = 'ALL';
+            const hero = document.getElementById('baseHeroNote');
+            if (hero) hero.textContent = (fd ? 'FanDuel' : 'DraftKings') + ' ' + (sd ? (fd ? 'Single Game' : 'Showdown') : 'Classic') + ' · ' + (selectedSlate || '') + ' · $' + cap.toLocaleString() + ' cap. Build a base lineup, choose pivots per slot, then generate swaps.';
+            const q = String(document.getElementById('baseSearch')?.value || '').toLowerCase();
+            const pool = basePool();
+            const inBase = new Set(baseLineup.filter(Boolean).map(e => basePKey(e.p)));
+            const list = pool.filter(p => (basePos === 'ALL' || basePosOf(p) === basePos) && (!q || baseBare(p).toLowerCase().includes(q)))
+                .sort((a, b) => (b.projectedFP || 0) - (a.projectedFP || 0)).slice(0, 80);
+            avail.innerHTML = '<div class="dk-row dk-head"><span>Player</span><span>Opp</span><span>FP</span><span>Sal</span><span></span></div>' + list.map(p => {
+                const inb = inBase.has(basePKey(p));
+                return '<div class="dk-row ' + (inb ? 'in' : '') + '"><span>' + csEsc(baseBare(p)) + ' <span class="cs-sub">' + csEsc(basePosOf(p)) + '</span> ' + injAbbr(p) + ' <button type="button" class="pool-card-btn" onclick="event.stopPropagation();openCsDrawer(\'' + csArg(p.baseName || p.displayName) + '\')">▣</button></span><span>' + csEsc(p.Opponent || '') + '</span><span>' + (p.projectedFP || 0).toFixed(1) + '</span><span>$' + Number(p.salary).toLocaleString() + '</span><button type="button" class="base-add" aria-label="Add ' + csEsc(baseBare(p)) + '" onclick="addToBase(\'' + csArg(p.displayName) + '\')" ' + (inb ? 'disabled' : '') + '>+</button></div>';
             }).join('');
-            document.getElementById('basePivotCards').innerHTML = baseLineup.map((p,i) => p ? `<button type="button" class="base-pivot ${baseActive===i?'active':''}" onclick="baseActive=${i};renderBaseLab()">${csEsc(p.displayName)}<span class="cs-sub">${(basePivots[p.displayName]||[]).length} pivots</span></button>` : '').join('');
-            const list = document.getElementById('basePivotList');
+            const filled = baseLineup.filter(Boolean);
+            const sal = baseSalaryOf(filled);
+            const fp = baseFPOf(filled);
+            const own = baseOwnOf(filled);
+            const note = document.getElementById('baseSalaryNote');
+            note.textContent = 'Rem. $' + (cap - sal).toLocaleString() + ' · $' + sal.toLocaleString() + ' · ' + fp.toFixed(1) + ' FP · ' + own.toFixed(1) + '% own · ' + filled.length + '/' + slots.length;
+            note.classList.toggle('base-over', sal > cap);
+            const issues = filled.length === slots.length ? baseRuleIssues(baseLineup) : [];
+            if (sal > cap) issues.unshift('Over the $' + cap.toLocaleString() + ' cap by $' + (sal - cap).toLocaleString());
+            const iss = document.getElementById('baseIssues');
+            if (iss) iss.innerHTML = (issues.length ? '<div class="base-bad">⚠ ' + issues.map(csEsc).join(' · ') + '</div>' : (filled.length === slots.length ? '<div class="base-ok">✓ Base lineup is legal</div>' : ''))
+                + (baseLastMsg ? '<div class="base-bad">' + csEsc(baseLastMsg) + '</div>' : '');
+            document.getElementById('baseLineup').innerHTML = slots.map((slot, i) => {
+                const e = baseLineup[i];
+                if (!e) return '<div class="dk-slot ' + (baseActive === i ? 'active' : '') + '" onclick="baseActive=' + i + ';renderBaseLab()"><span class="pos">' + slot + '</span><span class="cs-sub">Empty</span></div>';
+                const nPiv = (basePivots[basePKey(e.p)] || []).length;
+                return '<div class="dk-slot ' + (baseActive === i ? 'active' : '') + '" onclick="baseActive=' + i + ';renderBaseLab()"><span class="pos">' + slot + '</span><span>' + csEsc(baseBare(e.p)) + ' ' + injAbbr(e.p) + ' <button type="button" class="pool-card-btn" onclick="event.stopPropagation();openCsDrawer(\'' + csArg(e.p.baseName || e.p.displayName) + '\')">▣</button>' + (nPiv ? ' <span class="cs-sub">' + nPiv + ' piv</span>' : '') + '</span><span>' + csEsc(e.p.Opponent || '') + '</span><span>' + baseEntryFP(e).toFixed(1) + '</span><span>$' + baseEntrySalary(e).toLocaleString() + '</span><span class="base-slot-btns"><button type="button" class="base-lock ' + (baseLocks[i] ? 'on' : '') + '" title="' + (baseLocks[i] ? 'Unlock' : 'Lock') + ' ' + csEsc(baseBare(e.p)) + '" aria-label="Lock ' + csEsc(baseBare(e.p)) + '" onclick="event.stopPropagation();toggleBaseLock(' + i + ')">' + (baseLocks[i] ? '🔒' : '🔓') + '</button><button type="button" class="base-x" aria-label="Remove ' + csEsc(baseBare(e.p)) + '" onclick="event.stopPropagation();removeFromBase(' + i + ')">✕</button></span></div>';
+            }).join('');
+            document.getElementById('basePivotCards').innerHTML = baseLineup.map((e, i) => e ? '<button type="button" class="base-pivot ' + (baseActive === i ? 'active' : '') + '" onclick="baseActive=' + i + ';renderBaseLab()"><span>' + slots[i] + ' · ' + csEsc(baseBare(e.p)) + (baseLocks[i] ? ' 🔒' : '') + '</span><span class="cs-sub">' + (basePivots[basePKey(e.p)] || []).length + ' pivots</span></button>' : '').join('');
+            const pl = document.getElementById('basePivotList');
             const who = document.getElementById('pivotWho');
             const active = baseLineup[baseActive];
-            if (!active) { if (who) who.textContent = 'Click a filled slot.'; list.innerHTML = ''; return; }
+            if (!active) { if (who) who.textContent = 'Click a filled slot.'; pl.innerHTML = ''; return; }
+            if (baseLocks[baseActive]) { if (who) who.textContent = baseBare(active.p) + ' is locked. Unlock the slot to swap it.'; pl.innerHTML = ''; return; }
             const pq = String(document.getElementById('pivotSearch')?.value || '').toLowerCase();
-            const left = 50000 - sal;
-            const tol = Number(document.getElementById('baseTol')?.value) || 1500;
-            const chosen = basePivots[active.displayName] || [];
-            if (who) who.textContent = active.displayName + ' → ' + (chosen.length ? chosen.join(', ') : 'no pivots yet');
-            const cands = basePool().filter(p => p.displayName !== active.displayName && !inBase.has(p.displayName) && (p.Position === active.Position || (['RB','WR','TE'].includes(p.Position) && ['RB','WR','TE'].includes(active.Position))) && p.salary <= active.salary + left + tol && (!pq || p.displayName.toLowerCase().includes(pq))).slice(0, 30);
-            list.innerHTML = cands.map(p => `<label class="pivot-row"><input type="checkbox" ${chosen.includes(p.displayName)?'checked':''} onchange="toggleBasePivot('${csArg(p.displayName)}')"><span>${csEsc(p.displayName)} ${injAbbr(p)}</span><span class="cs-sub">${p.Position}</span><span>$${p.salary}</span><span>${(p.projectedFP||0).toFixed(1)}</span></label>`).join('') || '<p class="cs-note">No salary-legal pivots.</p>';
+            const chosen = basePivots[basePKey(active.p)] || [];
+            if (who) who.textContent = slots[baseActive] + ' ' + baseBare(active.p) + ' → ' + (chosen.length ? chosen.map(k => k.split('|')[0]).join(', ') : 'no pivots yet');
+            const cands = basePivotCandidates(baseActive, pool).filter(p => !pq || baseBare(p).toLowerCase().includes(pq)).map(q => {
+                const lu = baseApplySwaps(baseLineup, [{ i: baseActive, q }]);
+                const ok = !!lu && !baseRuleIssues(lu).length;
+                return { q, lu, ok, sal: lu ? baseSalaryOf(lu) : 0, fp: lu ? baseFPOf(lu) : 0 };
+            }).sort((a, b) => ((b.ok && b.sal <= cap) - (a.ok && a.sal <= cap)) || (b.fp - a.fp)).slice(0, 40);
+            pl.innerHTML = '<div class="pivot-row pivot-head dk-head"><span></span><span>Player</span><span>Pos</span><span>Slot $</span><span>Lineup $</span><span>FP</span></div>' + (cands.map(c => {
+                const k = basePKey(c.q);
+                const isSwitch = sd && baseActive === 0 && inBase.has(k);
+                const slotSal = sd && baseActive === 0 ? baseEntrySalary({ p: c.q, cpt: true }) : Number(c.q.salary);
+                const good = c.ok && c.sal <= cap;
+                return '<label class="pivot-row ' + (good ? '' : 'pivot-bad') + '"><input type="checkbox" ' + (chosen.includes(k) ? 'checked' : '') + ' onchange="toggleBasePivot(\'' + csArg(k) + '\')"><span>' + csEsc(baseBare(c.q)) + ' ' + injAbbr(c.q) + (isSwitch ? ' <span class="cs-sub">(move to ' + baseCapLabel() + ')</span>' : '') + '</span><span class="cs-sub">' + csEsc(basePosOf(c.q)) + '</span><span>$' + slotSal.toLocaleString() + '</span><span>' + (c.lu ? '$' + c.sal.toLocaleString() : '—') + (c.lu && c.sal > cap ? ' ⚠' : '') + (c.lu && !c.ok ? ' ✕' : '') + '</span><span>' + (c.lu ? c.fp.toFixed(1) : '—') + '</span></label>';
+            }).join('') || '<p class="cs-note">No pivots available for this slot.</p>');
+        }
+        function baseScoreOf(v, rank) {
+            if (rank === 'lev') return v.fp - 0.15 * v.own;
+            if (rank === 'low') return -v.own + v.fp * 0.001;
+            return v.fp;
         }
         function generateBaseVariations() {
+            baseEnsureShape();
             const slots = baseSlotNames();
+            const sd = baseIsSd(), cap = baseCapAmt();
+            const res = document.getElementById('baseResults');
             const filled = baseLineup.filter(Boolean);
-            if (filled.length !== slots.length) { alert('Fill all ' + slots.length + ' slots first.'); return; }
-            const n = Math.min(150, Number(document.getElementById('baseVarCount')?.value) || 20);
+            baseVariations = [];
+            if (filled.length !== slots.length) { res.innerHTML = '<p class="base-bad">Fill all ' + slots.length + ' slots first (' + filled.length + ' filled).</p>'; return; }
+            const n = Math.max(1, Math.min(150, Number(document.getElementById('baseVarCount')?.value) || 20));
             const swaps = Math.max(1, Math.min(3, Number(document.getElementById('baseSwapCount')?.value) || 1));
             const pivotOnly = document.getElementById('basePivotOnly')?.checked !== false;
-            const sal = filled.reduce((s,p)=>s+(Number(p.salary)||0),0);
-            const left = 50000 - sal;
-            const pivotSlots = baseLineup.map((p,i) => {
-                const names = basePivots[p.displayName] || [];
-                const options = (pivotOnly ? names : basePool().map(x => x.displayName)).map(nm => basePool().find(x => x.displayName === nm)).filter(x => x && x.displayName !== p.displayName && !filled.some(b => b.displayName === x.displayName) && x.salary <= p.salary + left);
-                return { i, options };
+            const rank = document.getElementById('baseRank')?.value || 'proj';
+            const tol = baseTolValue();
+            const minSal = Math.max(0, Number(document.getElementById('baseMinSal')?.value) || 0);
+            const maxExpPct = Math.max(5, Math.min(100, Number(document.getElementById('baseMaxExp')?.value) || 100));
+            const maxOwnRaw = document.getElementById('baseMaxOwn')?.value;
+            const maxOwn = maxOwnRaw !== '' && maxOwnRaw != null && Number(maxOwnRaw) > 0 ? Number(maxOwnRaw) : null;
+            const respectExp = !!document.getElementById('baseRespectExp')?.checked;
+            const includeBase = !!document.getElementById('baseIncludeBase')?.checked;
+            const pool = basePool();
+            const byKey = new Map(pool.map(p => [basePKey(p), p]));
+            const why = { salary: 0, rules: 0, tol: 0, dup: 0, own: 0, exposure: 0 };
+            const slotOpts = baseLineup.map((e, i) => {
+                if (!e || baseLocks[i]) return { i, options: [] };
+                let opts;
+                if (pivotOnly) {
+                    opts = (basePivots[basePKey(e.p)] || []).map(k => byKey.get(k) || (sd && i === 0 ? ((baseLineup.find(x => x && basePKey(x.p) === k) || {}).p) : null)).filter(Boolean);
+                } else {
+                    opts = basePivotCandidates(i, pool).slice().sort((a, b) => (b.projectedFP || 0) - (a.projectedFP || 0)).slice(0, swaps >= 3 ? 9 : 14);
+                }
+                return { i, options: opts };
             }).filter(s => s.options.length);
-            const out = []; const seen = new Set();
-            const commit = (cand) => {
-                const salary = cand.reduce((s,p)=>s+(Number(p.salary)||0),0);
-                if (salary > 50000) return;
-                const sig = cand.map(p => p.displayName).sort().join('|');
-                if (seen.has(sig)) return;
+            const baseSigStr = baseSig(baseLineup);
+            const baseKeys = baseLineup.map(e => basePKey(e.p));
+            const lockedKeys = new Set(Object.keys(baseLocks).filter(k => baseLocks[k] && baseLineup[k]).map(k => basePKey(baseLineup[k].p)));
+            const cands = [];
+            const seen = new Set();
+            const consider = (moves) => {
+                if (tol > 0 && !pivotOnly) {
+                    for (const m of moves) {
+                        const before = baseEntrySalary(baseLineup[m.i]);
+                        const after = baseEntrySalary({ p: m.q, cpt: sd && m.i === 0 });
+                        if (Math.abs(after - before) > tol) { why.tol++; return; }
+                    }
+                }
+                const lu = baseApplySwaps(baseLineup, moves);
+                if (!lu || lu.some(e => !e || !e.p)) { why.rules++; return; }
+                const keys = lu.map(e => basePKey(e.p));
+                if ([...lockedKeys].some(k => !keys.includes(k))) { why.rules++; return; }
+                const sig = baseSig(lu);
+                if (sig === baseSigStr) return;
+                if (seen.has(sig)) { why.dup++; return; }
                 seen.add(sig);
-                out.push({ lineup: cand, salary, fp: cand.reduce((s,p)=>s+(Number(p.projectedFP)||0),0) });
+                if (baseRuleIssues(lu).length) { why.rules++; return; }
+                const salary = baseSalaryOf(lu);
+                if (salary > cap || salary < minSal) { why.salary++; return; }
+                const own = baseOwnOf(lu);
+                if (maxOwn != null && own > maxOwn) { why.own++; return; }
+                cands.push({ lineup: lu, salary, fp: baseFPOf(lu), own, moves: moves.map(m => ({ i: m.i, out: baseLineup[m.i].p, in: m.q })), isBase: false });
             };
-            if (swaps >= 1) pivotSlots.forEach(s => s.options.forEach(o => { if (out.length < n) { const c = baseLineup.slice(); c[s.i] = o; commit(c); } }));
-            if (swaps >= 2) for (let a=0;a<pivotSlots.length && out.length<n;a++) for (let b=a+1;b<pivotSlots.length && out.length<n;b++) for (const pa of pivotSlots[a].options) for (const pb of pivotSlots[b].options) { if (out.length>=n || pa.displayName===pb.displayName) continue; const c=baseLineup.slice(); c[pivotSlots[a].i]=pa; c[pivotSlots[b].i]=pb; commit(c); }
-            baseVariations = out.sort((a,b)=>b.fp-a.fp).slice(0, n);
-            document.getElementById('baseResults').innerHTML = `<p class="cs-note">${baseVariations.length} variations.</p>` + baseVariations.slice(0, 20).map((v,i) => `<div class="base-row"><span>${i+1}. ${v.lineup.map(p=>csEsc(p.displayName)).join(' · ')}</span><span class="cs-sub">$${v.salary.toLocaleString()} · ${v.fp.toFixed(1)}</span></div>`).join('') + (baseVariations.length? `<button type="button" onclick="downloadBaseVariations()">Download CSV</button>` : '');
+            slotOpts.forEach(s => s.options.forEach(q => consider([{ i: s.i, q }])));
+            if (swaps >= 2) for (let a = 0; a < slotOpts.length; a++) for (let b = a + 1; b < slotOpts.length; b++)
+                for (const qa of slotOpts[a].options) for (const qb of slotOpts[b].options) {
+                    if (basePKey(qa) === basePKey(qb)) continue;
+                    consider([{ i: slotOpts[a].i, q: qa }, { i: slotOpts[b].i, q: qb }]);
+                }
+            if (swaps >= 3) for (let a = 0; a < slotOpts.length; a++) for (let b = a + 1; b < slotOpts.length; b++) for (let c = b + 1; c < slotOpts.length; c++)
+                for (const qa of slotOpts[a].options) for (const qb of slotOpts[b].options) for (const qc of slotOpts[c].options) {
+                    const ks = [basePKey(qa), basePKey(qb), basePKey(qc)];
+                    if (new Set(ks).size !== 3) continue;
+                    consider([{ i: slotOpts[a].i, q: qa }, { i: slotOpts[b].i, q: qb }, { i: slotOpts[c].i, q: qc }]);
+                }
+            cands.forEach(v => v.score = baseScoreOf(v, rank));
+            cands.sort((a, b) => (b.score - a.score) || (b.fp - a.fp));
+            const counts = {};
+            const out = [];
+            if (includeBase && !baseRuleIssues(baseLineup).length && baseSalaryOf(baseLineup) <= cap) {
+                const bv = { lineup: baseLineup.map(e => ({ p: e.p, cpt: e.cpt })), salary: baseSalaryOf(baseLineup), fp: baseFPOf(baseLineup), own: baseOwnOf(baseLineup), moves: [], isBase: true };
+                out.push(bv);
+                bv.lineup.forEach(e => { counts[basePKey(e.p)] = 1; });
+            }
+            const capCount = Math.max(1, Math.floor(n * maxExpPct / 100 + 1e-9));
+            const builderCap = (p) => {
+                if (!respectExp || typeof maxExposures === 'undefined' || !maxExposures) return Infinity;
+                const names = [p.displayName, baseBare(p) + ' (FLEX)', baseBare(p)];
+                for (const nm of names) if (maxExposures[nm] != null && Number(maxExposures[nm]) < 100) return Math.max(0, Math.floor(n * Number(maxExposures[nm]) / 100 + 1e-9));
+                return Infinity;
+            };
+            for (const v of cands) {
+                if (out.length >= n) break;
+                const over = v.lineup.some(e => (counts[basePKey(e.p)] || 0) + 1 > Math.min(capCount, builderCap(e.p)));
+                if (over) { why.exposure++; continue; }
+                v.lineup.forEach(e => { const k = basePKey(e.p); counts[k] = (counts[k] || 0) + 1; });
+                out.push(v);
+            }
+            baseVariations = out;
+            const dropped = [];
+            if (why.salary) dropped.push(why.salary + ' over cap' + (minSal ? ' / under min salary' : ''));
+            if (why.rules) dropped.push(why.rules + ' broke roster rules');
+            if (why.tol) dropped.push(why.tol + ' outside salary-change limit');
+            if (why.own) dropped.push(why.own + ' over max ownership');
+            if (why.exposure) dropped.push(why.exposure + ' skipped for exposure');
+            const baseOwn = baseOwnOf(baseLineup), baseFP = baseFPOf(baseLineup);
+            let html = '<div class="base-summary"><strong>' + out.length + '</strong> lineup' + (out.length === 1 ? '' : 's') + ' · ' + cands.length + ' legal candidate' + (cands.length === 1 ? '' : 's') + ' · base ' + baseFP.toFixed(1) + ' FP, ' + baseOwn.toFixed(1) + '% own' + (dropped.length ? ' · dropped: ' + dropped.join(', ') : '') + '</div>';
+            if (!slotOpts.length) html += '<p class="base-bad">' + (pivotOnly ? 'No pivots are configured. Click a filled slot and tick pivots, press "Auto pivots", or untick "Only use configured pivots".' : 'No unlocked slot has a legal pivot.') + '</p>';
+            else if (!out.length) html += '<p class="base-bad">No legal variations. Try more pivots, a bigger salary-change limit, more swaps, or a lower minimum salary.</p>';
+            if (out.length) {
+                html += '<div class="base-res-actions"><button type="button" id="baseDlBtn" onclick="downloadBaseVariations()">⬇ Download ' + (baseIsFd() ? 'FanDuel' : 'DK') + ' upload CSV</button><button type="button" class="ghost" onclick="downloadBaseVariationsNames()">Download names CSV</button></div>';
+                html += '<p class="cs-note base-scroll-hint">Swipe the table sideways to see every slot and the swaps.</p><div class="cs-table-wrap base-res-wrap"><table class="gp-dvp-table base-res-table"><thead><tr><th>#</th><th>Proj</th><th>Salary</th><th>Own%</th>' + slots.map(s => '<th>' + s + '</th>').join('') + '<th>Swaps</th></tr></thead><tbody>';
+                out.forEach((v, r) => {
+                    const baseCapKey = sd && baseLineup[0] ? basePKey(baseLineup[0].p) : null;
+                    const cells = v.lineup.map(e => {
+                        const k = basePKey(e.p);
+                        const changed = !v.isBase && (!baseKeys.includes(k) || (sd && e.cpt && k !== baseCapKey));
+                        return '<td class="' + (changed ? 'base-changed' : '') + '">' + csEsc(baseBare(e.p)) + '</td>';
+                    }).join('');
+                    const swapTxt = v.isBase ? 'base' : v.moves.map(m => csEsc(baseBare(m.out)) + ' → ' + csEsc(baseBare(m.in)) + (sd && m.i === 0 ? ' (' + baseCapLabel() + ')' : '')).join(', ');
+                    const d = v.fp - baseFP;
+                    html += '<tr><td>' + (r + 1) + '</td><td>' + v.fp.toFixed(1) + (v.isBase ? '' : ' <span class="cs-sub">' + (d >= 0 ? '+' : '') + d.toFixed(1) + '</span>') + '</td><td>$' + v.salary.toLocaleString() + '</td><td>' + v.own.toFixed(1) + '</td>' + cells + '<td class="base-swap-cell">' + swapTxt + '</td></tr>';
+                });
+                html += '</tbody></table></div>';
+                const exp = {};
+                out.forEach(v => v.lineup.forEach(e => { const k = basePKey(e.p); exp[k] = exp[k] || { name: baseBare(e.p), n: 0, cpt: 0 }; exp[k].n++; if (e.cpt) exp[k].cpt++; }));
+                const expRows = Object.values(exp).sort((a, b) => b.n - a.n).map(x => '<span class="base-exp">' + csEsc(x.name) + ' ' + Math.round(x.n / out.length * 100) + '%' + (sd && x.cpt ? ' <span class="cs-sub">(' + baseCapLabel() + ' ' + x.cpt + ')</span>' : '') + '</span>').join('');
+                html += '<details class="gp-dvp-drop base-exp-drop"><summary><strong>Exposure across these ' + out.length + ' lineups</strong></summary><div class="base-exp-list">' + expRows + '</div></details>';
+            }
+            res.innerHTML = html;
+        }
+        function baseExportPlayers(v) {
+            if (baseIsSd()) {
+                const c = v.lineup.find(e => e.cpt);
+                const cptRow = baseCptRowFor(c.p) || c.p;
+                return [cptRow, ...v.lineup.filter(e => !e.cpt).map(e => e.p)];
+            }
+            return v.lineup.map(e => e.p);
+        }
+        function baseDownloadCsv(csv, name) {
+            if (typeof downloadTextFile === 'function') downloadTextFile(csv, name);
+            else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); }
+        }
+        function buildBaseUploadCsv() {
+            const sd = baseIsSd(), fd = baseIsFd();
+            const header = sd ? (fd ? 'MVP - 1.5X Points,AnyFLEX,AnyFLEX,AnyFLEX,AnyFLEX,AnyFLEX' : 'CPT,FLEX,FLEX,FLEX,FLEX,FLEX') : (fd ? 'QB,RB,RB,WR,WR,WR,TE,FLEX,DEF' : 'QB,RB,RB,WR,WR,WR,TE,FLEX,DST');
+            let missing = 0;
+            const rows = baseVariations.map(v => {
+                const ps = baseExportPlayers(v);
+                if (ps.some(p => !p || !p.id)) missing++;
+                return ps.map(p => fd ? (typeof fdCell === 'function' ? fdCell(p) : '') : (typeof dkCell === 'function' ? dkCell(p) : '')).join(',');
+            });
+            return { csv: [header].concat(rows).join('\r\n') + '\r\n', missing, count: rows.length, name: (fd ? 'FD' : 'DK') + '_base_swaps_' + (sd ? (fd ? 'SingleGame' : 'Showdown') : 'Classic') + '_' + rows.length + '.csv' };
         }
         function downloadBaseVariations() {
             if (!baseVariations.length) return;
-            const header = baseNeed() === 6 ? 'CPT,FLEX,FLEX,FLEX,FLEX,FLEX' : 'QB,RB,RB,WR,WR,WR,TE,FLEX,DST';
-            const lines = [header].concat(baseVariations.map(v => v.lineup.map(p => '"'+String(p.displayName).replace(/"/g,'""')+'"').join(',')));
-            const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'base_swaps.csv'; a.click();
+            const b = buildBaseUploadCsv();
+            if (b.missing && !confirm(b.missing + ' lineup(s) are missing a player ID and may fail on upload. Download anyway?')) return;
+            baseDownloadCsv(b.csv, b.name);
+        }
+        function downloadBaseVariationsNames() {
+            if (!baseVariations.length) return;
+            const lines = [baseSlotNames().join(',')].concat(baseVariations.map(v => v.lineup.map(e => '"' + baseBare(e.p).replace(/"/g, '""') + '"').join(',')));
+            baseDownloadCsv(lines.join('\r\n') + '\r\n', 'base_swaps_names.csv');
         }
 
         function switchWorkspace(which) {
@@ -6439,6 +7111,7 @@
                 slate: 'panelSlate',
                 stacks: 'panelStacks',
                 dvp: 'panelDvp',
+                matchup: 'panelMatchup',
                 snaps: 'panelSnaps',
                 base: 'panelBase'
             };
@@ -6450,6 +7123,7 @@
                 slate: 'tabBtnSlate',
                 stacks: 'tabBtnStacks',
                 dvp: 'tabBtnDvp',
+                matchup: 'tabBtnMatchup',
                 snaps: 'tabBtnSnaps',
                 base: 'tabBtnBase'
             };
@@ -6462,6 +7136,7 @@
             });
             const sticky = document.getElementById('stickyRunBar');
             if (sticky) sticky.style.display = which === 'builder' ? '' : 'none';
+            document.body.classList.toggle('ws-base', which === 'base');
             try { window.scrollTo(0, 0); } catch (e) {}
             const paint = {
                 stacks: refreshStacksLab,
@@ -6469,13 +7144,14 @@
                 leverage: renderLeverage,
                 preview: renderGamePreview,
                 slate: renderSlatePreview,
-                dvp: renderDvpLab,
+                dvp: (typeof renderDvpView === 'function' ? renderDvpView : renderDvpLab),
+                matchup: (typeof renderMatchupLab === 'function' ? renderMatchupLab : null),
                 snaps: renderSnapsLab,
                 base: renderBaseLab
             };
             const fn = paint[which];
             if (typeof fn === 'function') {
-                const labels = { cheat: 'Building Cheat Sheet…', leverage: 'Scoring ownership leverage…', preview: 'Building Game Preview…', slate: 'Building Slate Preview…', stacks: 'Ranking stacks…', dvp: 'Building DVP table…', snaps: 'Building snap chart…' };
+                const labels = { cheat: 'Building Cheat Sheet…', leverage: 'Scoring ownership leverage…', preview: 'Building Game Preview…', slate: 'Building Slate Preview…', stacks: 'Ranking stacks…', dvp: 'Building DVP table…', matchup: 'Scoring matchups…', snaps: 'Building snap chart…' };
                 showBusy(labels[which] || 'Loading tab…');
                 requestAnimationFrame(() => {
                     try { fn(); } catch (err) {
@@ -11785,7 +12461,9 @@
                     if (slot === 'FLEX' && !isShowdown) {
                         const ts = player.gameStartTime && typeof player.gameStartTime.getTime === 'function'
                             ? player.gameStartTime.getTime() : 0;
-                        if (ts && latestTime && ts < latestTime) adjustedPoints *= 0.001;
+                        // (Late-swap FLEX is handled after the solve in buildLineup, which moves the
+                        // latest-starting skill player into FLEX. Zeroing early players' FLEX value here
+                        // forced a late-game player into every lineup and leaked into later slots.)
                     }
                     if (slot === 'FLEX' && !isShowdown && Array.isArray(player.positions)
                         && player.positions.length
@@ -12127,10 +12805,9 @@
                                 model.constraints[cName] = { min: 0 };
                                 qbVars.forEach(v => model.variables[v][cName] = -bringMin);
                                 bbVars.forEach(v => model.variables[v][cName] = 1);
-                                bbVars.forEach(v => {
-                                    const p = genPool().find(x => x.baseName === v.replace(/_WR$|_FLEX$|_TE$|_RB$|_QB$|_DST$|_Captain$/, ''));
-                                    if (p && p.Position === 'RB' && model.variables[v]) model.variables[v].points = (Number(model.variables[v].points) || 0) + 2.5;
-                                });
+                                // (A flat +2.5 used to be added to these RBs. It ran once per team, so every
+                                // RB on the slate got it whether or not his opponent's QB was used, which
+                                // tilted every lineup toward RBs. The bring-back itself is the rule above.)
                             }
                         }
                         if (fadeGame) {
@@ -12467,14 +13144,11 @@
                 });
             }
 
-                        // Uniqueness vs recent lineups only (keep window small — large windows freeze the solver)
-            const uniqNeed = isShowdown ? Math.min(2, minUniquePlayers || 0) : Math.min(4, minUniquePlayers || 0);
-            const uniqN = uniqNeed > 0
-                ? Math.min(3, previousLineups.length)
-                : 0;
-            if (uniqN > 0 && uniqNeed > 0) {
-                const recent = previousLineups.slice(-uniqN);
-                recent.forEach((prev, i) => {
+            // Min unique vs EVERY earlier lineup in the run (was: last 3 only, capped at 4/2).
+            // jsLPSolver handles 150 of these rows in ~10s total, so the user's setting is honored.
+            const uniqNeed = Math.min(isShowdown ? 5 : 8, Math.max(0, minUniquePlayers || 0));
+            if (uniqNeed > 0 && previousLineups.length) {
+                previousLineups.forEach((prev, i) => {
                     const prevVars = getVarNamesFromLineup(prev, isShowdown).filter(v => model.variables[v]);
                     if (prevVars.length) {
                         const cName = `avoid_${i}`;
@@ -12548,7 +13222,12 @@
                 const skillSlots = ['RB1','RB2','WR1','WR2','WR3','TE','FLEX'];
                 const entries = skillSlots.map(s => ({ slot: s, p: lineup[s] })).filter(e => e.p && e.p.startTs);
                 const latest = entries.slice().sort((a,b) => (b.p.startTs||0) - (a.p.startTs||0))[0];
-                if (latest && latest.slot !== 'FLEX' && lineup.FLEX && ['RB','WR','TE'].includes(String(latest.p.position||'').toUpperCase())) {
+                // Only move the late player into FLEX when the player leaving FLEX can legally fill the vacated slot
+                // (e.g. a TE in FLEX must not be dropped into an RB slot, which FanDuel/DK uploads reject).
+                const vacatedPos = latest ? String(latest.slot).replace(/\d+$/, '') : '';
+                const flexPosNow = lineup.FLEX ? String(lineup.FLEX.position || lineup.FLEX.Position || '').split('/')[0].toUpperCase() : '';
+                if (latest && latest.slot !== 'FLEX' && lineup.FLEX && ['RB','WR','TE'].includes(String(latest.p.position||'').toUpperCase())
+                    && (!flexPosNow || flexPosNow === vacatedPos)) {
                     const flex = lineup.FLEX;
                     lineup.FLEX = latest.p;
                     lineup[latest.slot] = flex;
@@ -13058,7 +13737,9 @@
         }
         function toLu(p) {
             return {
-                name: p.displayName, id: p.id, baseName: p.baseName,
+                // Idempotent: sdSpendLeftover hands back already-converted rows, and a second
+                // toLu() used to drop the name (blank player, exposure miss, broken dedupe).
+                name: p.displayName || p.name, id: p.id, baseName: p.baseName,
                 salary: p.salary, projectedFP: p.projectedFP, ownership: p.ownership || 0,
                 Team: p.Team || p.team || '', team: p.Team || p.team || '',
                 Position: p.Position || '', slotType: p.slotType || '',
@@ -13275,6 +13956,8 @@
                         const cands = flexPool.filter(p => {
                             const bare = p.baseName || p.displayName;
                             if (used.has(bare) || used.has(p.displayName)) return false;
+                            // Respect max exposure: this swap runs after the solver picked the lineup.
+                            if (window._runCounts && playerMaxAllowed(p, window._runCounts).leftover <= 0) return false;
                             const gain = (Number(p.salary) || 0) - (Number(slot.p.salary) || 0);
                             return gain >= 300 && gain <= room + 1;
                         }).sort((a, b) => (Number(b.projectedFP) || 0) - (Number(a.projectedFP) || 0)).slice(0, 10);
@@ -13292,7 +13975,7 @@
                             if (!ok) continue;
                             const dPts = (Number(lu.totalPoints) || 0) - pts;
                             if (sal < floor) { if (dPts < -4) continue; }
-                            else if (dPts < -1.2) continue;
+                            else if (dPts < 0) continue; // never trade projection for salary use once above the floor
                             cur = lu.lineup.flex.slice();
                             swapped = true;
                             break;
@@ -13320,7 +14003,7 @@
             if (window._softFillMode) {
                 if (!sdRosterLegal(lu)) return null;
             } else if (!sdLineupOk(lu)) return null;
-            const signature = `${cap.displayName}|${flex.map(p=>p.displayName).sort().join(',')}`;
+            const signature = `${cap.displayName || cap.name}|${flex.map(p=>p.displayName || p.name).sort().join(',')}`;
             if (lineupSet && lineupSet.has(signature)) return null;
             if (lineupSet) lineupSet.add(signature);
             return lu;
@@ -14017,6 +14700,7 @@
 
             const playerCounts = {};
             availablePlayers.forEach(p => playerCounts[p.displayName] = 0);
+            window._runCounts = playerCounts;
             const lineupSet = new Set();
             generatedLineups = [];
             lineupChecked = new Set();
@@ -14076,7 +14760,9 @@
             const groupPressure = (groupList || []).length > 0;
             let globalTempMin = minSalary;
             let globalRelaxed = maxExposure;
-            let globalRand = Math.min(0.28, Math.max(0.12, randomnessFactorBase || 0.22));
+            // Honor the Randomness slider exactly (0% used to become 22%).
+            const userRand = Math.max(0, Math.min(0.8, Number(randomnessFactorBase) || 0));
+            let globalRand = userRand;
             window._softGroups = false;
             window._cptFail = {};
             window._cptForceBase = null;
@@ -14097,6 +14783,17 @@
                     : (Object.keys(lineup.lineup).length === 9);
             };
 
+            // Fallback builders (greedy / swap / mutate) skip the solver, so check min unique here.
+            const luKeys = (lu) => isShowdown
+                ? ['C:' + (lu.lineup.captain?.baseName || lu.lineup.captain?.name), ...(lu.lineup.flex || []).map(f => 'F:' + (f.baseName || f.name))]
+                : Object.values(lu.lineup).filter(Boolean).map(p => p.baseName || p.name);
+            const uniqOk = (lu) => {
+                const need = Math.min(isShowdown ? 5 : 8, Math.max(0, minUniquePlayers || 0));
+                if (!need || !lu) return true;
+                const k = new Set(luKeys(lu));
+                return generatedLineups.every(o => { let sh = 0; luKeys(o).forEach(x => { if (k.has(x)) sh++; }); return k.size - sh >= need; });
+            };
+
             // One solve attempt; always yields after so the tab stays responsive
             const trySolve = async (opts) => {
                 totalAttempts++;
@@ -14111,7 +14808,8 @@
                 } = opts || {};
                 try {
                     const useMin = (tempMin != null) ? tempMin : globalTempMin;
-                    const useRand = (rand != null) ? rand : globalRand;
+                    // First lineup of the run = exact optimum for the settings (no noise).
+                    const useRand = generatedLineups.length === 0 ? 0 : ((rand != null) ? rand : globalRand);
                     const model = createModel(
                         enforceStack, enforceGroup, playerCounts, generatedLineups.length,
                         stackCap, stackRec, group,
@@ -14154,7 +14852,7 @@
                         if (allowGreedy) {
                             const fb = greedyBuildLineup(isShowdown, lineupSet, playerCounts, group)
                                 || (typeof swapFillLineup === 'function' ? swapFillLineup(isShowdown, lineupSet, playerCounts) : null);
-                            if (fb && validLineup(fb) && (!isShowdown || sdLineupOk(fb)) && ownBandOk(fb)) {
+                            if (fb && validLineup(fb) && (!isShowdown || sdLineupOk(fb)) && ownBandOk(fb) && uniqOk(fb)) {
                                 generatedLineups.push(fb);
                                 updatePlayerCounts(fb, playerCounts, isShowdown);
                                 updateProgress((generatedLineups.length / numLineups) * 100, `${label} · ${generatedLineups.length}/${numLineups}`);
@@ -14192,7 +14890,7 @@
                     }
                     // Slight re-tighten after success so we don't stay fully relaxed forever
                     globalTempMin = Math.min(minSalary, globalTempMin + 500);
-                    globalRand = Math.max(randomnessFactorBase, globalRand - 0.03);
+                    globalRand = Math.max(userRand, globalRand - 0.03);
                     updateProgress(
                         (generatedLineups.length / numLineups) * 100,
                         `${label} · ${generatedLineups.length}/${numLineups}`
@@ -14259,7 +14957,7 @@
                         group,
                         label: 'Group phase',
                         tempMin: dip,
-                        rand: 0.16 + Math.min(0.12, fails * 0.04),
+                        rand: Math.min(0.8, userRand + Math.min(0.12, fails * 0.04)),
                         allowGreedy: fails >= 3
                     });
                     if (got) { group.generated++; fails = 0; }
@@ -14267,7 +14965,7 @@
                         fails++;
                         if (fails >= 2) {
                             const fb = greedyBuildLineup(isShowdown, lineupSet, playerCounts, group);
-                            if (fb && validLineup(fb)) {
+                            if (fb && validLineup(fb) && uniqOk(fb)) {
                                 generatedLineups.push(fb);
                                 updatePlayerCounts(fb, playerCounts, isShowdown);
                                 group.generated++;
@@ -14283,7 +14981,7 @@
             // Phase 3: remaining field — keep salary/projection quality
             let fails = 0;
             globalTempMin = minSalary;
-            globalRand = Math.min(0.26, Math.max(0.14, randomnessFactorBase || 0.2));
+            globalRand = userRand;
             while (generatedLineups.length < numLineups && fails < MAX_CONSEC_FAIL && stillHaveBudget()) {
                 const got = await trySolve({ label: 'Building remaining', tempMin: minSalary, rand: globalRand });
                 if (got) fails = 0;
@@ -14293,7 +14991,7 @@
                         const fb = (isShowdown ? mutateShowdownLineup(true, lineupSet, playerCounts) : null)
                             || (typeof swapFillLineup === 'function' ? swapFillLineup(isShowdown, lineupSet, playerCounts) : null)
                             || greedyBuildLineup(isShowdown, lineupSet, playerCounts);
-                        if (fb && validLineup(fb) && ownBandOk(fb)) {
+                        if (fb && validLineup(fb) && ownBandOk(fb) && uniqOk(fb)) {
                             generatedLineups.push(fb);
                             updatePlayerCounts(fb, playerCounts, isShowdown);
                             fails = 0;
@@ -14367,7 +15065,7 @@
                         ? buildShowdownByRules(genEligible(true, playerCounts), lineupSet, playerCounts) : null)
                         || (isShowdown ? mutateShowdownLineup(true, lineupSet, playerCounts) : null)
                         || greedyBuildLineup(isShowdown, lineupSet, playerCounts);
-                    if (!fb || !validLineup(fb) || (isShowdown && !sdLineupOk(fb))) continue;
+                    if (!fb || !validLineup(fb) || (isShowdown && !sdLineupOk(fb)) || !uniqOk(fb)) continue;
                     tagLineupQuality(fb);
                     generatedLineups.push(fb);
                     updatePlayerCounts(fb, playerCounts, isShowdown);
@@ -14985,9 +15683,53 @@
             return '"' + cell.replace(/"/g, '""') + '"';
         }
 
+        // Position of a lineup entry ('RB', 'WR', ...). Entries cloned by the fallback builders drop Position,
+        // so fall back to the loaded player pool by id / name.
+        function classicEntryPos(p) {
+            if (!p) return '';
+            let pos = p.Position || p.position || '';
+            if (!pos) {
+                const pools = [];
+                try { if (typeof rawData !== 'undefined' && Array.isArray(rawData)) pools.push(rawData); } catch (e) {}
+                try { if (typeof filteredData !== 'undefined' && Array.isArray(filteredData)) pools.push(filteredData); } catch (e) {}
+                for (const pool of pools) {
+                    const hit = pool.find(x => (p.id && String(x.id) === String(p.id)) || (p.name && (x.displayName === p.name || x.Name === p.name)));
+                    if (hit && hit.Position) { pos = hit.Position; break; }
+                }
+            }
+            pos = String(pos).split('/')[0].trim().toUpperCase();
+            return (pos === 'D' || pos === 'DEF') ? 'DST' : pos;
+        }
+
+        // Classic upload order QB,RB,RB,WR,WR,WR,TE,FLEX,DST with every player in a slot their position allows.
+        // A lineup whose stored slots are already legal is returned unchanged (keeps the late-swap FLEX choice).
         function classicPlayersFromLineup(l) {
             const lu = l && l.lineup ? l.lineup : {};
-            return [lu.QB, lu.RB1, lu.RB2, lu.WR1, lu.WR2, lu.WR3, lu.TE, lu.FLEX, lu.DST];
+            const stored = [lu.QB, lu.RB1, lu.RB2, lu.WR1, lu.WR2, lu.WR3, lu.TE, lu.FLEX, lu.DST];
+            const need = ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', null, 'DST'];
+            const pos = stored.map(classicEntryPos);
+            const legal = stored.every((p, i) => p && (need[i] === null ? ['RB', 'WR', 'TE'].includes(pos[i]) : pos[i] === need[i]));
+            if (legal || stored.some(p => !p) || pos.some(x => !x)) return stored;
+            const used = new Set();
+            const out = new Array(9).fill(null);
+            const take = (slotIdx, want) => {
+                const i = stored.findIndex((p, j) => !used.has(j) && pos[j] === want);
+                if (i >= 0) { used.add(i); out[slotIdx] = stored[i]; }
+            };
+            take(0, 'QB'); take(8, 'DST');
+            // keep the stored FLEX player in FLEX when the rest can still fill their position slots
+            if (['RB', 'WR', 'TE'].includes(pos[7])) {
+                const rest = pos.filter((x, j) => j !== 7 && j !== 0 && j !== 8);
+                const cnt = (w) => rest.filter(x => x === w).length;
+                if (cnt('RB') >= 2 && cnt('WR') >= 3 && cnt('TE') >= 1) { used.add(7); out[7] = stored[7]; }
+            }
+            take(1, 'RB'); take(2, 'RB'); take(3, 'WR'); take(4, 'WR'); take(5, 'WR'); take(6, 'TE');
+            if (!out[7]) {
+                const i = stored.findIndex((p, j) => !used.has(j) && ['RB', 'WR', 'TE'].includes(pos[j]));
+                if (i >= 0) { used.add(i); out[7] = stored[i]; }
+            }
+            // If the lineup cannot be arranged legally, keep the stored order rather than dropping players.
+            return out.every(Boolean) ? out : stored;
         }
 
         function showdownPlayersFromLineup(l) {
@@ -15013,9 +15755,10 @@
             return { csv: rows.join('\r\n') + '\r\n', isShowdown, missing, count: rows.length - 1 };
         }
 
-        function downloadTextFile(content, filename) {
-            // BOM + CRLF so Excel / DK's parser see the position headers correctly
-            const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+        function downloadTextFile(content, filename, withBom) {
+            // BOM + CRLF so Excel / DK's parser see the position headers correctly.
+            // FanDuel's template has no BOM, so FD downloads pass withBom = false.
+            const blob = new Blob([(withBom === false ? '' : '\uFEFF') + content], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = filename;
@@ -16118,6 +16861,7 @@ document.getElementById('leverageSection').style.display = 'block';
             }
             if (!csvText) return;
             const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true, dynamicTyping: true });
+            try { if (window.MT && MT.ingest) MT.ingest(parsed.data, append); } catch (e) { console.warn('Harris/Matchup ingest failed', e); }
             const skill = new Set(['QB','RB','WR','TE','K']);
             const dvpAcc = {}; // opp|pos -> {sum,n}
             (parsed.data || []).forEach(row => {
@@ -19310,7 +20054,7 @@ document.getElementById('leverageSection').style.display = 'block';
             if (!lineups || !lineups.length) { alert('No lineups to export. Run the optimizer first.'); return false; }
             const built = buildFdUploadCsv(lineups);
             if (built.missing && !confirm(built.missing + ' lineup(s) are missing a FanDuel player ID.\n\nThose rows may fail on upload. Download anyway?')) return false;
-            downloadTextFile(built.csv, (prefix || 'FD_NFL') + '_' + (built.isShowdown ? 'SingleGame' : 'Classic') + '_' + built.count + '.csv');
+            downloadTextFile(built.csv, (prefix || 'FD_NFL') + '_' + (built.isShowdown ? 'SingleGame' : 'Classic') + '_' + built.count + '.csv', false);
             return true;
         }
         const _downloadDkCsvBase = downloadDkCsv;
@@ -19419,6 +20163,478 @@ document.getElementById('leverageSection').style.display = 'block';
       if (!data || data.ok !== true) deny();
     })
     .catch(function () { deny(); });
+})();
+</script>
+
+<script>
+/* ===== Harris Index (DVP) + Player Matchup +/- =====
+   Fed by ingestGameLogs() through MT.ingest(rows, append). Nothing is computed until
+   the Harris view or the Matchup tab is opened; results are cached per season/site/window. */
+(function () {
+    'use strict';
+    const MT = { recs: [], teamGames: new Map(), seen: new Set(), seasons: new Set(), version: 0, cache: new Map() };
+    window.MT = MT;
+    const num = (v) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+    const SKILL = { QB: 1, RB: 1, WR: 1, TE: 1 };
+    const POS5 = ['QB', 'RB', 'WR', 'TE', 'DST'];
+    const canonMemo = new Map();
+    function canon(v) {
+        const s = String(v || '').trim();
+        if (!s) return '';
+        if (canonMemo.has(s)) return canonMemo.get(s);
+        let out = s.toUpperCase();
+        try { if (typeof teamAbbr === 'function') out = String(teamAbbr(s) || out).toUpperCase(); } catch (e) {}
+        canonMemo.set(s, out);
+        return out;
+    }
+    MT.canon = canon;
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const arg = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    const sgn = (x, d = 1) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+
+    // ---------- ingest (called from ingestGameLogs with the parsed nflverse rows) ----------
+    MT.ingest = function (rows, append) {
+        if (!append) { MT.recs = []; MT.teamGames = new Map(); MT.seen = new Set(); MT.seasons = new Set(); }
+        for (const row of rows || []) {
+            if (!row) continue;
+            if (String(row.season_type || 'REG').toUpperCase() !== 'REG') continue;
+            const season = num(row.season), week = num(row.week);
+            const gameId = String(row.game_id || '');
+            const team = canon(row.team), opp = canon(row.opponent_team);
+            if (!season || !week || !gameId || !team || !opp) continue;
+            const name = String(row.player_display_name || row.player_name || '');
+            const pid = String(row.player_id || name);
+            const sk = pid + '|' + gameId;
+            if (MT.seen.has(sk)) continue;
+            MT.seen.add(sk);
+            MT.seasons.add(season);
+            const tgk = season + '|' + gameId + '|' + team;
+            let tg = MT.teamGames.get(tgk);
+            if (!tg) { tg = { season, week, gameId, team, opp, sacks: 0, ints: 0, fr: 0, dtd: 0, saf: 0, blk: 0, offTd: 0, twoPt: 0, pat: 0, fg: 0 }; MT.teamGames.set(tgk, tg); }
+            tg.sacks += num(row.def_sacks);
+            tg.ints += num(row.def_interceptions);
+            tg.fr += num(row.fumble_recovery_opp);
+            tg.dtd += num(row.def_tds) + num(row.special_teams_tds);
+            tg.saf += num(row.def_safeties);
+            tg.blk += num(row.def_fg_blocks) + num(row.def_punt_blocks) + num(row.def_pat_blocks);
+            tg.offTd += num(row.rushing_tds) + num(row.receiving_tds);
+            tg.twoPt += num(row.rushing_2pt_conversions) + num(row.receiving_2pt_conversions);
+            tg.pat += num(row.pat_made);
+            tg.fg += num(row.fg_made);
+            const pos = String(row.position || '').toUpperCase();
+            if (!SKILL[pos]) continue;
+            const flt = row.fumbles_lost_total;
+            const fumLost = (flt != null && flt !== '') ? num(flt) : num(row.rushing_fumbles_lost) + num(row.receiving_fumbles_lost) + num(row.sack_fumbles_lost);
+            MT.recs.push({
+                pid, name, pos, season, week, gameId, team, opp,
+                passAtt: num(row.attempts), passYds: num(row.passing_yards), passTd: num(row.passing_tds), ints: num(row.passing_interceptions),
+                rushAtt: num(row.carries), rushYds: num(row.rushing_yards), rushTd: num(row.rushing_tds),
+                rec: num(row.receptions), tgt: num(row.targets), recYds: num(row.receiving_yards), recTd: num(row.receiving_tds),
+                fumLost, twoPt: num(row.passing_2pt_conversions) + num(row.rushing_2pt_conversions) + num(row.receiving_2pt_conversions),
+                stTd: num(row.special_teams_tds)
+            });
+        }
+        MT.version++;
+        MT.cache.clear();
+        setTimeout(() => {
+            try { const h = document.getElementById('harrisWrap'); if (h && !h.hidden && !document.getElementById('panelDvp').hidden) renderHarris(); } catch (e) {}
+            try { const m = document.getElementById('panelMatchup'); if (m && !m.hidden) renderMatchupLab(); } catch (e) {}
+        }, 0);
+    };
+
+    // ---------- scoring ----------
+    MT.site = function () {
+        try { if (typeof isFdSlate === 'function') return isFdSlate() ? 'fd' : 'dk'; } catch (e) {}
+        return window._site === 'fd' ? 'fd' : 'dk';
+    };
+    // DraftKings: 4/pass TD, .04/pass yd, -1 INT, +3 at 300 pass / 100 rush / 100 rec yds, full PPR, -1 fumble lost.
+    // FanDuel:   same yardage and TDs, no bonuses, half PPR, -2 fumble lost.
+    MT.fp = function (r, site) {
+        const fd = site === 'fd';
+        let p = 0.04 * r.passYds + 4 * r.passTd - r.ints + 0.1 * r.rushYds + 6 * r.rushTd + 0.1 * r.recYds + 6 * r.recTd + 2 * r.twoPt + 6 * r.stTd;
+        p += (fd ? 0.5 : 1) * r.rec;
+        p -= (fd ? 2 : 1) * r.fumLost;
+        if (!fd) { if (r.passYds >= 300) p += 3; if (r.rushYds >= 100) p += 3; if (r.recYds >= 100) p += 3; }
+        return Math.round(p * 100) / 100;
+    };
+    MT.teamPoints = (tg) => 6 * (tg.offTd + tg.dtd) + tg.pat + 2 * tg.twoPt + 3 * tg.fg;
+    const paPts = (pa) => pa <= 0 ? 10 : pa <= 6 ? 7 : pa <= 13 ? 4 : pa <= 20 ? 1 : pa <= 27 ? 0 : pa <= 34 ? -1 : -4;
+    // Same DST table on DK and FD: sack 1, INT 2, fumble rec 2, D/ST TD 6, safety 2, blocked kick 2, points-allowed tiers.
+    MT.dstFp = (tg, oppTg) => tg.sacks + 2 * tg.ints + 2 * tg.fr + 6 * tg.dtd + 2 * tg.saf + 2 * tg.blk + paPts(oppTg ? MT.teamPoints(oppTg) : 21);
+
+    function mean(a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0; }
+    function sd(a) { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) * (x - m), 0) / a.length); }
+
+    // ---------- Harris Index ----------
+    // For every game, take what an offense's position group scored against the defense, minus that same
+    // offense's normal output at the position (its season average with this game left out).
+    // mode 'player': each player's points minus his own season average without this game, summed over the group.
+    // A defense's value = average of those differences over the window (its last N games, or the whole season).
+    MT.harris = function (opts) {
+        const season = opts.season, site = opts.site || 'dk', win = opts.win || 0, mode = opts.mode || 'team';
+        const key = ['H', MT.version, season, site, win, mode].join('|');
+        if (MT.cache.has(key)) return MT.cache.get(key);
+        const tgs = [];
+        MT.teamGames.forEach(t => { if (t.season === season) tgs.push(t); });
+        const tgBy = new Map(tgs.map(t => [t.gameId + '|' + t.team, t]));
+        const unit = new Map();
+        const pTot = new Map();
+        MT.recs.forEach(r => {
+            if (r.season !== season) return;
+            const fp = MT.fp(r, site);
+            const uk = r.gameId + '|' + r.team + '|' + r.pos;
+            let u = unit.get(uk); if (!u) { u = { sum: 0, players: [] }; unit.set(uk, u); }
+            u.sum += fp; u.players.push({ pid: r.pid, name: r.name, fp });
+            const pk = r.pid + '|' + r.pos;
+            let t = pTot.get(pk); if (!t) { t = { sum: 0, n: 0 }; pTot.set(pk, t); }
+            t.sum += fp; t.n += 1;
+        });
+        const unitPts = (tg, pos) => pos === 'DST' ? MT.dstFp(tg, tgBy.get(tg.gameId + '|' + tg.opp)) : ((unit.get(tg.gameId + '|' + tg.team + '|' + pos) || {}).sum || 0);
+        const teamTot = new Map();
+        tgs.forEach(tg => POS5.forEach(pos => {
+            const k = tg.team + '|' + pos;
+            let t = teamTot.get(k); if (!t) { t = { sum: 0, n: 0 }; teamTot.set(k, t); }
+            t.sum += unitPts(tg, pos); t.n += 1;
+        }));
+        const entries = {}; // rowTeam -> pos -> [game]
+        const push = (row, pos, g) => { (entries[row] = entries[row] || {}); (entries[row][pos] = entries[row][pos] || []).push(g); };
+        tgs.forEach(tg => {
+            // tg = one team's game. Its offense's QB/RB/WR/TE count against the defense tg.opp;
+            // its DST's score counts against the offense it faced (tg.opp) in the DST column.
+            POS5.forEach(pos => {
+                const x = unitPts(tg, pos);
+                const tt = teamTot.get(tg.team + '|' + pos);
+                const row = tg.opp;
+                if (mode === 'player' && pos !== 'DST') {
+                    const u = unit.get(tg.gameId + '|' + tg.team + '|' + pos);
+                    if (!u) return;
+                    let pts = 0, base = 0, used = 0;
+                    u.players.forEach(p => {
+                        const t = pTot.get(p.pid + '|' + pos);
+                        if (!t || t.n - 1 < 2) return;
+                        pts += p.fp; base += (t.sum - p.fp) / (t.n - 1); used++;
+                    });
+                    if (!used) return;
+                    push(row, pos, { week: tg.week, gameId: tg.gameId, vs: tg.team, pts, base, diff: pts - base, players: used });
+                } else {
+                    if (!tt || tt.n - 1 < 2) return;
+                    const base = (tt.sum - x) / (tt.n - 1);
+                    push(row, pos, { week: tg.week, gameId: tg.gameId, vs: tg.team, pts: x, base, diff: x - base });
+                }
+            });
+        });
+        const rows = [];
+        const teams = [...new Set(tgs.map(t => t.team))].sort();
+        const lastWeek = tgs.reduce((m, t) => Math.max(m, t.week), 0);
+        teams.forEach(team => {
+            const weeks = tgs.filter(t => t.team === team).map(t => t.week).sort((a, b) => a - b);
+            const keep = new Set(win ? weeks.slice(-win) : weeks);
+            const cells = {};
+            POS5.forEach(pos => {
+                const games = ((entries[team] || {})[pos] || []).filter(g => keep.has(g.week)).sort((a, b) => a.week - b.week);
+                cells[pos] = { avg: games.length ? mean(games.map(g => g.diff)) : null, n: games.length, games };
+            });
+            rows.push({ team, cells });
+        });
+        const stats = {};
+        POS5.forEach(pos => {
+            const vals = rows.map(r => r.cells[pos].avg).filter(v => v != null);
+            stats[pos] = { mean: mean(vals), sd: sd(vals) };
+        });
+        rows.forEach(r => POS5.forEach(pos => {
+            const c = r.cells[pos], st = stats[pos];
+            c.z = (c.avg != null && st.sd > 0) ? (c.avg - st.mean) / st.sd : 0;
+        }));
+        const out = { season, site, win, mode, rows, stats, lastWeek, byTeam: Object.fromEntries(rows.map(r => [r.team, r])) };
+        MT.cache.set(key, out);
+        return out;
+    };
+
+    // ---------- Player Matchup +/- ----------
+    // Starter rule, per team-game, from box-score usage: QB1 = most pass attempts (min 10);
+    // RB1-2 = most carries + targets (min 5); WR1-3 = most targets (min 2); TE1 = most targets (min 1).
+    MT.RULES = {
+        QB: { k: 1, min: 10, use: r => r.passAtt, tie: r => r.rushAtt },
+        RB: { k: 2, min: 5, use: r => r.rushAtt + r.tgt, tie: r => r.rushYds + r.recYds },
+        WR: { k: 3, min: 2, use: r => r.tgt, tie: r => r.recYds },
+        TE: { k: 1, min: 1, use: r => r.tgt, tie: r => r.recYds }
+    };
+    MT.MIN_OTHERS = 3;
+    MT.qualifiers = function (season) {
+        const key = ['Q', MT.version, season].join('|');
+        if (MT.cache.has(key)) return MT.cache.get(key);
+        const groups = new Map();
+        MT.recs.forEach(r => {
+            if (r.season !== season) return;
+            const k = r.gameId + '|' + r.team + '|' + r.pos;
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(r);
+        });
+        const q = new Map(); // rec -> depth slot (1 = most used at his position in that team-game)
+        groups.forEach(list => {
+            const rule = MT.RULES[list[0].pos];
+            list.slice().sort((a, b) => (rule.use(b) - rule.use(a)) || (rule.tie(b) - rule.tie(a)))
+                .slice(0, rule.k).forEach((r, i) => { if (rule.use(r) >= rule.min) q.set(r, i + 1); });
+        });
+        MT.cache.set(key, q);
+        return q;
+    };
+    MT.matchups = function (opts) {
+        const season = opts.season, site = opts.site || 'dk', base = opts.base === 'slot' ? 'slot' : 'all';
+        const key = ['M', MT.version, season, site, base, MT.MIN_OTHERS].join('|');
+        if (MT.cache.has(key)) return MT.cache.get(key);
+        const q = MT.qualifiers(season);
+        const fpOf = new Map();
+        const byOpp = new Map();
+        const bk = (r) => r.opp + '|' + r.pos + (base === 'slot' ? '|' + q.get(r) : '');
+        q.forEach((slot, r) => {
+            fpOf.set(r, MT.fp(r, site));
+            const k = bk(r);
+            if (!byOpp.has(k)) byOpp.set(k, []);
+            byOpp.get(k).push(r);
+        });
+        const players = new Map();
+        const played = new Map();
+        MT.recs.forEach(r => { if (r.season === season) { const k = r.pid + '|' + r.pos; played.set(k, (played.get(k) || 0) + 1); } });
+        q.forEach((slot, r) => {
+            const others = (byOpp.get(bk(r)) || []).filter(o => o.pid !== r.pid && o.gameId !== r.gameId);
+            if (others.length < MT.MIN_OTHERS) return;
+            const fp = fpOf.get(r);
+            const b0 = mean(others.map(o => fpOf.get(o)));
+            const k = r.pid + '|' + r.pos;
+            let p = players.get(k);
+            if (!p) { p = { pid: r.pid, name: r.name, pos: r.pos, team: r.team, lastWeek: 0, games: [] }; players.set(k, p); }
+            if (r.week >= p.lastWeek) { p.lastWeek = r.week; p.team = r.team; }
+            p.games.push({ week: r.week, opp: r.opp, team: r.team, slot, fp, base: b0, diff: fp - b0, n: others.length });
+        });
+        const list = [...players.values()].map(p => {
+            p.games.sort((a, b) => a.week - b.week);
+            p.g = p.games.length;
+            p.played = played.get(p.pid + '|' + p.pos) || p.g;
+            p.avgFp = mean(p.games.map(g => g.fp));
+            p.avgBase = mean(p.games.map(g => g.base));
+            p.avgDiff = p.avgFp - p.avgBase;
+            p.totDiff = p.games.reduce((s, g) => s + g.diff, 0);
+            p.beat = p.games.filter(g => g.diff > 0).length;
+            return p;
+        });
+        const out = { season, site, list };
+        MT.cache.set(key, out);
+        return out;
+    };
+
+    // ---------- slate helpers ----------
+    function slateInfo() {
+        const face = {}; // defense team -> offense team facing it on this slate
+        const byName = new Map();
+        let pool = [];
+        try { pool = (typeof csSourcePool === 'function' ? csSourcePool() : []) || []; } catch (e) { pool = []; }
+        pool.forEach(p => {
+            const team = canon(p.Team || p.team || '');
+            const opp = canon((typeof csOpp === 'function' ? csOpp(p) : p.Opponent) || '');
+            if (!team || !opp) return;
+            face[opp] = team;
+            let nm = '';
+            try { nm = normalizeName(csName(p)); } catch (e) {}
+            if (nm && !byName.has(nm)) byName.set(nm, { team, opp, p });
+        });
+        return { face, byName, pool };
+    }
+    function seasonsDesc() { return [...MT.seasons].sort((a, b) => b - a); }
+    function zClass(z) { return z >= 2 ? 'mt-z2p' : z >= 1 ? 'mt-z1p' : z <= -2 ? 'mt-z2n' : z <= -1 ? 'mt-z1n' : 'mt-z0'; }
+    function loadingNote(root) {
+        root.innerHTML = '<p class="cs-note">Game logs are still loading from NFL-Player-Log. This fills in when they finish.</p>';
+        try { if (typeof loadGameLogsDeferred === 'function') loadGameLogsDeferred(); } catch (e) {}
+    }
+
+    // ---------- Harris view (inside the DVP tab) ----------
+    const HU = { season: null, win: 5, mode: 'team', slateOnly: false, sort: 'team', dir: 1, sel: null };
+    MT.hu = HU;
+    window.setDvpView = function (view) {
+        const harris = view === 'harris';
+        const a = document.getElementById('dvpClassicWrap'), b = document.getElementById('harrisWrap');
+        if (a) a.hidden = harris;
+        if (b) b.hidden = !harris;
+        document.querySelectorAll('#dvpViewSeg button').forEach(x => x.classList.toggle('active', x.dataset.view === view));
+        try { localStorage.setItem('dvpView', view); } catch (e) {}
+        if (harris) renderHarris(); else if (typeof renderDvpLab === 'function') renderDvpLab();
+    };
+    window.harrisSet = function (k, v) {
+        if (k === 'sort') { if (HU.sort === v) HU.dir = -HU.dir; else { HU.sort = v; HU.dir = v === 'team' ? 1 : -1; } }
+        else HU[k] = v;
+        if (k !== 'sel' && k !== 'sort') HU.sel = null;
+        renderHarris();
+    };
+    window.renderHarris = function () {
+        const root = document.getElementById('harrisMain');
+        if (!root) return;
+        if (!MT.recs.length) return loadingNote(root);
+        const seasons = seasonsDesc();
+        if (!HU.season || !seasons.includes(HU.season)) HU.season = seasons[0];
+        const site = MT.site();
+        const H = MT.harris({ season: HU.season, site, win: HU.win, mode: HU.mode });
+        const sl = slateInfo();
+        let rows = H.rows.slice();
+        if (HU.slateOnly) rows = rows.filter(r => sl.face[r.team]);
+        const sv = (r) => HU.sort === 'team' ? r.team : (r.cells[HU.sort].avg == null ? -999 : r.cells[HU.sort].avg);
+        rows.sort((a, b) => { const x = sv(a), y = sv(b); return (x < y ? -1 : x > y ? 1 : 0) * HU.dir; });
+        const seg = (k, opts) => '<div class="cs-seg">' + opts.map(([v, label]) => '<button type="button" class="' + (HU[k] === v ? 'active' : '') + '" onclick="harrisSet(\'' + k + '\',' + JSON.stringify(v).replace(/"/g, "'") + ')">' + label + '</button>').join('') + '</div>';
+        const arrow = (k) => HU.sort === k ? (HU.dir > 0 ? ' ▲' : ' ▼') : '';
+        const head = '<tr><th class="mt-sticky" onclick="harrisSet(\'sort\',\'team\')">Defense' + arrow('team') + '</th><th>This week</th>' +
+            POS5.map(p => '<th onclick="harrisSet(\'sort\',\'' + p + '\')">vs ' + (p === 'DST' ? 'DEF' : p) + arrow(p) + '</th>').join('') + '</tr>';
+        const body = rows.map(r => {
+            const face = sl.face[r.team];
+            const tds = POS5.map(pos => {
+                const c = r.cells[pos];
+                if (c.avg == null) return '<td class="mt-cell mt-z0"><span class="mt-na">—</span></td>';
+                const sel = HU.sel && HU.sel.team === r.team && HU.sel.pos === pos ? ' mt-sel' : '';
+                const small = c.n < 3 ? ' mt-small' : '';
+                return '<td class="mt-cell ' + zClass(c.z) + sel + small + '"><button type="button" onclick="harrisSet(\'sel\',{team:\'' + r.team + '\',pos:\'' + pos + '\'})" title="' + c.n + ' games">' +
+                    '<b>' + sgn(c.avg) + '</b><small>' + c.n + 'g</small></button></td>';
+            }).join('');
+            return '<tr class="' + (face ? 'mt-on-slate' : '') + '"><th class="mt-sticky">' + esc(r.team) + '</th><td class="mt-face">' + (face ? '<span class="mt-badge">vs ' + esc(face) + '</span>' : '') + '</td>' + tds + '</tr>';
+        }).join('');
+        const sdRow = '<tr class="mt-sdrow"><th class="mt-sticky">STDV</th><td></td>' + POS5.map(p => '<td>' + H.stats[p].sd.toFixed(1) + '</td>').join('') + '</tr>';
+
+        // Slate spots: the projected starters on this slate and their matchup value.
+        const spots = [];
+        const best = new Map();
+        sl.pool.forEach(p => {
+            let pos = ''; try { pos = csPos(p); } catch (e) { pos = String(p.Position || ''); }
+            if (pos === 'DEF' || pos === 'D') pos = 'DST';
+            if (!POS5.includes(pos)) return;
+            const team = canon(p.Team || ''), opp = canon(csOpp(p) || '');
+            if (!team || !opp) return;
+            const k = team + '|' + pos;
+            const take = { QB: 1, RB: 2, WR: 3, TE: 1, DST: 1 }[pos];
+            const arr = best.get(k) || [];
+            arr.push(p); arr.sort((a, b) => (Number(b.projectedFP) || 0) - (Number(a.projectedFP) || 0));
+            best.set(k, arr.slice(0, take));
+        });
+        best.forEach((arr) => arr.forEach(p => {
+            let pos = csPos(p); if (pos === 'DEF' || pos === 'D') pos = 'DST';
+            const opp = canon(csOpp(p) || '');
+            const row = H.byTeam[opp];
+            const c = row && row.cells[pos];
+            if (!c || c.avg == null) return;
+            spots.push({ name: csName(p), pos, opp, avg: c.avg, z: c.z, n: c.n });
+        }));
+        spots.sort((a, b) => b.z - a.z);
+        const chip = (s) => '<span class="mt-chip ' + zClass(s.z) + '">' + esc(s.name) + ' <small>' + s.pos + ' vs ' + esc(s.opp) + '</small> <b>' + sgn(s.avg) + '</b></span>';
+        const spotsHtml = spots.length ? '<details class="gp-dvp-drop" open><summary><strong>This slate</strong>: best and worst Harris spots for projected starters</summary>' +
+            '<div class="mt-spots"><div><h5>Easiest</h5>' + spots.slice(0, 8).map(chip).join('') + '</div><div><h5>Toughest</h5>' + spots.slice(-8).reverse().map(chip).join('') + '</div></div></details>' : '';
+
+        let detail = '';
+        if (HU.sel) {
+            const row = H.byTeam[HU.sel.team]; const c = row && row.cells[HU.sel.pos];
+            if (c) {
+                const isDst = HU.sel.pos === 'DST';
+                detail = '<div class="mt-detail"><h4>' + esc(HU.sel.team) + ' vs ' + (isDst ? 'opposing DSTs' : 'opposing ' + HU.sel.pos + 's') + ': ' + sgn(c.avg) + ' over ' + c.n + ' games</h4>' +
+                    '<div class="mt-scroll"><table class="mt-table"><thead><tr><th>Wk</th><th>' + (isDst ? 'DST' : 'Offense') + '</th><th>Scored</th><th>Normal</th><th>+/-</th>' + (HU.mode === 'player' && !isDst ? '<th>Players</th>' : '') + '</tr></thead><tbody>' +
+                    c.games.map(g => '<tr><td>' + g.week + '</td><td>' + esc(g.vs) + '</td><td>' + g.pts.toFixed(1) + '</td><td>' + g.base.toFixed(1) + '</td><td class="' + (g.diff >= 0 ? 'mt-pos' : 'mt-neg') + '">' + sgn(g.diff) + '</td>' + (HU.mode === 'player' && !isDst ? '<td>' + g.players + '</td>' : '') + '</tr>').join('') +
+                    '</tbody></table></div><p class="cs-note">"Normal" = ' + (isDst ? 'that DST\'s average in its other games this season' : HU.mode === 'player' ? 'the sum of each player\'s own season average without this game' : 'that offense\'s average ' + HU.sel.pos + ' points in its other games this season') + '.</p></div>';
+            }
+        }
+        root.innerHTML =
+            '<div class="mt-controls">' +
+                '<label>Season <select onchange="harrisSet(\'season\',Number(this.value))">' + seasons.map(s => '<option value="' + s + '"' + (s === HU.season ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label>' +
+                seg('win', [[5, 'Last 5 (Harris)'], [8, 'Last 8'], [0, 'Season']]) +
+                seg('mode', [['team', 'Team unit'], ['player', 'Player by player']]) +
+                '<label class="mt-check"><input type="checkbox" ' + (HU.slateOnly ? 'checked' : '') + ' onchange="harrisSet(\'slateOnly\',this.checked)"> Slate teams only</label>' +
+            '</div>' +
+            '<p class="cs-note mt-explain">How many ' + site.toUpperCase() + ' points a defense\'s opponents scored above (+, green) or below (−, red) their own normal, per game. +7 vs QB = opposing QBs average 7 more points than usual against them. ' +
+                'Shading: light = 1+ standard deviation from the league, dark = 2+. Small "g" = games in the window; faded cells have under 3. Tap a cell for the game-by-game. Through week ' + H.lastWeek + ', ' + H.season + '.</p>' +
+            spotsHtml +
+            '<div class="mt-scroll"><table class="mt-grid"><thead>' + head + '</thead><tbody>' + body + sdRow + '</tbody></table></div>' +
+            detail;
+    };
+
+    // ---------- Matchup +/- tab ----------
+    const MU = { season: null, base: 'all', pos: 'ALL', minG: 3, slateOnly: false, q: '', sort: 'avgDiff', dir: -1, open: null, limit: 150 };
+    MT.mu = MU;
+    window.matchupSet = function (k, v) {
+        if (k === 'sort') { if (MU.sort === v) MU.dir = -MU.dir; else { MU.sort = v; MU.dir = (v === 'name' || v === 'pos' || v === 'team') ? 1 : -1; } }
+        else if (k === 'open') MU.open = MU.open === v ? null : v;
+        else MU[k] = v;
+        if (k !== 'open' && k !== 'limit' && k !== 'q') MU.limit = 150;
+        if (k === 'q') { renderMatchupLab(true); return; }
+        renderMatchupLab();
+    };
+    window.renderMatchupLab = function (keepFocus) {
+        const root = document.getElementById('matchupMain');
+        if (!root) return;
+        if (!MT.recs.length) return loadingNote(root);
+        const seasons = seasonsDesc();
+        if (!MU.season || !seasons.includes(MU.season)) MU.season = seasons[0];
+        const site = MT.site();
+        const M = MT.matchups({ season: MU.season, site, base: MU.base });
+        const H = MT.harris({ season: MU.season, site, win: 0, mode: 'team' });
+        const sl = slateInfo();
+        let list = M.list.filter(p => p.g >= MU.minG && (MU.pos === 'ALL' || p.pos === MU.pos));
+        list = list.map(p => {
+            let nm = ''; try { nm = normalizeName(p.name); } catch (e) { nm = p.name.toLowerCase(); }
+            const s = sl.byName.get(nm);
+            const hv = s && H.byTeam[s.opp] ? H.byTeam[s.opp].cells[p.pos] : null;
+            return Object.assign({}, p, { slate: s || null, hv: hv && hv.avg != null ? hv : null });
+        });
+        if (MU.slateOnly) list = list.filter(p => p.slate);
+        const q = String(MU.q || '').trim().toLowerCase();
+        if (q) list = list.filter(p => (p.name + ' ' + p.team + ' ' + p.pos).toLowerCase().includes(q));
+        const sv = (p) => MU.sort === 'name' ? p.name : MU.sort === 'pos' ? p.pos : MU.sort === 'team' ? p.team : MU.sort === 'hv' ? (p.hv ? p.hv.avg : -999) : p[MU.sort];
+        list.sort((a, b) => { const x = sv(a), y = sv(b); return (x < y ? -1 : x > y ? 1 : 0) * MU.dir; });
+        const total = list.length;
+        const shown = list.slice(0, MU.limit);
+        const arrow = (k) => MU.sort === k ? (MU.dir > 0 ? ' ▲' : ' ▼') : '';
+        const th = (k, label, cls) => '<th class="' + (cls || '') + '" onclick="matchupSet(\'sort\',\'' + k + '\')">' + label + arrow(k) + '</th>';
+        const rowsHtml = shown.map(p => {
+            const id = p.pid + '|' + p.pos;
+            const open = MU.open === id;
+            const wk = p.slate ? esc('vs ' + p.slate.opp) + (p.hv ? ' <span class="mt-mini ' + zClass(p.hv.z) + '">' + sgn(p.hv.avg) + '</span>' : '') : '';
+            let html = '<tr class="mt-prow' + (open ? ' mt-open' : '') + '" onclick="matchupSet(\'open\',\'' + arg(id) + '\')">' +
+                '<th class="mt-sticky"><span class="mt-caret">' + (open ? '▾' : '▸') + '</span> ' + esc(p.name) + (p.slate ? ' <span class="mt-dot" title="On this slate">●</span>' : '') + '</th>' +
+                '<td>' + p.pos + '</td><td>' + esc(p.team) + '</td><td class="mt-wk">' + wk + '</td><td>' + p.g + (p.played > p.g ? '<small>/' + p.played + '</small>' : '') + '</td>' +
+                '<td>' + p.avgFp.toFixed(1) + '</td><td>' + p.avgBase.toFixed(1) + '</td>' +
+                '<td class="' + (p.avgDiff >= 0 ? 'mt-pos' : 'mt-neg') + '"><b>' + sgn(p.avgDiff) + '</b></td>' +
+                '<td>' + p.beat + '-' + (p.g - p.beat) + '</td><td>' + sgn(p.totDiff) + '</td></tr>';
+            if (open) {
+                html += '<tr class="mt-drill"><td colspan="10"><div class="mt-scroll"><table class="mt-table"><thead><tr><th>Wk</th><th>Opp</th><th>Slot</th><th>His pts</th><th>Others vs opp</th><th>+/-</th><th>N others</th></tr></thead><tbody>' +
+                    p.games.map(g => '<tr><td>' + g.week + '</td><td>' + esc(g.opp) + '</td><td>' + p.pos + g.slot + '</td><td>' + g.fp.toFixed(1) + '</td><td>' + g.base.toFixed(1) + '</td><td class="' + (g.diff >= 0 ? 'mt-pos' : 'mt-neg') + '">' + sgn(g.diff) + '</td><td>' + g.n + '</td></tr>').join('') +
+                    '</tbody></table></div><p class="cs-note">"Others vs opp" = average ' + site.toUpperCase() + ' points of every other ' + (MU.base === 'slot' ? 'same-slot ' : 'starter-level ') + p.pos + ' who faced that defense in ' + M.season + ' (his own games and that same game left out).</p></td></tr>';
+            }
+            return html;
+        }).join('');
+        const posSeg = '<div class="cs-seg">' + ['ALL', 'QB', 'RB', 'WR', 'TE'].map(x => '<button type="button" class="' + (MU.pos === x ? 'active' : '') + '" onclick="matchupSet(\'pos\',\'' + x + '\')">' + x + '</button>').join('') + '</div>';
+        root.innerHTML =
+            '<div class="mt-controls">' +
+                '<label>Season <select onchange="matchupSet(\'season\',Number(this.value))">' + seasons.map(s => '<option value="' + s + '"' + (s === MU.season ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label>' +
+                posSeg +
+                '<div class="cs-seg" title="Who he is compared with">' + [['all', 'vs all starters'], ['slot', 'vs same depth slot']].map(([v, l]) => '<button type="button" class="' + (MU.base === v ? 'active' : '') + '" onclick="matchupSet(\'base\',\'' + v + '\')">' + l + '</button>').join('') + '</div>' +
+                '<label>Min games <input type="number" min="1" max="17" value="' + MU.minG + '" onchange="matchupSet(\'minG\',Math.max(1,Number(this.value)||1))"></label>' +
+                '<label class="mt-check"><input type="checkbox" ' + (MU.slateOnly ? 'checked' : '') + ' onchange="matchupSet(\'slateOnly\',this.checked)"> On this slate</label>' +
+                '<input type="text" id="matchupSearch" placeholder="Search player / team" value="' + esc(MU.q) + '" oninput="matchupSet(\'q\',this.value)">' +
+            '</div>' +
+            '<p class="cs-note mt-explain">For each game, his ' + site.toUpperCase() + ' points minus what other starters at his position scored against the same defense that season. +/- is the average of those gaps. ' +
+                'Starters: QB1 by pass attempts (10+), RB1-2 by carries + targets (5+), WR1-3 by targets (2+), TE1 by targets (1+). "Same depth slot" compares a game as WR1 only with other WR1s (RB1 with RB1s, and so on), which takes out the edge WR1s and RB1s get against the all-starters average. G shows qualifying games / games played. "This week" shows the slate opponent and its season Harris value at his position. Tap a row for each game.</p>' +
+            '<div class="mt-scroll mt-tall"><table class="mt-table mt-ptable"><thead><tr>' +
+                th('name', 'Player', 'mt-sticky') + th('pos', 'Pos') + th('team', 'Team') + th('hv', 'This week') + th('g', 'G') + th('avgFp', 'Avg pts') + th('avgBase', 'Others') + th('avgDiff', '+/-') + th('beat', 'Beat') + th('totDiff', 'Total') +
+            '</tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="10" class="cs-note">No players match.</td></tr>') + '</tbody></table></div>' +
+            (total > shown.length ? '<button type="button" class="ghost mt-more" onclick="matchupSet(\'limit\',' + (MU.limit + 150) + ')">Show more (' + (total - shown.length) + ' left)</button>' : '') +
+            '<p class="cs-note">' + total + (total === 1 ? ' player.' : ' players.') + '</p>';
+        if (keepFocus) {
+            const el = document.getElementById('matchupSearch');
+            if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+        }
+    };
+    // DVP tab entry point: paints whichever view (classic table or Harris) is selected.
+    window.renderDvpView = function () {
+        let v = 'classic';
+        try { v = localStorage.getItem('dvpView') === 'harris' ? 'harris' : 'classic'; } catch (e) {}
+        const a = document.getElementById('dvpClassicWrap'), b = document.getElementById('harrisWrap');
+        if (a) a.hidden = v === 'harris';
+        if (b) b.hidden = v !== 'harris';
+        document.querySelectorAll('#dvpViewSeg button').forEach(x => x.classList.toggle('active', x.dataset.view === v));
+        if (v === 'harris') renderHarris(); else renderDvpLab();
+    };
 })();
 </script>
 
