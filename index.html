@@ -17637,7 +17637,7 @@ document.getElementById('leverageSection').style.display = 'block';
             return sal > 0 ? proj / (sal / 1000) : 0;
         }
         function cashUnavailable(p) {
-            if (p && p._sa && p._sa.out) return 'inactive (STAT-API)';
+            if (p && p._sa && p._sa.out) return 'inactive (925 Live Model)';
             try {
                 const inj = (typeof injuryFor === 'function') ? injuryFor(p) : null;
                 if (!inj || inj.source === 'news') return '';
