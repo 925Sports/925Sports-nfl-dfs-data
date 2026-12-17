@@ -12528,7 +12528,12 @@
                 const skillSlots = ['RB1','RB2','WR1','WR2','WR3','TE','FLEX'];
                 const entries = skillSlots.map(s => ({ slot: s, p: lineup[s] })).filter(e => e.p && e.p.startTs);
                 const latest = entries.slice().sort((a,b) => (b.p.startTs||0) - (a.p.startTs||0))[0];
-                if (latest && latest.slot !== 'FLEX' && lineup.FLEX && ['RB','WR','TE'].includes(String(latest.p.position||'').toUpperCase())) {
+                // Only move the late player into FLEX when the player leaving FLEX can legally fill the vacated slot
+                // (e.g. a TE in FLEX must not be dropped into an RB slot, which FanDuel/DK uploads reject).
+                const vacatedPos = latest ? String(latest.slot).replace(/\d+$/, '') : '';
+                const flexPosNow = lineup.FLEX ? String(lineup.FLEX.position || lineup.FLEX.Position || '').split('/')[0].toUpperCase() : '';
+                if (latest && latest.slot !== 'FLEX' && lineup.FLEX && ['RB','WR','TE'].includes(String(latest.p.position||'').toUpperCase())
+                    && (!flexPosNow || flexPosNow === vacatedPos)) {
                     const flex = lineup.FLEX;
                     lineup.FLEX = latest.p;
                     lineup[latest.slot] = flex;
@@ -14965,9 +14970,53 @@
             return '"' + cell.replace(/"/g, '""') + '"';
         }
 
+        // Position of a lineup entry ('RB', 'WR', ...). Entries cloned by the fallback builders drop Position,
+        // so fall back to the loaded player pool by id / name.
+        function classicEntryPos(p) {
+            if (!p) return '';
+            let pos = p.Position || p.position || '';
+            if (!pos) {
+                const pools = [];
+                try { if (typeof rawData !== 'undefined' && Array.isArray(rawData)) pools.push(rawData); } catch (e) {}
+                try { if (typeof filteredData !== 'undefined' && Array.isArray(filteredData)) pools.push(filteredData); } catch (e) {}
+                for (const pool of pools) {
+                    const hit = pool.find(x => (p.id && String(x.id) === String(p.id)) || (p.name && (x.displayName === p.name || x.Name === p.name)));
+                    if (hit && hit.Position) { pos = hit.Position; break; }
+                }
+            }
+            pos = String(pos).split('/')[0].trim().toUpperCase();
+            return (pos === 'D' || pos === 'DEF') ? 'DST' : pos;
+        }
+
+        // Classic upload order QB,RB,RB,WR,WR,WR,TE,FLEX,DST with every player in a slot their position allows.
+        // A lineup whose stored slots are already legal is returned unchanged (keeps the late-swap FLEX choice).
         function classicPlayersFromLineup(l) {
             const lu = l && l.lineup ? l.lineup : {};
-            return [lu.QB, lu.RB1, lu.RB2, lu.WR1, lu.WR2, lu.WR3, lu.TE, lu.FLEX, lu.DST];
+            const stored = [lu.QB, lu.RB1, lu.RB2, lu.WR1, lu.WR2, lu.WR3, lu.TE, lu.FLEX, lu.DST];
+            const need = ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'TE', null, 'DST'];
+            const pos = stored.map(classicEntryPos);
+            const legal = stored.every((p, i) => p && (need[i] === null ? ['RB', 'WR', 'TE'].includes(pos[i]) : pos[i] === need[i]));
+            if (legal || stored.some(p => !p) || pos.some(x => !x)) return stored;
+            const used = new Set();
+            const out = new Array(9).fill(null);
+            const take = (slotIdx, want) => {
+                const i = stored.findIndex((p, j) => !used.has(j) && pos[j] === want);
+                if (i >= 0) { used.add(i); out[slotIdx] = stored[i]; }
+            };
+            take(0, 'QB'); take(8, 'DST');
+            // keep the stored FLEX player in FLEX when the rest can still fill their position slots
+            if (['RB', 'WR', 'TE'].includes(pos[7])) {
+                const rest = pos.filter((x, j) => j !== 7 && j !== 0 && j !== 8);
+                const cnt = (w) => rest.filter(x => x === w).length;
+                if (cnt('RB') >= 2 && cnt('WR') >= 3 && cnt('TE') >= 1) { used.add(7); out[7] = stored[7]; }
+            }
+            take(1, 'RB'); take(2, 'RB'); take(3, 'WR'); take(4, 'WR'); take(5, 'WR'); take(6, 'TE');
+            if (!out[7]) {
+                const i = stored.findIndex((p, j) => !used.has(j) && ['RB', 'WR', 'TE'].includes(pos[j]));
+                if (i >= 0) { used.add(i); out[7] = stored[i]; }
+            }
+            // If the lineup cannot be arranged legally, keep the stored order rather than dropping players.
+            return out.every(Boolean) ? out : stored;
         }
 
         function showdownPlayersFromLineup(l) {
@@ -14993,9 +15042,10 @@
             return { csv: rows.join('\r\n') + '\r\n', isShowdown, missing, count: rows.length - 1 };
         }
 
-        function downloadTextFile(content, filename) {
-            // BOM + CRLF so Excel / DK's parser see the position headers correctly
-            const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+        function downloadTextFile(content, filename, withBom) {
+            // BOM + CRLF so Excel / DK's parser see the position headers correctly.
+            // FanDuel's template has no BOM, so FD downloads pass withBom = false.
+            const blob = new Blob([(withBom === false ? '' : '\uFEFF') + content], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = filename;
@@ -18909,7 +18959,7 @@
             if (!lineups || !lineups.length) { alert('No lineups to export. Run the optimizer first.'); return false; }
             const built = buildFdUploadCsv(lineups);
             if (built.missing && !confirm(built.missing + ' lineup(s) are missing a FanDuel player ID.\n\nThose rows may fail on upload. Download anyway?')) return false;
-            downloadTextFile(built.csv, (prefix || 'FD_NFL') + '_' + (built.isShowdown ? 'SingleGame' : 'Classic') + '_' + built.count + '.csv');
+            downloadTextFile(built.csv, (prefix || 'FD_NFL') + '_' + (built.isShowdown ? 'SingleGame' : 'Classic') + '_' + built.count + '.csv', false);
             return true;
         }
         const _downloadDkCsvBase = downloadDkCsv;
