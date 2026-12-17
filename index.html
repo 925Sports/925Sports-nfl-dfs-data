@@ -2466,6 +2466,7 @@
         .tag-value { background: #c9a6ff; color: #1a0d2c; }
         .tag-play { background: #2a3b4d; color: #d5e4f3; border-color: #3d5166; }
         .tag-fade { background: #5a2430; color: #ffd0d6; }
+        .tag-depth { background: transparent; color: var(--muted); border-color: var(--border-color); font-weight: 600; opacity: 0.85; }
         .tag-exp { background: transparent; color: var(--text-color); border-color: var(--border-color); font-weight: 650; }
         .tag-under { background: #7dffa3; color: #062214; }
         .tag-sunder { background: #b8ffd0; color: #062214; }
@@ -4277,6 +4278,7 @@
                                 <label><input type="checkbox" value="Core Value" onchange="onCsTagChange()"> Core Value</label>
                                 <label><input type="checkbox" value="Playable" onchange="onCsTagChange()"> Playable</label>
                                 <label><input type="checkbox" value="Fade" onchange="onCsTagChange()"> Fade</label>
+                                <label><input type="checkbox" value="Depth" onchange="onCsTagChange()"> Depth</label>
                                 <div class="cs-tag-menu-title">Exposure</div>
                                 <label><input type="checkbox" value="High Exposure" onchange="onCsTagChange()"> High Exposure</label>
                                 <label><input type="checkbox" value="Mid Exposure" onchange="onCsTagChange()"> Mid Exposure</label>
@@ -4299,15 +4301,18 @@
                         <button type="button" class="ghost" onclick="csExportCsv()">Export CSV</button>
                     </div>
                     <p class="cs-note" style="margin:0 0 0.65rem;">Click a name for the full week projection (pass/rush/rec lines from the Cheat Sheet), DVP, and game log.</p>
-                    <details class="cs-best" id="csTagHelp"><summary>What the cash tags mean</summary>
+                    <details class="cs-best" id="csTagHelp"><summary>What the player tags mean</summary>
                         <div class="cs-note" style="padding:0.65rem 0.2rem 0.15rem;">
-                            <p><strong>Extreme Core</strong> — highest-confidence cash piece. Usually a workhorse RB with ~20+ opportunities, 2.5x, 50%+ TD chance, and a 6+ point favorite.</p>
-                            <p><strong>Core Play</strong> — safe and projects to pay. Volume bar + 2.5x + script OK.</p>
-                            <p><strong>Safe</strong> — role/volume locked, dud risk low, but may miss 2.5x or sit in a capped script.</p>
-                            <p><strong>Core Value</strong> — cheap enough that a modest line already hits value. Fills salary; not a true core.</p>
-                            <p><strong>Playable</strong> — fine, no special tag.</p>
-                            <p><strong>Fade</strong> — needs a TD, role change, or script flip. Avoid in cash.</p>
-                            <p><strong>Two tags on purpose.</strong> The first is the cash <em>role</em> (Extreme Core / Core / Safe / Value / Playable / Fade). The second is suggested <em>exposure</em> (High / Mid / Low / Zero) — how often to actually roster him. A Core Play can still be Mid exposure if the slate is deep.</p>
+                            <p>Tags compare each player with the other playable players at his position <em>on this slate</em>, so they adjust to DK vs FD salaries and scoring and to Classic vs Showdown. Value = projection ÷ (salary ÷ 1000), the same as the Val column. Hover or tap a tag to see why that player got it.</p>
+                            <p><strong>Extreme Core</strong> — highest-confidence cash piece. A workhorse RB with ~20+ opportunities, value in the top ~20% of playable RBs on this slate, a likely TD, and a team favored by 6+.</p>
+                            <p><strong>Core Play</strong> — strong role plus good value for the salary compared with the same position on this slate. QBs also need a decent matchup and no blowout-favorite script. A DST qualifies when the opponent's implied total is 18 or lower.</p>
+                            <p><strong>Safe</strong> — role/volume locked, dud risk low, but the value or the game script is not quite Core.</p>
+                            <p><strong>Core Value</strong> — cheap for the position on this slate (lower-priced half) with above-average value and a real role. Fills salary; not a true core.</p>
+                            <p><strong>Playable</strong> — fine, no special tag. Includes solid projections that miss the Core/Safe volume bars.</p>
+                            <p><strong>Fade</strong> — a playable player to avoid in cash: weak role, poor value for the price, or ruled Out / Doubtful / IR / inactive.</p>
+                            <p><strong>Depth</strong> — below the playable line for this slate (about QB under 10 pts, RB/WR under 5, TE under 4.5 on DK Classic; scaled down on FD and Showdown). Not a real option, so not counted as a Fade.</p>
+                            <p><strong>Injuries.</strong> Out / Doubtful / IR / inactive players never get a positive tag. Questionable players keep their tag, but High exposure drops to Mid and the tag note says to confirm they play.</p>
+                            <p><strong>Two tags on purpose.</strong> The first is the cash <em>role</em> (Extreme Core / Core / Safe / Value / Playable / Fade / Depth). The second is suggested <em>exposure</em> (High / Mid / Low / Zero) — how often to actually roster him. A Core Play can still be Mid exposure if the slate is deep.</p>
                         </div>
                     </details>
                     <div id="csMain"></div>
@@ -17034,7 +17039,8 @@ document.getElementById('leverageSection').style.display = 'block';
             'Safe': 2,
             'Core Value': 3,
             'Playable': 4,
-            'Fade': 5
+            'Fade': 5,
+            'Depth': 6
         };
         const CASH_EXP_RANK = {
             'High Exposure': 0,
@@ -17086,160 +17092,146 @@ document.getElementById('leverageSection').style.display = 'block';
             const impl = p.impliedTotal != null && Number.isFinite(Number(p.impliedTotal)) ? Number(p.impliedTotal) : null;
             return { pos, sal, proj, valueX, passAtt, rushAtt, rushYds, rec, tgt, rushTd, recTd, passTd, atd, xTD, pTD, opps, effVol, dual, spread, fav, ou, impl };
         }
+        // ====================== PLAYER TAGS (Cheat Sheet cash role + exposure) ======================
+        // Tags compare a player with the other playable players at his position ON THIS SLATE, so the
+        // same rules work on DK and FD (different salaries and scoring) and on Classic and Showdown.
+        //   value  = projection / (salary / 1000), the same number as the Val column
+        //   vp/sp/pp = share of position peers with a lower value / salary / projection (0..1)
+        const CASH_TAG_RULES = {
+            relFloor: { QB: 10, RB: 5, WR: 5, TE: 4.5, K: 4 },   // below this projection = Depth (DST uses dstDepthShare)
+            dstDepthShare: 0.6,   // DST/K projected under 60% of the position median = Depth
+            topRef: { QB: 20.5, RB: 13.5, WR: 12.2, TE: 8.3 },   // DK Classic avg projection of the top quarter at each position
+            qb:  { coreVol: 32, coreVolDual: 28, coreEffDual: 36, safeVol: 30, safeVolDual: 26, safeEffDual: 32, coreValPct: 0.15, valueSalPct: 0.5, valueValPct: 0.35, fadeProjPct: 0.2 },
+            rb:  { coreOpps: 19.5, coreValPct: 0.8, favOpps: 20, favSpread: 6, safeOpps: 16, valueSalPct: 0.55, valueCheapPct: 0.3, valueOpps: 12, valueValPct: 0.55, committeeRush: 14, committeeTgt: 4, committeeKeepProjPct: 0.6 },
+            wr:  { coreTgt: 7, coreValPct: 0.88, safeTgt: 7, valueSalPct: 0.3, valueValPct: 0.6, valueTgt: 4, fadeProjPct: 0.5, lowTgt: 5 },
+            te:  { coreTgt: 6, coreValPct: 0.75, valueSalPct: 0.6, valueValPct: 0.6, valueTgt: 4, fadeTgt: 3, fadeProjPct: 0.35 },
+            dst: { coreOppImplied: 18, coreProj: 7, fadeProjShare: 0.7 },
+            lowTotal: 41
+        };
+        const CASH_TAG_HELP = {
+            'Extreme Core': 'RB with 19.5+ opportunities, value in the top ~20% of playable RBs on this slate, a likely TD, and a team favored by 6+.',
+            'Core Play': 'Strong role plus good value for the salary compared with the same position on this slate (QB also needs a decent matchup and no blowout-favorite script).',
+            'Safe': 'Locked-in role and volume, but the value or the game script is not quite Core.',
+            'Core Value': 'Cheap for the position on this slate (lower-priced half) with above-average value and a real role.',
+            'Playable': 'Fine, nothing special: a usable projection without a Core, Safe or Value case.',
+            'Fade': 'Playable player to avoid in cash: weak role, poor value for the price, or ruled out / inactive.',
+            'Depth': 'Below the playable line for this slate (QB under 10 pts, RB/WR under 5, TE under 4.5, DST/K well under the median). Not a real option, so not a Fade.'
+        };
+        let cashCtxCache = { key: '', byPos: {} };
+        function cashIsShowdown() {
+            return (typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate))
+                || (typeof selectedSlate === 'string' && /Showdown/i.test(selectedSlate));
+        }
+        function cashValue(p) {
+            const sal = csSal(p), proj = csFp(p);
+            return sal > 0 ? proj / (sal / 1000) : 0;
+        }
+        function cashUnavailable(p) {
+            if (p && p._sa && p._sa.out) return 'inactive (STAT-API)';
+            try {
+                const inj = (typeof injuryFor === 'function') ? injuryFor(p) : null;
+                if (!inj || inj.source === 'news') return '';
+                const s = String(inj.status || '');
+                if (/questionable|probable|active/i.test(s)) return '';
+                if (/\bout\b|doubtful|injured reserve|\bir\b|suspen|\bpup\b|\bnfi\b/i.test(s)) return s;
+            } catch (e) {}
+            return '';
+        }
+        function cashQuestionable(p) {
+            try {
+                const inj = (typeof injuryFor === 'function') ? injuryFor(p) : null;
+                return !!(inj && inj.source !== 'news' && /questionable/i.test(String(inj.status || '')));
+            } catch (e) { return false; }
+        }
+        function cashShareBelow(arr, v) {
+            if (!arr || !arr.length) return 0.5;
+            let below = 0;
+            for (const x of arr) if (x < v - 1e-9) below++;
+            return below / arr.length;
+        }
+        function cashMedian(arr) {
+            if (!arr || !arr.length) return 0;
+            const a = arr.slice().sort((x, y) => x - y);
+            const mid = Math.floor(a.length / 2);
+            return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+        }
+        function cashBuildContext() {
+            const pool = (typeof csSourcePool === 'function') ? csSourcePool() : [];
+            let sig = 0;
+            pool.forEach(p => { sig += csFp(p) * 7 + csSal(p); });
+            const key = String(selectedSlate || '') + '|' + pool.length + '|' + sig.toFixed(2) + '|' + ((typeof injuryIndex !== 'undefined' && injuryIndex) ? injuryIndex.size : 0);
+            if (cashCtxCache.key === key) return cashCtxCache;
+            const byPos = {};
+            pool.forEach(p => {
+                const pos = csPos(p);
+                if (!byPos[pos]) byPos[pos] = { all: [], rel: [] };
+                byPos[pos].all.push(p);
+            });
+            Object.keys(byPos).forEach(pos => {
+                const g = byPos[pos];
+                const live = g.all.filter(p => !cashUnavailable(p));
+                let floor = CASH_TAG_RULES.relFloor[pos];
+                const liveProj = live.map(csFp).filter(v => v > 0);
+                if (pos === 'DST' || pos === 'D' || pos === 'DEF' || pos === 'K') {
+                    floor = cashMedian(liveProj) * CASH_TAG_RULES.dstDepthShare;
+                } else if (floor != null && liveProj.length >= 4) {
+                    // Scale the floor down when this slate's projections run low (FD, Showdown).
+                    const top = liveProj.slice().sort((x, y) => y - x);
+                    const k = Math.max(2, Math.ceil(top.length * 0.25));
+                    const topAvg = top.slice(0, k).reduce((a, b) => a + b, 0) / k;
+                    const ref = CASH_TAG_RULES.topRef[pos];
+                    if (ref && topAvg > 0) floor = floor * Math.min(1, Math.max(0.7, topAvg / ref));
+                }
+                g.floor = floor != null ? floor : 5;
+                g.rel = live.filter(p => csFp(p) >= g.floor && csFp(p) > 0).map(p => ({ p, cv: cashValue(p), sal: csSal(p), proj: csFp(p) }));
+            });
+            cashCtxCache = { key, byPos };
+            return cashCtxCache;
+        }
+        function cashRelInfo(p) {
+            const ctx = cashBuildContext();
+            const pos = csPos(p);
+            const g = ctx.byPos[pos] || { rel: [], floor: 5 };
+            const peers = g.rel.filter(x => x.p !== p);
+            const cv = cashValue(p);
+            return {
+                cv,
+                vp: cashShareBelow(peers.map(x => x.cv), cv),
+                sp: cashShareBelow(peers.map(x => x.sal), csSal(p)),
+                pp: cashShareBelow(peers.map(x => x.proj), csFp(p)),
+                n: peers.length,
+                floor: g.floor,
+                relevant: !cashUnavailable(p) && csFp(p) >= g.floor && csFp(p) > 0
+            };
+        }
+        function cashTop(share) { return 'top ' + Math.max(1, Math.round((1 - share) * 100)) + '%'; }
+        function cashBottom(share) { return 'bottom ' + Math.max(1, Math.round(share * 100)) + '%'; }
+
         function cashTagPlayer(p) {
             if (!p) return { primary: 'Playable', exposure: 'Mid Exposure', reason: '', role: '', metrics: cashMetrics({}) };
             try {
             const m = cashMetrics(p);
             const pos = m.pos;
-            let primary = 'Playable';
-            let exposure = 'Mid Exposure';
-            let reason = '';
-            let role = '';
-
-            if (pos === 'DST' || pos === 'K' || pos === 'CPT') {
-                const oppI = p._dstOppImplied != null ? Number(p._dstOppImplied) : null;
-                if (pos === 'DST' && oppI != null && oppI <= 18 && m.proj >= 7) {
-                    primary = 'Core Play'; exposure = 'Mid Exposure';
-                    reason = `CORE DST: opp implied ${oppI.toFixed(1)} pts allowed, ${m.proj.toFixed(1)} FP`;
-                } else if (m.valueX >= 3) { primary = 'Core Value'; exposure = 'Mid Exposure'; reason = `CORE VALUE: ${m.valueX.toFixed(2)}x at $${m.sal}`; }
-                else if (m.proj < 5) { primary = 'Fade'; exposure = 'Zero / Fade'; reason = 'FADE: thin DST/K projection'; }
-                else { primary = 'Playable'; exposure = 'Low Exposure'; reason = `PLAYABLE: ${m.proj.toFixed(1)} pts, ${m.valueX.toFixed(2)}x`; }
-            } else if (pos === 'QB') {
-                role = m.dual ? 'dual-threat' : 'pocket';
-                const volCore = m.dual ? (m.passAtt >= 28 || m.effVol >= 36) : (m.passAtt >= 32);
-                const volSafe = m.dual ? (m.passAtt >= 26 || m.effVol >= 32 || m.rushAtt >= 6) : (m.passAtt >= 30);
-                let scriptVeto = false;
-                if (!m.dual && m.fav >= 9) scriptVeto = true;
-                if (!m.dual && m.fav >= 7 && m.passAtt < 34) scriptVeto = true;
-                const hitsValue = m.valueX >= 3;
-                const dvpQ = (typeof dvpFor === 'function') ? dvpFor(p) : null;
-                const toughMatch = !!(dvpQ && dvpQ.rank != null && (dvpQ.rank >= 22 || (dvpQ.of && dvpQ.rank / dvpQ.of >= 0.68)));
-                if (scriptVeto && !m.dual && m.fav >= 9) {
-                    primary = volSafe ? 'Safe' : 'Fade';
-                    exposure = primary === 'Safe' ? 'Mid Exposure' : 'Zero / Fade';
-                    reason = `FADE as Core: pocket QB, ${p.Team || ''} -${m.fav.toFixed(1)}`;
-                } else if (volCore && hitsValue && !scriptVeto && !toughMatch) {
-                    primary = 'Core Play';
-                    exposure = 'High Exposure';
-                    reason = `CORE: ${m.passAtt.toFixed(0)} att${m.dual ? ', ' + m.rushAtt.toFixed(0) + ' ru att' : ''}, ${m.valueX.toFixed(2)}x, DVP ${dvpQ ? '#' + dvpQ.rank : 'n/a'}`;
-                } else if (volCore && hitsValue && !scriptVeto && toughMatch) {
-                    primary = 'Safe';
-                    exposure = 'Mid Exposure';
-                    reason = `SAFE: ${m.valueX.toFixed(2)}x volume but tough DVP #${dvpQ.rank}`;
-                } else if (volSafe) {
-                    primary = 'Safe';
-                    exposure = 'Mid Exposure';
-                    reason = `SAFE: ${role} ${m.passAtt.toFixed(0)} att / ${m.effVol.toFixed(0)} EV, ${m.valueX.toFixed(2)}x`;
-                } else if (m.sal <= 5500 && m.valueX >= 2.3 && (m.passAtt >= 28 || m.dual)) {
-                    primary = 'Core Value';
-                    exposure = 'Low Exposure';
-                    reason = `CORE VALUE: $${m.sal}, ${m.passAtt.toFixed(0)} att, ${m.valueX.toFixed(2)}x`;
-                } else if (m.passAtt < 30 && !m.dual) {
-                    primary = 'Fade';
-                    exposure = 'Zero / Fade';
-                    reason = `FADE: ${m.passAtt.toFixed(0)} att, no rushing`;
-                } else {
-                    primary = 'Playable';
-                    exposure = 'Low Exposure';
-                    reason = `PLAYABLE: ${m.passAtt.toFixed(0)} att, ${m.valueX.toFixed(2)}x`;
-                }
-            } else if (pos === 'RB') {
-                const committee = m.rushAtt > 0 && m.rushAtt < 14 && m.tgt < 4;
-                const tdLikely = m.pTD >= 0.50 || m.xTD >= 0.60;
-                const hitsValue = m.valueX >= 2.35;
-                const baseCore = m.opps >= 19.5 && hitsValue && !committee;
-                role = committee ? 'committee' : (m.tgt >= 4 ? 'three-down' : 'lead back');
-                if (baseCore && tdLikely && m.fav >= 6) {
-                    primary = 'Extreme Core';
-                    exposure = 'High Exposure';
-                    reason = `CORE: ${m.opps.toFixed(0)} opps, ${m.valueX.toFixed(2)}x, ${m.xTD.toFixed(2)} xTD, ${p.Team || ''} -${m.fav.toFixed(1)}`;
-                } else if (baseCore && tdLikely) {
-                    primary = 'Core Play';
-                    exposure = 'High Exposure';
-                    reason = `CORE: ${m.opps.toFixed(0)} opps, ${m.valueX.toFixed(2)}x, ${m.pTD.toFixed(2)} P(TD)`;
-                } else if (baseCore) {
-                    primary = 'Core Play';
-                    exposure = (m.opps >= 20 || m.fav >= 6) ? 'High Exposure' : 'Mid Exposure';
-                    reason = `CORE: ${m.opps.toFixed(0)} opps, ${m.valueX.toFixed(2)}x`;
-                } else if (m.opps >= 20 && m.fav >= 6 && !committee) {
-                    primary = 'Core Play';
-                    exposure = 'High Exposure';
-                    reason = `CORE: ${m.opps.toFixed(0)} opps, run script -${m.fav.toFixed(1)}, ${m.valueX.toFixed(2)}x`;
-                } else if (m.opps >= 16 && !committee) {
-                    primary = 'Safe';
-                    exposure = (m.opps >= 20 || m.fav >= 7) ? 'High Exposure' : 'Mid Exposure';
-                    reason = `SAFE: ${m.opps.toFixed(0)} opps, ${m.valueX.toFixed(2)}x${tdLikely ? '' : ', <50% TD'}`;
-                } else if ((m.opps >= 14 && m.opps <= 18 && (hitsValue || m.valueX >= 2.0) && m.sal <= 5600) || (m.sal <= 4800 && m.opps >= 12 && m.valueX >= 2.0)) {
-                    primary = 'Core Value';
-                    exposure = m.opps >= 16 ? 'Mid Exposure' : 'Low Exposure';
-                    reason = `CORE VALUE: $${m.sal}, ${m.opps.toFixed(0)} opps, ${m.valueX.toFixed(2)}x`;
-                } else if (m.opps < 16 || committee || (!hitsValue && m.xTD < 0.4 && m.pTD < 0.4)) {
-                    primary = 'Fade';
-                    exposure = 'Zero / Fade';
-                    reason = committee ? 'FADE: committee / split work' : `FADE: ${m.opps.toFixed(0)} opps, needs a TD to pay`;
-                } else {
-                    primary = 'Playable';
-                    exposure = 'Low Exposure';
-                    reason = `PLAYABLE: ${m.opps.toFixed(0)} opps, ${m.valueX.toFixed(2)}x`;
-                }
-            } else if (pos === 'WR') {
-                const usableTotal = m.ou == null || m.ou > 41;
-                const tgtCore = m.tgt >= 7;
-                const recFloor = m.rec >= 4 || m.tgt >= 7;
-                role = m.tgt >= 8 ? 'WR1' : (m.tgt >= 6 ? 'WR2' : 'complement');
-                if (tgtCore && m.valueX >= 2.45 && usableTotal) {
-                    primary = 'Core Play';
-                    exposure = 'High Exposure';
-                    reason = `CORE: ${m.tgt.toFixed(1)} tgt, ${m.valueX.toFixed(2)}x`;
-                } else if (tgtCore && recFloor) {
-                    primary = 'Safe';
-                    exposure = 'Mid Exposure';
-                    reason = `SAFE: ${m.tgt.toFixed(1)} tgt, ${m.valueX.toFixed(2)}x${usableTotal ? '' : ', ' + (m.ou != null ? m.ou.toFixed(1) + ' total' : 'capped total')}`;
-                } else if (m.sal <= 4200 && (m.valueX >= 2.0 || (m.tgt >= 4 && m.proj >= 7))) {
-                    primary = 'Core Value';
-                    exposure = 'Low Exposure';
-                    reason = `CORE VALUE: $${m.sal}, ${m.tgt.toFixed(1)} tgt, ${m.proj.toFixed(1)} pts`;
-                } else if (m.tgt < 5 || (m.sal >= 6500 && m.tgt < 7)) {
-                    primary = 'Fade';
-                    exposure = 'Zero / Fade';
-                    reason = `FADE: ${m.tgt.toFixed(1)} tgt at $${m.sal}`;
-                } else {
-                    primary = 'Playable';
-                    exposure = 'Low Exposure';
-                    reason = `PLAYABLE: ${m.tgt.toFixed(1)} tgt, ${m.valueX.toFixed(2)}x`;
-                }
-            } else if (pos === 'TE') {
-                role = m.tgt >= 6 ? 'TE1' : 'secondary TE';
-                const usableTotal = m.ou == null || m.ou > 41;
-                if (m.tgt >= 6 && m.valueX >= 2.45 && usableTotal) {
-                    primary = 'Core Play';
-                    exposure = 'High Exposure';
-                    reason = `CORE: ${m.tgt.toFixed(1)} tgt, ${m.valueX.toFixed(2)}x`;
-                } else if (m.valueX >= 2.70 && m.sal <= 5200 && m.tgt >= 4 && m.proj >= 8) {
-                    primary = 'Core Value';
-                    exposure = 'Low Exposure';
-                    reason = `CORE VALUE: ${m.valueX.toFixed(2)}x at $${m.sal}, ${m.tgt.toFixed(1)} tgt`;
-                } else if (m.tgt >= 6) {
-                    primary = 'Safe';
-                    exposure = 'Mid Exposure';
-                    reason = `SAFE: ${m.tgt.toFixed(1)} tgt, ${m.valueX.toFixed(2)}x`;
-                } else if (m.tgt <= 3) {
-                    primary = 'Fade';
-                    exposure = 'Zero / Fade';
-                    reason = `FADE: ${m.tgt.toFixed(1)} tgt${m.ou != null ? ', ' + m.ou.toFixed(1) + ' total' : ''}`;
-                } else {
-                    primary = 'Playable';
-                    exposure = 'Low Exposure';
-                    reason = `PLAYABLE: ${m.tgt.toFixed(1)} tgt, ${m.valueX.toFixed(2)}x`;
-                }
+            const R = cashTagPlayerRules(p, m, pos);
+            let primary = R.primary, exposure = R.exposure, reason = R.reason;
+            const role = R.role;
+            const injOut = cashUnavailable(p);
+            if (injOut && R.belowLine) {
+                primary = 'Depth'; exposure = 'Low Exposure';
+                reason = 'DEPTH: ' + injOut + ', ' + m.proj.toFixed(1) + ' pts';
+            } else if (injOut) {
+                primary = 'Fade'; exposure = 'Zero / Fade';
+                reason = 'FADE: ' + injOut + ' — not expected to play';
+            } else if (cashQuestionable(p)) {
+                if (exposure === 'High Exposure') exposure = 'Mid Exposure';
+                reason += ' · Questionable: confirm he plays';
             }
-
-            const pack = { primary, exposure, reason, role, metrics: m };
+            const pack = { primary, exposure, reason, role, metrics: m, rel: R.rel };
             p.cashTag = primary;
             p.cashExposure = exposure;
             p.cashReason = reason;
             p.cashRole = role;
-            p.cashValueX = m.valueX;
+            p.cashValueX = R.rel ? R.rel.cv : m.valueX;
             p.cashOpps = m.opps;
             p.cashPack = pack;
             return pack;
@@ -17248,12 +17240,172 @@ document.getElementById('leverageSection').style.display = 'block';
                 return { primary: 'Playable', exposure: 'Mid Exposure', reason: '', role: '', metrics: cashMetrics(p || {}) };
             }
         }
+        function cashTagPlayerRules(p, m, pos) {
+            const T = CASH_TAG_RULES;
+            const rel = cashRelInfo(p);
+            const vp = rel.vp, sp = rel.sp, pp = rel.pp;
+            const vx = rel.cv.toFixed(2) + 'x';
+            const isDef = (pos === 'DST' || pos === 'K' || pos === 'D' || pos === 'DEF');
+            let primary = 'Playable', exposure = 'Low Exposure', reason = '', role = '';
+            if (!rel.relevant || csFp(p) < rel.floor || csFp(p) <= 0) {
+                // Out / IR / inactive: Depth only if his projection is below the playable line anyway;
+                // otherwise Fade ("not expected to play"), so a starter who is out is not labelled Depth.
+                if (cashUnavailable(p)) return { primary: 'Depth', exposure: 'Low Exposure', role: '', rel,
+                    belowLine: !(csFp(p) >= rel.floor && csFp(p) > 0), reason: '' };
+                return { primary: 'Depth', exposure: 'Low Exposure', role: '', rel, belowLine: true,
+                    reason: 'DEPTH: ' + m.proj.toFixed(1) + ' pts, below the playable line (' + (isDef ? 'under ' + Math.round(T.dstDepthShare * 100) + '% of the median ' + pos : 'under ' + rel.floor.toFixed(1) + ' pts') + ')' };
+            }
+            if (isDef || pos === 'CPT') {
+                const oppI = p._dstOppImplied != null ? Number(p._dstOppImplied) : null;
+                const medProj = rel.floor / T.dstDepthShare;
+                if (pos !== 'K' && oppI != null && oppI <= T.dst.coreOppImplied && m.proj >= T.dst.coreProj && pp >= 0.6) {
+                    primary = 'Core Play'; exposure = 'Mid Exposure';
+                    reason = 'CORE DST: opp implied ' + oppI.toFixed(1) + ' pts, ' + m.proj.toFixed(1) + ' FP';
+                } else if (vp >= 0.85 && pp >= 0.6 && rel.n >= 5 && !cashIsShowdown()) {
+                    primary = 'Core Value'; exposure = 'Mid Exposure';
+                    reason = 'CORE VALUE: ' + vx + ', ' + cashTop(vp) + ' value at ' + pos;
+                } else if (medProj > 0 && m.proj < medProj * T.dst.fadeProjShare) {
+                    primary = 'Fade'; exposure = 'Zero / Fade'; reason = 'FADE: thin ' + pos + ' projection (' + m.proj.toFixed(1) + ' pts)';
+                } else { primary = 'Playable'; exposure = 'Low Exposure'; reason = 'PLAYABLE: ' + m.proj.toFixed(1) + ' pts, ' + vx; }
+            } else if (pos === 'QB') {
+                const Q = T.qb;
+                role = m.dual ? 'dual-threat' : 'pocket';
+                const volKnown = !(m.passAtt < 10 && m.proj >= 10);
+                const volCore = m.dual ? (m.passAtt >= Q.coreVolDual || m.effVol >= Q.coreEffDual) : (m.passAtt >= Q.coreVol);
+                const volSafe = m.dual ? (m.passAtt >= Q.safeVolDual || m.effVol >= Q.safeEffDual || m.rushAtt >= 6) : (m.passAtt >= Q.safeVol);
+                let scriptVeto = false;
+                if (!m.dual && m.fav >= 9) scriptVeto = true;
+                if (!m.dual && m.fav >= 7 && m.passAtt < 34) scriptVeto = true;
+                const dvpQ = (typeof dvpFor === 'function') ? dvpFor(p) : null;
+                const toughMatch = !!(dvpQ && dvpQ.rank != null && (dvpQ.rank >= 22 || (dvpQ.of && dvpQ.rank / dvpQ.of >= 0.68)));
+                if (!volKnown) {
+                    if (pp >= 0.6) { primary = 'Safe'; exposure = 'Mid Exposure'; }
+                    else if (pp >= Q.fadeProjPct) { primary = 'Playable'; exposure = 'Low Exposure'; }
+                    else { primary = 'Fade'; exposure = 'Zero / Fade'; }
+                    reason = primary.toUpperCase() + ': no pass-attempt projection, ' + m.proj.toFixed(1) + ' pts, ' + vx;
+                } else if (scriptVeto && !m.dual && m.fav >= 9) {
+                    primary = volSafe ? 'Safe' : 'Fade';
+                    exposure = primary === 'Safe' ? 'Mid Exposure' : 'Zero / Fade';
+                    reason = (primary === 'Safe' ? 'SAFE' : 'FADE') + ': pocket QB on a ' + m.fav.toFixed(1) + '-pt favorite';
+                } else if (volCore && vp >= Q.coreValPct && !scriptVeto && !toughMatch) {
+                    primary = 'Core Play'; exposure = 'High Exposure';
+                    reason = 'CORE: ' + m.passAtt.toFixed(0) + ' att' + (m.dual ? ', ' + m.rushAtt.toFixed(0) + ' ru att' : '') + ', ' + vx + ' (' + cashTop(vp) + ' QB value), DVP ' + (dvpQ ? '#' + dvpQ.rank : 'n/a');
+                } else if (volCore && vp >= Q.coreValPct && !scriptVeto && toughMatch) {
+                    primary = 'Safe'; exposure = 'Mid Exposure';
+                    reason = 'SAFE: ' + vx + ' volume but tough DVP #' + dvpQ.rank;
+                } else if (sp <= Q.valueSalPct && vp >= 0.6 && volSafe && pp < 0.6) {
+                    primary = 'Core Value'; exposure = 'Low Exposure';
+                    reason = 'CORE VALUE: $' + m.sal + ' (' + cashBottom(sp) + ' QB salary), ' + m.passAtt.toFixed(0) + ' att, ' + vx;
+                } else if (volSafe) {
+                    primary = 'Safe'; exposure = 'Mid Exposure';
+                    reason = 'SAFE: ' + role + ' ' + m.passAtt.toFixed(0) + ' att / ' + m.effVol.toFixed(0) + ' EV, ' + vx;
+                } else if (sp <= Q.valueSalPct && vp >= Q.valueValPct && (m.passAtt >= 28 || m.dual)) {
+                    primary = 'Core Value'; exposure = 'Low Exposure';
+                    reason = 'CORE VALUE: $' + m.sal + ', ' + m.passAtt.toFixed(0) + ' att, ' + vx;
+                } else if (m.passAtt < 30 && !m.dual && pp < 0.5) {
+                    primary = 'Fade'; exposure = 'Zero / Fade';
+                    reason = 'FADE: ' + m.passAtt.toFixed(0) + ' att, no rushing';
+                } else {
+                    primary = 'Playable'; exposure = 'Low Exposure';
+                    reason = 'PLAYABLE: ' + m.passAtt.toFixed(0) + ' att, ' + vx;
+                }
+            } else if (pos === 'RB') {
+                const B = T.rb;
+                let committee = m.rushAtt > 0 && m.rushAtt < B.committeeRush && m.tgt < B.committeeTgt;
+                if (committee && pp >= B.committeeKeepProjPct) committee = false;
+                const tdLikely = m.pTD >= 0.50 || m.xTD >= 0.60;
+                const hitsValue = vp >= B.coreValPct;
+                const baseCore = m.opps >= B.coreOpps && hitsValue && !committee;
+                role = committee ? 'committee' : (m.tgt >= 4 ? 'three-down' : 'lead back');
+                if (baseCore && tdLikely && m.fav >= 6) {
+                    primary = 'Extreme Core'; exposure = 'High Exposure';
+                    reason = 'CORE: ' + m.opps.toFixed(0) + ' opps, ' + vx + ' (' + cashTop(vp) + ' RB value), ' + m.xTD.toFixed(2) + ' xTD, ' + (p.Team || '') + ' -' + m.fav.toFixed(1);
+                } else if (baseCore && tdLikely) {
+                    primary = 'Core Play'; exposure = 'High Exposure';
+                    reason = 'CORE: ' + m.opps.toFixed(0) + ' opps, ' + vx + ' (' + cashTop(vp) + ' RB value), ' + m.pTD.toFixed(2) + ' P(TD)';
+                } else if (baseCore) {
+                    primary = 'Core Play';
+                    exposure = (m.opps >= 20 || m.fav >= 6) ? 'High Exposure' : 'Mid Exposure';
+                    reason = 'CORE: ' + m.opps.toFixed(0) + ' opps, ' + vx + ' (' + cashTop(vp) + ' RB value)';
+                } else if (m.opps >= B.favOpps && m.fav >= B.favSpread && !committee) {
+                    primary = 'Core Play'; exposure = 'High Exposure';
+                    reason = 'CORE: ' + m.opps.toFixed(0) + ' opps, run script -' + m.fav.toFixed(1) + ', ' + vx;
+                } else if (m.opps >= B.safeOpps && !committee) {
+                    primary = 'Safe';
+                    exposure = (m.opps >= 20 || m.fav >= 7) ? 'High Exposure' : 'Mid Exposure';
+                    reason = 'SAFE: ' + m.opps.toFixed(0) + ' opps, ' + vx + (tdLikely ? '' : ', <50% TD');
+                } else if (!committee && ((sp <= B.valueSalPct && m.opps >= 14 && m.opps <= 18 && vp >= 0.5) || (sp <= B.valueCheapPct && m.opps >= B.valueOpps && vp >= B.valueValPct))) {
+                    primary = 'Core Value';
+                    exposure = m.opps >= 16 ? 'Mid Exposure' : 'Low Exposure';
+                    reason = 'CORE VALUE: $' + m.sal + ' (' + cashBottom(sp) + ' RB salary), ' + m.opps.toFixed(0) + ' opps, ' + vx;
+                } else if (pp >= 0.6 && vp >= 0.4) {
+                    primary = 'Playable'; exposure = 'Low Exposure';
+                    reason = 'PLAYABLE: ' + m.proj.toFixed(1) + ' pts (' + cashTop(pp) + ' of RBs), ' + m.opps.toFixed(0) + ' opps, ' + vx;
+                } else if (m.opps < B.safeOpps || committee || (!hitsValue && m.xTD < 0.4 && m.pTD < 0.4)) {
+                    primary = 'Fade'; exposure = 'Zero / Fade';
+                    reason = committee ? 'FADE: committee / split work' : 'FADE: ' + m.opps.toFixed(0) + ' opps, needs a TD to pay';
+                } else {
+                    primary = 'Playable'; exposure = 'Low Exposure';
+                    reason = 'PLAYABLE: ' + m.opps.toFixed(0) + ' opps, ' + vx;
+                }
+            } else if (pos === 'WR') {
+                const W = T.wr;
+                const usableTotal = m.ou == null || m.ou > T.lowTotal;
+                role = m.tgt >= 8 ? 'WR1' : (m.tgt >= 6 ? 'WR2' : 'complement');
+                if (m.tgt >= W.coreTgt && vp >= W.coreValPct && usableTotal) {
+                    primary = 'Core Play'; exposure = 'High Exposure';
+                    reason = 'CORE: ' + m.tgt.toFixed(1) + ' tgt, ' + vx + ' (' + cashTop(vp) + ' WR value)';
+                } else if (m.tgt >= W.safeTgt) {
+                    primary = 'Safe'; exposure = 'Mid Exposure';
+                    reason = 'SAFE: ' + m.tgt.toFixed(1) + ' tgt, ' + vx + (usableTotal ? '' : ', ' + (m.ou != null ? m.ou.toFixed(1) + ' total' : 'capped total'));
+                } else if (sp <= W.valueSalPct && vp >= W.valueValPct && m.tgt >= W.valueTgt) {
+                    primary = 'Core Value'; exposure = 'Low Exposure';
+                    reason = 'CORE VALUE: $' + m.sal + ' (' + cashBottom(sp) + ' WR salary), ' + m.tgt.toFixed(1) + ' tgt, ' + vx;
+                } else if (m.tgt >= W.valueTgt && sp <= 0.35) {
+                    primary = 'Playable'; exposure = 'Low Exposure';
+                    reason = 'PLAYABLE: cheap ($' + m.sal + '), ' + m.tgt.toFixed(1) + ' tgt, ' + m.proj.toFixed(1) + ' pts, ' + vx;
+                } else if (m.tgt >= W.lowTgt || pp >= 0.6) {
+                    primary = 'Playable'; exposure = 'Low Exposure';
+                    reason = 'PLAYABLE: ' + m.tgt.toFixed(1) + ' tgt, ' + m.proj.toFixed(1) + ' pts (' + cashTop(pp) + ' of WRs), ' + vx;
+                } else {
+                    primary = 'Fade'; exposure = 'Zero / Fade';
+                    reason = 'FADE: ' + m.tgt.toFixed(1) + ' tgt, ' + m.proj.toFixed(1) + ' pts, ' + vx;
+                }
+            } else if (pos === 'TE') {
+                const E = T.te;
+                role = m.tgt >= 6 ? 'TE1' : 'secondary TE';
+                const usableTotal = m.ou == null || m.ou > T.lowTotal;
+                if (m.tgt >= E.coreTgt && vp >= E.coreValPct && usableTotal) {
+                    primary = 'Core Play'; exposure = 'High Exposure';
+                    reason = 'CORE: ' + m.tgt.toFixed(1) + ' tgt, ' + vx + ' (' + cashTop(vp) + ' TE value)';
+                } else if (sp <= E.valueSalPct && vp >= E.valueValPct && m.tgt >= E.valueTgt) {
+                    primary = 'Core Value'; exposure = 'Low Exposure';
+                    reason = 'CORE VALUE: $' + m.sal + ' (' + cashBottom(sp) + ' TE salary), ' + m.tgt.toFixed(1) + ' tgt, ' + vx;
+                } else if (m.tgt >= E.coreTgt) {
+                    primary = 'Safe'; exposure = 'Mid Exposure';
+                    reason = 'SAFE: ' + m.tgt.toFixed(1) + ' tgt, ' + vx;
+                } else if (m.tgt > E.fadeTgt) {
+                    primary = 'Playable'; exposure = 'Low Exposure';
+                    reason = 'PLAYABLE: ' + m.tgt.toFixed(1) + ' tgt, ' + m.proj.toFixed(1) + ' pts, ' + vx;
+                } else if (m.tgt <= E.fadeTgt || pp < E.fadeProjPct) {
+                    primary = 'Fade'; exposure = 'Zero / Fade';
+                    reason = 'FADE: ' + m.tgt.toFixed(1) + ' tgt, ' + m.proj.toFixed(1) + ' pts';
+                } else {
+                    primary = 'Playable'; exposure = 'Low Exposure';
+                    reason = 'PLAYABLE: ' + m.tgt.toFixed(1) + ' tgt, ' + vx;
+                }
+            } else {
+                reason = 'PLAYABLE: ' + m.proj.toFixed(1) + ' pts, ' + vx;
+            }
+            return { primary, exposure, reason, role, rel };
+        }
         function cashTagClass(tag) {
             if (tag === 'Extreme Core') return 'tag-extreme';
             if (tag === 'Core Play') return 'tag-core';
             if (tag === 'Safe') return 'tag-safe';
             if (tag === 'Core Value') return 'tag-value';
             if (tag === 'Fade') return 'tag-fade';
+            if (tag === 'Depth') return 'tag-depth';
             return 'tag-play';
         }
 
@@ -17865,7 +18017,8 @@ document.getElementById('leverageSection').style.display = 'block';
         }
         function cashPills(p) {
             const pack = cashTagPlayer(p);
-            return `<span class="cs-tag ${cashTagClass(pack.primary)}" title="Cash role: how strong the play is">${pack.primary}</span><span class="cs-tag tag-exp" title="Suggested cash exposure band">Exp: ${String(pack.exposure||'').replace(' Exposure','')}</span>`;
+            const tip = (CASH_TAG_HELP[pack.primary] || '') + (pack.reason ? ' — ' + pack.reason : '');
+            return `<span class="cs-tag ${cashTagClass(pack.primary)}" title="${csEsc(tip)}">${pack.primary}</span><span class="cs-tag tag-exp" title="Suggested cash exposure band${pack.reason ? ': ' + csEsc(pack.reason) : ''}">Exp: ${String(pack.exposure||'').replace(' Exposure','')}</span>`;
         }
         function csPosProjGroups(p) {
             const pos = csPos(p);
