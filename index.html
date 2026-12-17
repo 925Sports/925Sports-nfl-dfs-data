@@ -1332,6 +1332,17 @@
             background: var(--border-color);
             margin: 0.3rem 0;
         }
+        .player-action-menu { max-height: calc(100vh - 16px); overflow-y: auto; }
+        .player-action-menu .pam-head { display: none; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.35rem 0.5rem 0.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 0.3rem; font-weight: 700; font-size: 0.9rem; }
+        .player-action-menu .pam-head button { width: auto; padding: 0.3rem 0.6rem; font-size: 0.8rem; color: var(--muted); }
+        .player-action-menu.sheet { left: 0 !important; right: 0; top: auto !important; bottom: 0; min-width: 0; border-radius: 16px 16px 0 0; padding: 0.5rem 0.6rem calc(0.6rem + env(safe-area-inset-bottom)); max-height: 75vh; box-shadow: 0 -12px 40px rgba(0,0,0,0.45); }
+        .player-action-menu.sheet .pam-head { display: flex; }
+        .player-action-menu.sheet button { padding: 0.75rem 0.8rem; font-size: 0.95rem; }
+        .pam-backdrop { display: none; position: fixed; inset: 0; z-index: 1099; background: rgba(0,0,0,0.45); }
+        .pam-backdrop.show { display: block; }
+        .pool-menu-btn { font-weight: 700; letter-spacing: 0.05em; }
+        body.m-ui .pool-menu-btn, body.mobile-ui .pool-menu-btn { min-width: 34px; min-height: 30px; font-size: 1rem; }
+        @media (max-width: 767px) { .pool-menu-btn { min-width: 34px; min-height: 30px; font-size: 1rem; } }
 
         .pool-filter-bar {
             display: flex;
@@ -5020,7 +5031,9 @@
     </div>
 
     <!-- PLAYER ACTION MENU (right-click / context) -->
-    <div id="playerActionMenu" class="player-action-menu">
+    <div id="playerActionBackdrop" class="pam-backdrop"></div>
+    <div id="playerActionMenu" class="player-action-menu" role="menu">
+        <div class="pam-head"><span id="playerActionName"></span><button type="button" onclick="closePlayerMenu()">Close</button></div>
         <button onclick="playerAction('force')">🔒 Force into every lineup</button>
         <button onclick="playerAction('core')">⭐ Add to Core Lock</button>
         <button onclick="playerAction('exclude')">✕ Exclude</button>
@@ -8453,21 +8466,68 @@
         }
 
         // ========== PLAYER ACTIONS (Force / Core / Exclude / Injury) ==========
+        function playerMenuIsPhone() {
+            return window.innerWidth <= 767 || document.body.classList.contains('m-ui') || document.body.classList.contains('mobile-ui');
+        }
+        function closePlayerMenu() {
+            document.getElementById('playerActionMenu')?.classList.remove('show', 'sheet');
+            document.getElementById('playerActionBackdrop')?.classList.remove('show');
+        }
         function showPlayerMenu(e, playerName) {
             e.preventDefault();
             e.stopPropagation();
             playerActionTarget = playerName;
             const menu = document.getElementById('playerActionMenu');
+            const nameEl = document.getElementById('playerActionName');
+            if (nameEl) nameEl.textContent = String(playerName || '');
+            if (playerMenuIsPhone()) {
+                // Phones: open as a bottom sheet with big tap targets.
+                menu.classList.add('show', 'sheet');
+                document.getElementById('playerActionBackdrop')?.classList.add('show');
+                return;
+            }
+            menu.classList.remove('sheet');
             menu.classList.add('show');
-            // Position near cursor, keep on screen
+            // Position near the cursor, or under the ⋯ button when it was clicked; keep on screen.
             let x = e.clientX, y = e.clientY;
-            menu.style.left = Math.min(x, window.innerWidth - 220) + 'px';
-            menu.style.top = Math.min(y, window.innerHeight - 320) + 'px';
+            const btn = e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget : null;
+            if (btn && (btn.tagName === 'BUTTON' || !(x || y))) { const r = btn.getBoundingClientRect(); x = r.left; y = r.bottom + 4; }
+            const w = menu.offsetWidth || 220, h = menu.offsetHeight || 320;
+            menu.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
+            menu.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
         }
 
-        document.addEventListener('click', () => {
-            document.getElementById('playerActionMenu')?.classList.remove('show');
+        document.addEventListener('click', (e) => {
+            // The ⋯ button opens the menu; any other click (an item, Close, the backdrop) closes it.
+            if (e.target && e.target.closest && e.target.closest('.pool-menu-btn')) return;
+            closePlayerMenu();
         });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayerMenu(); });
+        // Long-press a player name on a phone opens the same menu.
+        (function () {
+            let timer = null, startX = 0, startY = 0, fired = 0;
+            document.addEventListener('touchstart', (e) => {
+                const nameEl = e.target && e.target.closest && e.target.closest('.pool-name-row');
+                if (!nameEl) return;
+                const btn = nameEl.querySelector('.pool-menu-btn');
+                if (!btn) return;
+                const t = e.touches[0]; startX = t.clientX; startY = t.clientY;
+                clearTimeout(timer);
+                timer = setTimeout(() => { fired = 0; btn.click(); fired = Date.now(); }, 550);
+            }, { passive: true });
+            const cancel = () => clearTimeout(timer);
+            document.addEventListener('touchend', cancel, { passive: true });
+            document.addEventListener('touchcancel', cancel, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                const t = e.touches[0];
+                if (Math.abs(t.clientX - startX) > 10 || Math.abs(t.clientY - startY) > 10) cancel();
+            }, { passive: true });
+            // Swallow the tap that ends a long-press so it does not also open stack partners.
+            document.addEventListener('click', (e) => {
+                // (including one that lands on a menu item that just appeared under the finger).
+                if (fired && Date.now() - fired < 800) { e.stopPropagation(); e.preventDefault(); fired = 0; }
+            }, true);
+        })();
 
         function playerAction(action) {
             const name = playerActionTarget;
@@ -11743,8 +11803,9 @@
                     <td class="player-name-cell">
                         <div class="player-prio-wrap">
                             <span class="pool-name-row">
-                                <span onclick="openStackSuggest('${safeName}')" oncontextmenu="showPlayerMenu(event, '${safeName}')" title="Click = stack partners • Right-click = actions" style="cursor:pointer;">${row.displayName}${injAbbr(row)}${badges}</span>
+                                <span onclick="openStackSuggest('${safeName}')" oncontextmenu="showPlayerMenu(event, '${safeName}')" title="Click = stack partners • Right-click, long-press or ⋯ = actions" style="cursor:pointer;">${row.displayName}${injAbbr(row)}${badges}</span>
                                 <button type="button" class="pool-card-btn" title="Open cheat sheet profile" onclick="event.stopPropagation();openCsDrawer('${(row.baseName||row.displayName).replace(/'/g,"\\'").replace(/ \(CPT\)$/,'')}')">▣</button>
+                                <button type="button" class="pool-card-btn pool-menu-btn" title="Player actions: force, core lock, exclude, injury, stacks" aria-label="Player actions" aria-haspopup="menu" onclick="showPlayerMenu(event, '${safeName}')">⋯</button>
                             </span>
                             <select title="Exposure tier — boosts optimizer weight &amp; sets min/max exposure (works with 0 projection)" onchange="playerActionTarget='${safeName}'; setPlayerPriority(this.value)">
                                 <option value="" ${!prioKey?'selected':''}>— Exposure tier</option>
