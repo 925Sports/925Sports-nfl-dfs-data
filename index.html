@@ -17934,6 +17934,7 @@ document.getElementById('leverageSection').style.display = 'block';
         const LEV_BOOM_MULT = 1.5;   // Boom% = chance of scoring at least 1.5x projection
         const LEV_CV = { QB: 0.28, RB: 0.38, WR: 0.42, TE: 0.40, DST: 0.48, K: 0.45 };
         let levModelCache = { key: null, rows: [], byName: new Map(), meta: {} };
+        let levCache = new Map();
         let levSort = { key: 'lev', dir: -1 };
 
         function levRng(seed) {
