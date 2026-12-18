@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T05:24:43.877750Z",
+  "updated": "2026-12-18T05:40:08.070223Z",
   "slateId": "WEEKLY",
   "players": {
     "josh allen_qb": {
@@ -12,12 +12,12 @@
       "stats": {
         "fpts": 24.31,
         "pass_cmp": 22.19,
-        "pass_att": 34.44,
-        "pass_yds": 272.11,
+        "pass_att": 34.45,
+        "pass_yds": 272.12,
         "pass_td": 1.75,
         "int": 0.83,
         "rush_att": 6.78,
-        "rush_yds": 35.93,
+        "rush_yds": 35.92,
         "rush_td": 0.64,
         "rec": 0.0,
         "tgts": 0.0,
@@ -186,6 +186,29 @@
         "rec_td": 0.14
       }
     },
+    "c.j. stroud_qb": {
+      "info": {
+        "player": "C.J. Stroud",
+        "position": "QB",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 19.07,
+        "pass_cmp": 21.99,
+        "pass_att": 34.46,
+        "pass_yds": 251.89,
+        "pass_td": 1.84,
+        "int": 0.6,
+        "rush_att": 3.21,
+        "rush_yds": 13.57,
+        "rush_td": 0.16,
+        "rec": 0.0,
+        "tgts": 0.0,
+        "rec_yds": 0.0,
+        "rec_td": 0.0
+      }
+    },
     "jordan love_qb": {
       "info": {
         "player": "Jordan Love",
@@ -299,29 +322,6 @@
         "tgts": 4.44,
         "rec_yds": 25.18,
         "rec_td": 0.17
-      }
-    },
-    "c.j. stroud_qb": {
-      "info": {
-        "player": "C.J. Stroud",
-        "position": "QB",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 18.52,
-        "pass_cmp": 20.83,
-        "pass_att": 32.64,
-        "pass_yds": 238.62,
-        "pass_td": 1.79,
-        "int": 0.57,
-        "rush_att": 3.42,
-        "rush_yds": 14.46,
-        "rush_td": 0.17,
-        "rec": 0.0,
-        "tgts": 0.0,
-        "rec_yds": 0.0,
-        "rec_td": 0.0
       }
     },
     "jaxon smith-njigba_wr": {
@@ -830,6 +830,29 @@
         "rec_td": 0.02
       }
     },
+    "trevor lawrence_qb": {
+      "info": {
+        "player": "Trevor Lawrence",
+        "position": "QB",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 15.89,
+        "pass_cmp": 19.5,
+        "pass_att": 30.6,
+        "pass_yds": 245.44,
+        "pass_td": 1.22,
+        "int": 0.66,
+        "rush_att": 2.92,
+        "rush_yds": 12.72,
+        "rush_td": 0.13,
+        "rec": 0.0,
+        "tgts": 0.0,
+        "rec_yds": 0.0,
+        "rec_td": 0.0
+      }
+    },
     "zach charbonnet_rb": {
       "info": {
         "player": "Zach Charbonnet",
@@ -939,29 +962,6 @@
         "rush_att": 3.0,
         "rush_yds": 11.77,
         "rush_td": 0.13,
-        "rec": 0.0,
-        "tgts": 0.0,
-        "rec_yds": 0.0,
-        "rec_td": 0.0
-      }
-    },
-    "trevor lawrence_qb": {
-      "info": {
-        "player": "Trevor Lawrence",
-        "position": "QB",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 15.28,
-        "pass_cmp": 18.42,
-        "pass_att": 28.9,
-        "pass_yds": 231.79,
-        "pass_td": 1.16,
-        "int": 0.62,
-        "rush_att": 3.1,
-        "rush_yds": 13.51,
-        "rush_td": 0.14,
         "rec": 0.0,
         "tgts": 0.0,
         "rec_yds": 0.0,
@@ -1175,29 +1175,6 @@
         "rec_td": 0.43
       }
     },
-    "bhayshul tuten_rb": {
-      "info": {
-        "player": "Bhayshul Tuten",
-        "position": "RB",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 14.15,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 19.37,
-        "rush_yds": 80.58,
-        "rush_td": 0.56,
-        "rec": 1.83,
-        "tgts": 2.25,
-        "rec_yds": 15.59,
-        "rec_td": 0.08
-      }
-    },
     "spencer rattler_qb": {
       "info": {
         "player": "Spencer Rattler",
@@ -1357,6 +1334,29 @@
         "tgts": 7.88,
         "rec_yds": 78.8,
         "rec_td": 0.57
+      }
+    },
+    "bhayshul tuten_rb": {
+      "info": {
+        "player": "Bhayshul Tuten",
+        "position": "RB",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 13.59,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 18.23,
+        "rush_yds": 75.86,
+        "rush_td": 0.52,
+        "rec": 1.94,
+        "tgts": 2.39,
+        "rec_yds": 16.51,
+        "rec_td": 0.08
       }
     },
     "javonte williams_rb": {
@@ -1635,6 +1635,29 @@
         "rec_td": 0.0
       }
     },
+    "nico collins_wr": {
+      "info": {
+        "player": "Nico Collins",
+        "position": "WR",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 12.21,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 4.99,
+        "tgts": 7.69,
+        "rec_yds": 70.72,
+        "rec_td": 0.44
+      }
+    },
     "drake london_wr": {
       "info": {
         "player": "Drake London",
@@ -1750,29 +1773,6 @@
         "rec_td": 0.19
       }
     },
-    "woody marks_rb": {
-      "info": {
-        "player": "Woody Marks",
-        "position": "RB",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 11.83,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 15.39,
-        "rush_yds": 60.18,
-        "rush_td": 0.38,
-        "rec": 2.42,
-        "tgts": 3.17,
-        "rec_yds": 17.01,
-        "rec_td": 0.1
-      }
-    },
     "tommy devito_qb": {
       "info": {
         "player": "Tommy DeVito",
@@ -1794,29 +1794,6 @@
         "tgts": 0.0,
         "rec_yds": 0.0,
         "rec_td": 0.0
-      }
-    },
-    "nico collins_wr": {
-      "info": {
-        "player": "Nico Collins",
-        "position": "WR",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 11.58,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 4.73,
-        "tgts": 7.28,
-        "rec_yds": 66.99,
-        "rec_td": 0.42
       }
     },
     "jalen coker_wr": {
@@ -1842,6 +1819,29 @@
         "rec_td": 0.4
       }
     },
+    "parker washington_wr": {
+      "info": {
+        "player": "Parker Washington",
+        "position": "WR",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 11.55,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 4.6,
+        "tgts": 7.32,
+        "rec_yds": 74.89,
+        "rec_td": 0.32
+      }
+    },
     "sean tucker_rb": {
       "info": {
         "player": "Sean Tucker",
@@ -1863,6 +1863,29 @@
         "tgts": 0.4,
         "rec_yds": 2.13,
         "rec_td": 0.01
+      }
+    },
+    "woody marks_rb": {
+      "info": {
+        "player": "Woody Marks",
+        "position": "RB",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 11.5,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 14.44,
+        "rush_yds": 56.47,
+        "rush_td": 0.35,
+        "rec": 2.55,
+        "tgts": 3.34,
+        "rec_yds": 17.95,
+        "rec_td": 0.11
       }
     },
     "mike evans_wr": {
@@ -2024,29 +2047,6 @@
         "tgts": 3.39,
         "rec_yds": 15.4,
         "rec_td": 0.09
-      }
-    },
-    "parker washington_wr": {
-      "info": {
-        "player": "Parker Washington",
-        "position": "WR",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 10.95,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 4.35,
-        "tgts": 6.91,
-        "rec_yds": 70.72,
-        "rec_td": 0.31
       }
     },
     "jordan mason_rb": {
@@ -2854,6 +2854,29 @@
         "rec_td": 0.23
       }
     },
+    "jakobi meyers_wr": {
+      "info": {
+        "player": "Jakobi Meyers",
+        "position": "WR",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 7.42,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 3.72,
+        "tgts": 5.48,
+        "rec_yds": 46.64,
+        "rec_td": 0.15
+      }
+    },
     "malachi fields_wr": {
       "info": {
         "player": "Malachi Fields",
@@ -2923,15 +2946,15 @@
         "rec_td": 0.23
       }
     },
-    "jakobi meyers_wr": {
+    "xavier hutchinson_wr": {
       "info": {
-        "player": "Jakobi Meyers",
+        "player": "Xavier Hutchinson",
         "position": "WR",
-        "team": "JAC",
-        "opp": "HOU"
+        "team": "HOU",
+        "opp": "JAC"
       },
       "stats": {
-        "fpts": 7.06,
+        "fpts": 7.08,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -2940,10 +2963,10 @@
         "rush_att": 0.0,
         "rush_yds": 0.0,
         "rush_td": 0.0,
-        "rec": 3.51,
-        "tgts": 5.17,
-        "rec_yds": 44.05,
-        "rec_td": 0.15
+        "rec": 3.44,
+        "tgts": 5.86,
+        "rec_yds": 36.99,
+        "rec_td": 0.28
       }
     },
     "pat bryant_wr": {
@@ -3059,29 +3082,6 @@
         "tgts": 6.54,
         "rec_yds": 47.87,
         "rec_td": 0.0
-      }
-    },
-    "xavier hutchinson_wr": {
-      "info": {
-        "player": "Xavier Hutchinson",
-        "position": "WR",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 6.73,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 3.26,
-        "tgts": 5.55,
-        "rec_yds": 35.04,
-        "rec_td": 0.27
       }
     },
     "darren waller_te": {
@@ -3337,6 +3337,29 @@
         "rec_td": 0.11
       }
     },
+    "dalton schultz_te": {
+      "info": {
+        "player": "Dalton Schultz",
+        "position": "TE",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 6.37,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 3.47,
+        "tgts": 4.86,
+        "rec_yds": 31.32,
+        "rec_td": 0.25
+      }
+    },
     "ryan flournoy_wr": {
       "info": {
         "player": "Ryan Flournoy",
@@ -3426,29 +3449,6 @@
         "rec": 2.5,
         "tgts": 4.55,
         "rec_yds": 35.26,
-        "rec_td": 0.24
-      }
-    },
-    "dalton schultz_te": {
-      "info": {
-        "player": "Dalton Schultz",
-        "position": "TE",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 6.05,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 3.29,
-        "tgts": 4.6,
-        "rec_yds": 29.67,
         "rec_td": 0.24
       }
     },
@@ -3590,6 +3590,52 @@
         "rec_td": 0.08
       }
     },
+    "tank dell_wr": {
+      "info": {
+        "player": "Tank Dell",
+        "position": "WR",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 5.79,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 2.61,
+        "tgts": 4.03,
+        "rec_yds": 32.5,
+        "rec_td": 0.21
+      }
+    },
+    "brenton strange_te": {
+      "info": {
+        "player": "Brenton Strange",
+        "position": "TE",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 5.79,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 2.89,
+        "tgts": 3.8,
+        "rec_yds": 33.61,
+        "rec_td": 0.17
+      }
+    },
     "aj barner_te": {
       "info": {
         "player": "AJ Barner",
@@ -3705,29 +3751,6 @@
         "rec_td": 0.22
       }
     },
-    "tank dell_wr": {
-      "info": {
-        "player": "Tank Dell",
-        "position": "WR",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 5.55,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 2.47,
-        "tgts": 3.82,
-        "rec_yds": 30.79,
-        "rec_td": 0.21
-      }
-    },
     "germie bernard_wr": {
       "info": {
         "player": "Germie Bernard",
@@ -3774,15 +3797,15 @@
         "rec_td": 0.21
       }
     },
-    "brenton strange_te": {
+    "marvin harrison jr._wr": {
       "info": {
-        "player": "Brenton Strange",
-        "position": "TE",
-        "team": "JAC",
-        "opp": "HOU"
+        "player": "Marvin Harrison Jr.",
+        "position": "WR",
+        "team": "HOU",
+        "opp": "JAC"
       },
       "stats": {
-        "fpts": 5.46,
+        "fpts": 5.42,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -3791,10 +3814,10 @@
         "rush_att": 0.0,
         "rush_yds": 0.0,
         "rush_td": 0.0,
-        "rec": 2.73,
-        "tgts": 3.58,
-        "rec_yds": 31.74,
-        "rec_td": 0.16
+        "rec": 2.33,
+        "tgts": 4.03,
+        "rec_yds": 29.39,
+        "rec_td": 0.22
       }
     },
     "jordyn tyson_wr": {
@@ -3887,29 +3910,6 @@
         "tgts": 3.81,
         "rec_yds": 24.93,
         "rec_td": 0.24
-      }
-    },
-    "marvin harrison jr._wr": {
-      "info": {
-        "player": "Marvin Harrison Jr.",
-        "position": "WR",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 5.21,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 2.21,
-        "tgts": 3.82,
-        "rec_yds": 27.84,
-        "rec_td": 0.22
       }
     },
     "kevin coleman_wr": {
@@ -4050,6 +4050,29 @@
         "rec_td": 0.0
       }
     },
+    "kayshon boutte_wr": {
+      "info": {
+        "player": "Kayshon Boutte",
+        "position": "WR",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 4.96,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 1.79,
+        "tgts": 2.79,
+        "rec_yds": 25.62,
+        "rec_td": 0.25
+      }
+    },
     "hunter henry_te": {
       "info": {
         "player": "Hunter Henry",
@@ -4140,29 +4163,6 @@
         "tgts": 3.02,
         "rec_yds": 27.02,
         "rec_td": 0.22
-      }
-    },
-    "kayshon boutte_wr": {
-      "info": {
-        "player": "Kayshon Boutte",
-        "position": "WR",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 4.78,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 1.7,
-        "tgts": 2.64,
-        "rec_yds": 24.27,
-        "rec_td": 0.25
       }
     },
     "eli raridon_te": {
@@ -4717,6 +4717,29 @@
         "rec_td": 0.15
       }
     },
+    "josh cameron_wr": {
+      "info": {
+        "player": "Josh Cameron",
+        "position": "WR",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 3.83,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 1.8,
+        "tgts": 2.72,
+        "rec_yds": 23.11,
+        "rec_td": 0.11
+      }
+    },
     "zachariah branch_wr": {
       "info": {
         "player": "Zachariah Branch",
@@ -4832,6 +4855,29 @@
         "rec_td": 0.08
       }
     },
+    "brian thomas jr._wr": {
+      "info": {
+        "player": "Brian Thomas Jr.",
+        "position": "WR",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 3.6,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 1.44,
+        "tgts": 2.39,
+        "rec_yds": 19.78,
+        "rec_td": 0.15
+      }
+    },
     "brevyn spann-ford_te": {
       "info": {
         "player": "Brevyn Spann-Ford",
@@ -4898,29 +4944,6 @@
         "rec": 1.55,
         "tgts": 2.83,
         "rec_yds": 22.37,
-        "rec_td": 0.1
-      }
-    },
-    "josh cameron_wr": {
-      "info": {
-        "player": "Josh Cameron",
-        "position": "WR",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 3.59,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 1.7,
-        "tgts": 2.57,
-        "rec_yds": 21.83,
         "rec_td": 0.1
       }
     },
@@ -5037,29 +5060,6 @@
         "tgts": 2.55,
         "rec_yds": 17.41,
         "rec_td": 0.11
-      }
-    },
-    "brian thomas jr._wr": {
-      "info": {
-        "player": "Brian Thomas Jr.",
-        "position": "WR",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 3.45,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 1.36,
-        "tgts": 2.25,
-        "rec_yds": 18.68,
-        "rec_td": 0.15
       }
     },
     "darnell mooney_wr": {
@@ -5384,6 +5384,29 @@
         "rec_td": 0.08
       }
     },
+    "nate boerkircher_te": {
+      "info": {
+        "player": "Nate Boerkircher",
+        "position": "TE",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 2.95,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 1.44,
+        "tgts": 1.96,
+        "rec_yds": 15.07,
+        "rec_td": 0.12
+      }
+    },
     "seth mcgowan_rb": {
       "info": {
         "player": "Seth McGowan",
@@ -5520,29 +5543,6 @@
         "tgts": 2.09,
         "rec_yds": 12.26,
         "rec_td": 0.15
-      }
-    },
-    "nate boerkircher_te": {
-      "info": {
-        "player": "Nate Boerkircher",
-        "position": "TE",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 2.76,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 1.36,
-        "tgts": 1.85,
-        "rec_yds": 14.23,
-        "rec_td": 0.11
       }
     },
     "charlie kolar_te": {
@@ -6258,6 +6258,29 @@
         "rec_td": 0.06
       }
     },
+    "tanner koziol_te": {
+      "info": {
+        "player": "Tanner Koziol",
+        "position": "TE",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 1.47,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 0.75,
+        "tgts": 1.01,
+        "rec_yds": 7.38,
+        "rec_td": 0.06
+      }
+    },
     "nate adkins_te": {
       "info": {
         "player": "Nate Adkins",
@@ -6327,27 +6350,27 @@
         "rec_td": 0.07
       }
     },
-    "tanner koziol_te": {
+    "lequint allen jr._rb": {
       "info": {
-        "player": "Tanner Koziol",
-        "position": "TE",
+        "player": "LeQuint Allen Jr.",
+        "position": "RB",
         "team": "JAC",
         "opp": "HOU"
       },
       "stats": {
-        "fpts": 1.41,
+        "fpts": 1.43,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
         "pass_td": 0.0,
         "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 0.7,
-        "tgts": 0.95,
-        "rec_yds": 6.97,
-        "rec_td": 0.06
+        "rush_att": 1.26,
+        "rush_yds": 4.7,
+        "rush_td": 0.02,
+        "rec": 0.62,
+        "tgts": 0.83,
+        "rec_yds": 4.3,
+        "rec_td": 0.02
       }
     },
     "johnny mundt_te": {
@@ -6396,29 +6419,6 @@
         "rec_td": 0.04
       }
     },
-    "lequint allen jr._rb": {
-      "info": {
-        "player": "LeQuint Allen Jr.",
-        "position": "RB",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 1.36,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 1.34,
-        "rush_yds": 5.0,
-        "rush_td": 0.02,
-        "rec": 0.59,
-        "tgts": 0.78,
-        "rec_yds": 4.06,
-        "rec_td": 0.01
-      }
-    },
     "hunter long_te": {
       "info": {
         "player": "Hunter Long",
@@ -6463,6 +6463,29 @@
         "tgts": 1.04,
         "rec_yds": 7.71,
         "rec_td": 0.05
+      }
+    },
+    "marlin klein_te": {
+      "info": {
+        "player": "Marlin Klein",
+        "position": "TE",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 1.33,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 0.65,
+        "tgts": 0.89,
+        "rec_yds": 5.86,
+        "rec_td": 0.07
       }
     },
     "jameis winston_qb": {
@@ -6578,29 +6601,6 @@
         "tgts": 0.97,
         "rec_yds": 6.45,
         "rec_td": 0.05
-      }
-    },
-    "marlin klein_te": {
-      "info": {
-        "player": "Marlin Klein",
-        "position": "TE",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 1.28,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 0.61,
-        "tgts": 0.84,
-        "rec_yds": 5.55,
-        "rec_td": 0.07
       }
     },
     "bauer sharp_te": {
@@ -7155,6 +7155,29 @@
         "rec_td": 0.04
       }
     },
+    "cj williams_wr": {
+      "info": {
+        "player": "CJ Williams",
+        "position": "WR",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 0.81,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 0.31,
+        "tgts": 0.49,
+        "rec_yds": 4.19,
+        "rec_td": 0.04
+      }
+    },
     "ray davis_rb": {
       "info": {
         "player": "Ray Davis",
@@ -7170,7 +7193,7 @@
         "pass_td": 0.0,
         "int": 0.0,
         "rush_att": 1.6,
-        "rush_yds": 6.11,
+        "rush_yds": 6.1,
         "rush_td": 0.03,
         "rec": 0.0,
         "tgts": 0.0,
@@ -7337,29 +7360,6 @@
         "tgts": 0.59,
         "rec_yds": 5.06,
         "rec_td": 0.01
-      }
-    },
-    "cj williams_wr": {
-      "info": {
-        "player": "CJ Williams",
-        "position": "WR",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 0.72,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 0.29,
-        "tgts": 0.46,
-        "rec_yds": 3.95,
-        "rec_td": 0.03
       }
     },
     "j. michael sturdivant_wr": {
@@ -7592,29 +7592,6 @@
         "rec_td": 0.02
       }
     },
-    "ameer abdullah_rb": {
-      "info": {
-        "player": "Ameer Abdullah",
-        "position": "RB",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 0.6,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 1.27,
-        "rush_yds": 5.04,
-        "rush_td": 0.02,
-        "rec": 0.0,
-        "tgts": 0.0,
-        "rec_yds": 0.0,
-        "rec_td": 0.0
-      }
-    },
     "tyler conklin_te": {
       "info": {
         "player": "Tyler Conklin",
@@ -7659,6 +7636,29 @@
         "tgts": 0.37,
         "rec_yds": 2.32,
         "rec_td": 0.01
+      }
+    },
+    "ameer abdullah_rb": {
+      "info": {
+        "player": "Ameer Abdullah",
+        "position": "RB",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 0.58,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 1.2,
+        "rush_yds": 4.75,
+        "rush_td": 0.02,
+        "rec": 0.0,
+        "tgts": 0.0,
+        "rec_yds": 0.0,
+        "rec_td": 0.0
       }
     },
     "aaron rodgers_qb": {
@@ -8420,6 +8420,29 @@
         "rec_td": 0.01
       }
     },
+    "foster moreau_te": {
+      "info": {
+        "player": "Foster Moreau",
+        "position": "TE",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 0.19,
+        "pass_cmp": 0.0,
+        "pass_att": 0.0,
+        "pass_yds": 0.0,
+        "pass_td": 0.0,
+        "int": 0.0,
+        "rush_att": 0.0,
+        "rush_yds": 0.0,
+        "rush_td": 0.0,
+        "rec": 0.08,
+        "tgts": 0.11,
+        "rec_yds": 0.85,
+        "rec_td": 0.01
+      }
+    },
     "sione vaki_rb": {
       "info": {
         "player": "Sione Vaki",
@@ -8512,29 +8535,6 @@
         "rec_td": 0.0
       }
     },
-    "foster moreau_te": {
-      "info": {
-        "player": "Foster Moreau",
-        "position": "TE",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 0.18,
-        "pass_cmp": 0.0,
-        "pass_att": 0.0,
-        "pass_yds": 0.0,
-        "pass_td": 0.0,
-        "int": 0.0,
-        "rush_att": 0.0,
-        "rush_yds": 0.0,
-        "rush_td": 0.0,
-        "rec": 0.08,
-        "tgts": 0.1,
-        "rec_yds": 0.81,
-        "rec_td": 0.01
-      }
-    },
     "max bredeson_rb": {
       "info": {
         "player": "Max Bredeson",
@@ -8612,7 +8612,7 @@
         "opp": "JAC"
       },
       "stats": {
-        "fpts": 0.14,
+        "fpts": 0.15,
         "pass_cmp": 0.0,
         "pass_att": 0.0,
         "pass_yds": 0.0,
@@ -8622,8 +8622,8 @@
         "rush_yds": 0.0,
         "rush_td": 0.0,
         "rec": 0.06,
-        "tgts": 0.08,
-        "rec_yds": 0.52,
+        "tgts": 0.09,
+        "rec_yds": 0.55,
         "rec_td": 0.01
       }
     },
@@ -9198,7 +9198,7 @@
         "rush_td": 0.0,
         "rec": 0.01,
         "tgts": 0.02,
-        "rec_yds": 0.14,
+        "rec_yds": 0.15,
         "rec_td": 0.0
       }
     },
@@ -9387,9 +9387,9 @@
         "opp": "CHI"
       },
       "stats": {
-        "fpts": 9.78,
-        "fg": 1.8,
-        "xpt": 3.92
+        "fpts": 9.76,
+        "fg": 1.79,
+        "xpt": 3.9
       }
     },
     "chase mclaughlin_k": {
@@ -9400,9 +9400,9 @@
         "opp": "NO"
       },
       "stats": {
-        "fpts": 9.62,
-        "fg": 2.16,
-        "xpt": 2.17
+        "fpts": 9.61,
+        "fg": 2.15,
+        "xpt": 2.16
       }
     },
     "jason myers_k": {
@@ -9483,6 +9483,19 @@
         "xpt": 3.43
       }
     },
+    "trey smack_k": {
+      "info": {
+        "player": "Trey Smack",
+        "position": "K",
+        "team": "GB",
+        "opp": "MIA"
+      },
+      "stats": {
+        "fpts": 8.94,
+        "fg": 1.74,
+        "xpt": 3.12
+      }
+    },
     "ryan fitzgerald_k": {
       "info": {
         "player": "Ryan Fitzgerald",
@@ -9496,19 +9509,6 @@
         "xpt": 2.67
       }
     },
-    "trey smack_k": {
-      "info": {
-        "player": "Trey Smack",
-        "position": "K",
-        "team": "GB",
-        "opp": "MIA"
-      },
-      "stats": {
-        "fpts": 8.93,
-        "fg": 1.74,
-        "xpt": 3.11
-      }
-    },
     "ka'imi fairbairn_k": {
       "info": {
         "player": "Ka'imi Fairbairn",
@@ -9517,9 +9517,9 @@
         "opp": "JAC"
       },
       "stats": {
-        "fpts": 8.84,
-        "fg": 1.96,
-        "xpt": 1.62
+        "fpts": 8.85,
+        "fg": 1.97,
+        "xpt": 1.63
       }
     },
     "matt gay_k": {
@@ -9647,9 +9647,9 @@
         "opp": "BUF"
       },
       "stats": {
-        "fpts": 8.21,
-        "fg": 1.6,
-        "xpt": 2.49
+        "fpts": 8.2,
+        "fg": 1.59,
+        "xpt": 2.48
       }
     },
     "jake elliott_k": {
@@ -9960,6 +9960,23 @@
         "td": 0.18
       }
     },
+    "houston d/st_dst": {
+      "info": {
+        "player": "Houston D/ST",
+        "position": "DST",
+        "team": "HOU",
+        "opp": "JAC"
+      },
+      "stats": {
+        "fpts": 7.15,
+        "pa": 19.0,
+        "yds_agn": 328.75,
+        "sack": 2.21,
+        "int": 0.66,
+        "fr": 0.45,
+        "td": 0.2
+      }
+    },
     "pittsburgh d/st_dst": {
       "info": {
         "player": "Pittsburgh D/ST",
@@ -9974,23 +9991,6 @@
         "sack": 2.35,
         "int": 0.47,
         "fr": 0.42,
-        "td": 0.19
-      }
-    },
-    "houston d/st_dst": {
-      "info": {
-        "player": "Houston D/ST",
-        "position": "DST",
-        "team": "HOU",
-        "opp": "JAC"
-      },
-      "stats": {
-        "fpts": 6.94,
-        "pa": 19.0,
-        "yds_agn": 322.02,
-        "sack": 2.08,
-        "int": 0.62,
-        "fr": 0.45,
         "td": 0.19
       }
     },
@@ -10089,7 +10089,7 @@
       "stats": {
         "fpts": 5.49,
         "pa": 26.75,
-        "yds_agn": 385.79,
+        "yds_agn": 385.8,
         "sack": 2.45,
         "int": 0.65,
         "fr": 0.57,
@@ -10266,6 +10266,23 @@
         "td": 0.14
       }
     },
+    "jacksonville d/st_dst": {
+      "info": {
+        "player": "Jacksonville D/ST",
+        "position": "DST",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 4.39,
+        "pa": 22.5,
+        "yds_agn": 314.18,
+        "sack": 1.16,
+        "int": 0.6,
+        "fr": 0.18,
+        "td": 0.16
+      }
+    },
     "dallas d/st_dst": {
       "info": {
         "player": "Dallas D/ST",
@@ -10281,23 +10298,6 @@
         "int": 0.79,
         "fr": 0.3,
         "td": 0.13
-      }
-    },
-    "jacksonville d/st_dst": {
-      "info": {
-        "player": "Jacksonville D/ST",
-        "position": "DST",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 4.25,
-        "pa": 22.5,
-        "yds_agn": 305.9,
-        "sack": 1.1,
-        "int": 0.57,
-        "fr": 0.17,
-        "td": 0.16
       }
     }
   }
