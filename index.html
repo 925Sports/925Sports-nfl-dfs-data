@@ -887,6 +887,12 @@
         }
         #dataTable thead th.asc::after { content: ' ▲'; font-size: 0.65rem; opacity: 0.9; }
         #dataTable thead th.desc::after { content: ' ▼'; font-size: 0.65rem; opacity: 0.9; }
+        /* Desktop player pool: tighter cell padding and inputs so every column fits without sideways scrolling.
+           Phone cards (body.m-ui) keep their own spacing. */
+        body:not(.m-ui) #dataTable th, body:not(.m-ui) #dataTable td { padding-left: 0.3rem; padding-right: 0.3rem; }
+        body:not(.m-ui) #dataTable thead th { font-size: 0.66rem; letter-spacing: 0.02em; }
+        body:not(.m-ui) #dataTable td input[type="number"] { width: 46px; padding-left: 2px; padding-right: 2px; }
+        body:not(.m-ui) #dataTable td.pool-snaps-cell { white-space: nowrap; }
         .primary-settings {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -2836,6 +2842,21 @@
             align-items: center;
         }
         .cs-drawer-head h3 { font-size: 1.35rem; letter-spacing: -0.02em; }
+        /* Player popup: salary and game total / odds, larger and higher contrast */
+        #csPlayerDrawer .cs-key-stats { display: flex; flex-wrap: wrap; gap: 0.45rem 0.6rem; margin: 0.5rem 0 0.1rem; }
+        #csPlayerDrawer .cs-key-chip {
+            display: inline-flex; flex-direction: column; gap: 0.05rem;
+            padding: 0.3rem 0.75rem 0.35rem; border-radius: 10px;
+            background: rgba(8, 14, 28, 0.55); border: 1px solid rgba(148, 178, 230, 0.35);
+        }
+        #csPlayerDrawer .cs-key-chip .k { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #c3cde3; line-height: 1.2; }
+        #csPlayerDrawer .cs-key-chip .v { font-size: 1.5rem; font-weight: 800; color: #ffffff; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        #csPlayerDrawer .cs-key-chip.cs-key-salary .v { color: #7CF2C8; }
+        #csPlayerDrawer .cs-key-chip .sep { color: #9fb0d0; font-weight: 600; margin: 0 0.1rem; }
+        @media (max-width: 520px) {
+            #csPlayerDrawer .cs-key-chip { padding: 0.25rem 0.6rem 0.3rem; }
+            #csPlayerDrawer .cs-key-chip .v { font-size: 1.3rem; }
+        }
         .cs-avatar {
             width: 108px; height: 108px;
             border-radius: 18px;
@@ -3289,17 +3310,16 @@
         body.m-ui #dataTable tbody td:nth-child(5)::before { content: 'Impl'; color: var(--muted); }
         body.m-ui #dataTable tbody td:nth-child(9) { order: 7; }
         body.m-ui #dataTable tbody td:nth-child(9)::before { content: 'Value'; color: var(--muted); }
-        body.m-ui #dataTable tbody td:nth-child(12) { order: 8; }
-        body.m-ui #dataTable tbody td:nth-child(12)::before { content: 'Snap'; color: var(--muted); }
-        body.m-ui #dataTable tbody td:nth-child(11) { display: none !important; }
+        body.m-ui #dataTable tbody td:nth-child(11) { order: 8; }
+        body.m-ui #dataTable tbody td:nth-child(11)::before { content: 'Snap'; color: var(--muted); }
         body.m-ui #dataTable tbody td:nth-child(8), body.m-ui #dataTable tbody td:nth-child(10),
-        body.m-ui #dataTable tbody td:nth-child(13), body.m-ui #dataTable tbody td:nth-child(14) { order: 10; flex: 1 1 20%; flex-direction: column; align-items: stretch; gap: 0.1rem; }
+        body.m-ui #dataTable tbody td:nth-child(12), body.m-ui #dataTable tbody td:nth-child(13) { order: 10; flex: 1 1 20%; flex-direction: column; align-items: stretch; gap: 0.1rem; }
         body.m-ui #dataTable tbody td:nth-child(8)::before { content: 'Proj FP'; }
         body.m-ui #dataTable tbody td:nth-child(10)::before { content: 'Own %'; }
-        body.m-ui #dataTable tbody td:nth-child(13)::before { content: 'Min %'; }
-        body.m-ui #dataTable tbody td:nth-child(14)::before { content: 'Max %'; }
+        body.m-ui #dataTable tbody td:nth-child(12)::before { content: 'Min %'; }
+        body.m-ui #dataTable tbody td:nth-child(13)::before { content: 'Max %'; }
         body.m-ui #dataTable tbody td:nth-child(8)::before, body.m-ui #dataTable tbody td:nth-child(10)::before,
-        body.m-ui #dataTable tbody td:nth-child(13)::before, body.m-ui #dataTable tbody td:nth-child(14)::before { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+        body.m-ui #dataTable tbody td:nth-child(12)::before, body.m-ui #dataTable tbody td:nth-child(13)::before { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
         body.m-ui #dataTable tbody td input[type="number"] { width: 100% !important; min-height: 38px; font-size: 16px; text-align: center; padding: 0.2rem; }
         body.m-ui #dataTable tbody tr::before { content: ''; order: 9; flex-basis: 100%; height: 0; }
         body.m-ui #dataTable td.player-name-cell, body.m-ui #dataTable td.player-name-cell * { text-align: left; }
@@ -11940,8 +11960,13 @@
                         case 'Projected FP': valA = a.projectedFP; valB = b.projectedFP; break;
                         case 'Value': valA = a.salary > 0 ? a.projectedFP / a.salary * 1000 : 0; valB = b.salary > 0 ? b.projectedFP / b.salary * 1000 : 0; break;
                         case 'Projected Ownership': valA = a.ownership; valB = b.ownership; break;
-                        case 'Proj Snaps': valA = (a._sa && a._sa.snaps) || 0; valB = (b._sa && b._sa.snaps) || 0; break;
-                        case 'Snap %': valA = (a._sa && a._sa.snapPct) || 0; valB = (b._sa && b._sa.snapPct) || 0; break;
+                        case 'Proj Snaps': {
+                            // Combined column: snap % first, projected snaps as the tie-breaker
+                            const pctA = (a._sa && a._sa.snapPct) || 0, pctB = (b._sa && b._sa.snapPct) || 0;
+                            const snA = (a._sa && a._sa.snaps) || 0, snB = (b._sa && b._sa.snaps) || 0;
+                            valA = pctA !== pctB ? pctA : snA; valB = pctA !== pctB ? pctB : snB;
+                            break;
+                        }
                         case 'Min Exposure': valA = a.minExposure; valB = b.minExposure; break;
                         case 'Max Exposure': valA = a.maxExposure; valB = b.maxExposure; break;
                         default: valA = a.displayName.toLowerCase(); valB = b.displayName.toLowerCase();
@@ -11954,11 +11979,14 @@
             var _heatImpl = (typeof heatRange === 'function')
                 ? heatRange(filteredData, r => Number(r.impliedTotal))
                 : { min: 0, max: 0 };
-            const headers = [' ', 'Player', 'Team', 'Opp', 'Impl Tot', 'Position', 'Salary', 'Projected FP', 'Value', 'Projected Ownership', 'Proj Snaps', 'Snap %', 'Min Exposure', 'Max Exposure'];
+            const headers = [' ', 'Player', 'Team', 'Opp', 'Impl Tot', 'Position', 'Salary', 'Projected FP', 'Value', 'Projected Ownership', 'Proj Snaps', 'Min Exposure', 'Max Exposure'];
+            // Short header labels keep the desktop pool on one screen; data-col keeps the full sort key.
+            const headerLabels = { 'Position': 'Pos', 'Projected FP': 'Proj FP', 'Projected Ownership': 'Proj Own', 'Min Exposure': 'Min Exp', 'Max Exposure': 'Max Exp' };
+            const headerTips = { 'Proj Snaps': 'Projected snap % (projected snaps). Click to sort by snap %', 'Projected Ownership': 'Projected ownership. Click to sort' };
             document.getElementById('tableHeader').innerHTML = headers.map(h => {
                 const active = h === sortColumn ? ` class="${sortDirection}"` : '';
-                const tip = h === ' ' ? '' : ' title="Click to sort"';
-                return `<th data-col="${h}"${active}${tip}>${h}</th>`;
+                const tip = h === ' ' ? '' : ` title="${headerTips[h] || 'Click to sort'}"`;
+                return `<th data-col="${h}"${active}${tip}>${headerLabels[h] || h}</th>`;
             }).join('');
 
             document.getElementById('tableBody').innerHTML = filteredData.map(row => {
@@ -12016,15 +12044,14 @@
                     <td>${row.salary}</td>
                     <td style="${row._userEditedFP ? 'background:rgba(245,158,11,0.15);' : ''}">
                         <input type="number" step="0.1" min="0" max="80" value="${row.projectedFP.toFixed(2)}"
-                               style="width:72px;${row._userEditedFP ? 'border-color:var(--warning);background:rgba(245,158,11,0.12);' : ''}"
+                               style="width:62px;${row._userEditedFP ? 'border-color:var(--warning);background:rgba(245,158,11,0.12);' : ''}"
                                onchange="updateProjectedFP('${safeName}', this.value)"
                                title="${row._userEditedFP ? 'CUSTOM projection (edited or uploaded) — click Reset Projections to Source to restore live data' : 'Edit projected FP'}">
                         ${row._userEditedFP ? '<span style="font-size:0.65rem;color:var(--warning);margin-left:2px;" title="Custom / edited projection">*</span>' : ''}
                     </td>
                     <td>${value}</td>
-                    <td><input type="number" step="0.1" min="0" max="100" value="${row.ownership.toFixed(1)}" style="width:64px;" onchange="updateOwnership('${safeName}', this.value)" title="FLEX Own% is the field rate. CPT Own% is that player's share of the 100% captain slot (flex own / sum of flex owns).">%</td>
-                    <td class="num-cell">${row._sa && row._sa.snaps != null ? row._sa.snaps.toFixed(0) : '—'}</td>
-                    <td class="num-cell">${row._sa && row._sa.snapPct != null ? row._sa.snapPct.toFixed(0) + '%' : '—'}</td>
+                    <td><input type="number" step="0.1" min="0" max="100" value="${row.ownership.toFixed(1)}" style="width:56px;" onchange="updateOwnership('${safeName}', this.value)" title="FLEX Own% is the field rate. CPT Own% is that player's share of the 100% captain slot (flex own / sum of flex owns).">%</td>
+                    <td class="num-cell pool-snaps-cell">${poolSnapsText(row)}</td>
                     <td><input type="number" min="0" max="100" value="${minExp}" onchange="updateExposure('${safeName}', 'min', this.value)"></td>
                     <td><input type="number" min="0" max="100" value="${maxExp}" onchange="updateExposure('${safeName}', 'max', this.value)"></td>
                 </tr>`;
@@ -12050,6 +12077,16 @@
                 const slatePanel = document.getElementById('panelSlate');
                 if (slatePanel && !slatePanel.hidden && typeof renderSlatePreview === 'function') renderSlatePreview();
             } catch (e) { console.warn(e); }
+        }
+
+        // Player pool "Proj Snaps" cell: snap % first, then projected snaps, e.g. "64% (41)".
+        // Shows an em dash when neither value is available, and a dash for a missing half.
+        function poolSnapsText(row) {
+            const sa = row && row._sa;
+            const pct = sa && sa.snapPct != null ? Number(sa.snapPct) : null;
+            const snaps = sa && sa.snaps != null ? Number(sa.snaps) : null;
+            if (pct == null && snaps == null) return '—';
+            return (pct == null ? '—' : pct.toFixed(0) + '%') + ' (' + (snaps == null ? '—' : snaps.toFixed(0)) + ')';
         }
 
         function toggleDeselect(name) {
@@ -18967,10 +19004,20 @@ document.getElementById('leverageSection').style.display = 'block';
             const oppTxt = csOpp(p) || p.Opponent || '';
             const implTxt = implSpreadText(p) || ((m.impl != null && Number.isFinite(Number(m.impl))) ? Number(m.impl).toFixed(1) : '');
             const dvpHead = dvp ? dvpPill(dvp) : '';
-            const metaBits = [p.Team || '', pos, '$' + csSal(p), oppTxt ? 'vs ' + oppTxt : '', implTxt ? 'Impl ' + implTxt : ''].filter(Boolean).join(' | ');
+            const metaBits = [p.Team || '', pos, oppTxt ? 'vs ' + oppTxt : ''].filter(Boolean).join(' | ');
+            // Salary and game total / odds get their own larger chips so they are easy to read at a glance.
+            const salNum = csSal(p);
+            const ouNum = (p.ou != null && p.ou !== '' && Number.isFinite(Number(p.ou))) ? Number(p.ou) : ((m && m.ou != null && Number.isFinite(Number(m.ou))) ? Number(m.ou) : null);
+            const keyChips = [];
+            if (salNum) keyChips.push(`<span class="cs-key-chip cs-key-salary"><span class="k">Salary</span><span class="v">$${salNum.toLocaleString('en-US')}</span></span>`);
+            if (implTxt || ouNum != null) {
+                const oddsVal = [implTxt ? 'Impl ' + csEsc(implTxt) : '', ouNum != null ? 'O/U ' + ouNum.toFixed(1) : ''].filter(Boolean).join(' <span class="sep">·</span> ');
+                keyChips.push(`<span class="cs-key-chip cs-key-odds"><span class="k">Game total / odds</span><span class="v">${oddsVal}</span></span>`);
+            }
+            const keyStatsHtml = keyChips.length ? `<div class="cs-key-stats">${keyChips.join('')}</div>` : '';
             const inj = injuryFor(p);
             const injBadge = inj ? `<span class="cs-inj ${injBadgeClass(inj.status)}">${csEsc(inj.status)}</span>` : '';
-            if (subEl) subEl.innerHTML = `${csEsc(metaBits)} ${dvpHead} ${injBadge}<div class="cs-tag-row" style="margin-top:0.35rem;">${cashPills(p)}</div>${pack.role ? `<div class="cs-note" style="margin:0.2rem 0 0;">Role: ${csEsc(pack.role)}</div>` : ''}`;
+            if (subEl) subEl.innerHTML = `${csEsc(metaBits)} ${dvpHead} ${injBadge}${keyStatsHtml}<div class="cs-tag-row" style="margin-top:0.35rem;">${cashPills(p)}</div>${pack.role ? `<div class="cs-note" style="margin:0.2rem 0 0;">Role: ${csEsc(pack.role)}</div>` : ''}`;
             const img = document.getElementById('csDrawerHeadshot');
             if (img) {
                 if (shot) { img.referrerPolicy = 'no-referrer'; img.src = shot; img.alt = csName(p); img.hidden = false; img.onerror = () => { img.hidden = true; }; }
