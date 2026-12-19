@@ -1030,6 +1030,11 @@
             #panelBase .base-res-table { font-size:0.8rem; }
             #panelBase .base-toolbar > div { flex:1 1 45%; }
         }
+        /* Slate-aware Contest Presets: show only the active slate type's options */
+        #contestPresetsRow [data-scope][hidden] { display: none !important; }
+        #contestPresetsRow .preset-group-label { margin-top: 0.35rem; }
+        #contestPresetsRow button.ghost { font-size: 0.78rem; padding: 0.4rem 0.85rem; border-radius: 20px; }
+        #contestPresetsRow button.ghost .contest-tag { display: block; }
 .preset-btn.contest-classic { border-color: var(--brand-teal); }
         .preset-btn.contest-showdown { border-color: var(--brand-aqua); }
         .preset-group-label {
@@ -3564,132 +3569,98 @@
                 </div>
                 </details>
 
-                <details class="settings-section">
+                <details class="settings-section" id="contestPresetsSection">
                 <summary class="settings-section-title">Contest Presets</summary>
                 <div class="settings-section-body">
-                <div class="presets-row">
-                    <span class="preset-group-label">Classic / Main slate</span>
-                    <button class="preset-btn contest-classic" data-tip="Classic Cash: high ownership band, light stacks, low randomness, safer floor. Best for 50/50s &amp; double-ups." onclick="applyPreset('classic_cash')">Classic Cash<small class="contest-tag">SE · 50/50</small></button>
-                    <button class="preset-btn contest-classic" data-tip="Classic GPP: lower exposure, more uniqueness &amp; leverage. Use with game stacks + specific stacks." onclick="applyPreset('classic_gpp')">Classic GPP<small class="contest-tag">20-max</small></button>
-                    <button class="preset-btn contest-classic" data-tip="Classic Leverage: aggressively fades chalk for large-field GPPs." onclick="applyPreset('leverage')">Classic Leverage<small class="contest-tag">150-max</small></button>
-                    <button class="preset-btn contest-classic" data-tip="3 RBs: forces FLEX to be RB only so every lineup has three running backs." onclick="applyPreset('classic_3rb')">3 RBs<small class="contest-tag">Cash · SE</small></button>
-                    <button class="preset-btn contest-classic" data-tip="925 Favorite: cheapest DST ≥2 FP, 3 RBs, value QB &amp; TE under $5K targeting 3x, chalk/stud RBs &amp; WRs." onclick="applyPreset('favorite')">925 Favorite<small class="contest-tag">20-max</small></button>
-                    <button class="preset-btn contest-classic" data-tip="Cash Floor Lock: one lineup everywhere. Highest floor, eat chalk, leftover ≤$500, stacks off. 50/50 · Double-Up · H2H." onclick="applyPreset('cash_floor')">Cash Floor Lock<small class="contest-tag">SE · H2H</small></button>
-                    <button class="preset-btn contest-classic" data-tip="Cash 3RB Floor: FLEX locked to RB. Matches the cash FLEX tree when 3 live RBs exist." onclick="applyPreset('cash_3rb')">Cash 3RB Floor<small class="contest-tag">SE · 50/50</small></button>
-                    <button class="preset-btn contest-classic" data-tip="Eat the Chalk: cash knobs + min-exposure on the highest-owned skill players. Ownership is not a fade in cash." onclick="applyPreset('cash_eat_chalk')">Eat the Chalk<small class="contest-tag">SE · 50/50</small></button>
-                    <button class="preset-btn contest-classic" data-tip="Milly Winner: 150-max GPP. Unique 5, stacks on (QB+2 PCs + opposing RB bring-back), fade game DSTs, leverage on." onclick="applyPreset('gpp_milly')">Milly Winner<small class="contest-tag">150-max</small></button>
-                    <button class="preset-btn contest-classic" data-tip="GPP Mini-Stack: QB + 1 PC only (22% of 2025 Milly winners). Lower correlation, more room for uniques." onclick="applyPreset('gpp_mini')">GPP Mini-Stack<small class="contest-tag">20-max</small></button>
-                    <button class="preset-btn contest-classic" data-tip="Four Uniques: GPP mix — cap chalk at ~40% and boost &lt;10% owned pieces so builds can land 4+ contrarian names." onclick="applyPreset('gpp_uniques')">Four Uniques<small class="contest-tag">20 / 150</small></button>
-                    <span class="preset-group-label">Showdown <span class="sd-guide">
-                        <button type="button" class="sd-guide-btn" aria-label="Best Showdown option by contest">?</button>
-                        <div class="sd-guide-pop">
-                            <strong>Best by contest</strong>
-                            Cash / 50-50 / H2H: <b>Showdown Cash</b> or recipe <b>Cash 3–3</b>. Floor CPT (RB / dual-QB), ignore ownership.
-                            <strong>Single-entry GPP</strong>
-                            Recipe <b>Single-entry GPP</b>. CPT WR or RB in the 8–18% own band. Do not CPT TE/K.
-                            <strong>20-max / featured GPP</strong>
-                            Preset <b>Showdown GPP</b> or recipe <b>GPP 4–2</b>. Change the CPT across the pool; leave $1k–$2.5k.
-                            <strong>Shootout (O/U 49+)</strong>
-                            Recipe <b>Shootout</b>. WR CPT + his QB, cap extra same-team WRs.
-                            <strong>Grind / big favorite (O/U ≤42 or spread 7+)</strong>
-                            Recipe <b>Grind / favorite</b> or preset <b>Favorite smash</b> (5–1 + RB CPT + same-team DST).
-                            <strong>Preseason only</strong>
-                            <b>Preseason K/DST</b>. Regular season: keep K/DST eligible, max 2 combined — do not force 3.
-                        </div>
-                    </span></span>
-                    <button class="preset-btn contest-showdown" data-tip="Best for 50/50s and H2H. 3–3 split, leftover ≤$800, floor CPT, K/DST allowed as FLEX (max 2)." onclick="applyPreset('sd_cash')">Showdown Cash<small class="contest-tag">SE · H2H</small></button>
-                    <button class="preset-btn contest-showdown" data-tip="Best default for 20-max GPPs. 4–2 split, leftover $1k–$2.5k, WR/QB stacks, max 2 K+DST." onclick="applyPreset('sd_gpp')">Showdown GPP<small class="contest-tag">20-max</small></button>
-                    <button class="preset-btn contest-showdown" data-tip="Use only on a big-spread favorite: 5–1 + RB CPT lean + same-team DST. Not a default GPP." onclick="applyPreset('sd_gpp_smash')">Favorite smash<small class="contest-tag">20-max</small></button>
-                    <button class="preset-btn contest-showdown" data-tip="Preseason / low-scoring only. Min 2 and max 2 K+DST. Do not use this on regular-season GPPs." onclick="applyPreset('sd_kdst')">Preseason K/DST<small class="contest-tag">Preseason</small></button>
-                    <span class="preset-group-label">General</span>
-                    <button class="preset-btn" data-tip="Balanced: middle ground between cash safety and GPP upside." onclick="applyPreset('balanced')">Balanced<small class="contest-tag">Any field</small></button>
-                    <button class="preset-btn" data-tip="Stack Heavy: force QB/CPT + pass catcher stacking with lower uniqueness." onclick="applyPreset('stackheavy')">Stack Heavy<small class="contest-tag">20 / 150</small></button>
-                </div>
-                </div>
-                </details>
-
-                <details class="settings-section">
-                <summary class="settings-section-title">One-click recipes</summary>
-                <div class="settings-section-body">
-                <div class="recipe-row">
-                    <span class="recipe-group-label">Cash (50/50 · Double-Up · H2H) <span class="sd-guide">
-                        <button type="button" class="sd-guide-btn" aria-label="Which cash recipe to pick">?</button>
+                <div class="presets-row recipe-row" id="contestPresetsRow">
+                    <span class="preset-group-label slate-classic-only" data-scope="classic">Cash (50/50 · Double-Up · H2H) <span class="sd-guide">
+                        <button type="button" class="sd-guide-btn" aria-label="Which cash preset to pick">?</button>
                         <div class="sd-guide-pop">
                             <strong>What you are entering</strong>
-                            Use Cash recipes for 50/50s, Double-Ups, H2H, and single-entry cash.
-                            <strong>Classic Cash starter</strong>
+                            Use Cash presets for 50/50s, Double-Ups, H2H, and single-entry cash.
+                            <strong>Classic Cash</strong>
                             Default cash band. Core/High only true locks, then Run 20.
-                            <strong>Cash floor lock</strong>
+                            <strong>Cash Floor Lock</strong>
                             One lineup everywhere. Highest floor, leftover ≤$500, stacks off.
-                            <strong>Cash 3RB floor</strong>
+                            <strong>Cash 3RB Floor</strong>
                             Same as cash + FLEX locked to RB. Use when 3 live backs have jobs.
-                            <strong>Eat the chalk</strong>
+                            <strong>Eat the Chalk</strong>
                             Cash knobs + min% on the highest-owned skill players. Do not fade a lock because he is popular.
                             <strong>Classic cash stack</strong>
                             Every lineup has QB + 1 same-team WR/TE. No bring-back. Safer cash correlation.
+                        
                         </div>
                     </span></span>
-                    <button type="button" class="ghost" data-tip="Classic Cash ownership band. Next: Core/High tier your locks only." onclick="applyRecipe('classic_cash_simple', this)" data-recipe="classic_cash_simple">Classic Cash starter<small class="contest-tag">SE · 50/50</small></button>
-                    <button type="button" class="ghost" data-tip="Single 50/50 or Double-Up ticket: 1 lineup, high ownership, leverage ~0, low randomness. Core/High your locks, then Run." onclick="applyRecipe('cash_doubleup', this)" data-recipe="cash_doubleup">Double-up / H2H<small class="contest-tag">SE · H2H</small></button>
-                    <button type="button" class="ghost" data-tip="One lineup · highest floor · leftover ≤$500 · stacks off · eat chalk. Fire into 30 H2Hs." onclick="applyRecipe('cash_floor_lock', this)" data-recipe="cash_floor_lock">Cash floor lock<small class="contest-tag">SE · H2H</small></button>
-                    <button type="button" class="ghost" data-tip="Cash + FLEX = RB. Use when 3 live RBs have 15+ opportunities." onclick="applyRecipe('cash_3rb_floor', this)" data-recipe="cash_3rb_floor">Cash 3RB floor<small class="contest-tag">SE · 50/50</small></button>
-                    <button type="button" class="ghost" data-tip="Cash + raise min% on the chalkiest skill players. Do not fade a lock because he is chalk." onclick="applyRecipe('cash_eat_chalk', this)" data-recipe="cash_eat_chalk">Eat the chalk<small class="contest-tag">SE · 50/50</small></button>
-                    <button type="button" class="ghost" data-tip="Extreme chalk: highest-owned cores, min exposure on the chalk, almost no leverage. Showdown totals use CPT ownership for the captain." onclick="applyRecipe('extreme_chalk', this)" data-recipe="extreme_chalk">Extreme chalk<small class="contest-tag">SE · 50/50</small></button>
-                    <button type="button" class="ghost" data-tip="Optimal: highest projected builds only. No randomness, no quota filler. Stops when the next build falls off." onclick="applyRecipe('optimal_builds', this)" data-recipe="optimal_builds">Optimal<small class="contest-tag">SE cash</small></button>
-                    <button type="button" class="ghost" data-tip="Cash-style: force 1 same-team PC, no bring-back, keep opp-DST fade." onclick="applyRecipe('classic_cash_stack', this)" data-recipe="classic_cash_stack">Classic cash stack<small class="contest-tag">SE · 50/50</small></button>
-                    <span class="recipe-group-label">GPP (Milly · large field) <span class="sd-guide">
-                        <button type="button" class="sd-guide-btn" aria-label="Which GPP recipe to pick">?</button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Classic Cash: high ownership band, light stacks, low randomness, safer floor. Best for 50/50s &amp; double-ups." onclick="applyPreset('classic_cash')">Classic Cash<small class="contest-tag">SE · 50/50</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Cash Floor Lock: one lineup everywhere. Highest floor, eat chalk, leftover ≤$500, stacks off. 50/50 · Double-Up · H2H." onclick="applyPreset('cash_floor')">Cash Floor Lock<small class="contest-tag">SE · H2H</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Cash 3RB Floor: FLEX locked to RB. Matches the cash FLEX tree when 3 live RBs exist." onclick="applyPreset('cash_3rb')">Cash 3RB Floor<small class="contest-tag">SE · 50/50</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="3 RBs: forces FLEX to be RB only so every lineup has three running backs." onclick="applyPreset('classic_3rb')">3 RBs<small class="contest-tag">Cash · SE</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Eat the Chalk: cash knobs + min-exposure on the highest-owned skill players. Ownership is not a fade in cash." onclick="applyPreset('cash_eat_chalk')">Eat the Chalk<small class="contest-tag">SE · 50/50</small></button>
+                    <button data-scope="classic" type="button" class="ghost" data-tip="Extreme chalk: highest-owned cores, min exposure on the chalk, almost no leverage. Showdown totals use CPT ownership for the captain." onclick="applyRecipe('extreme_chalk', this)" data-recipe="extreme_chalk">Extreme chalk<small class="contest-tag">SE · 50/50</small></button>
+                    <button data-scope="classic" type="button" class="ghost" data-tip="Optimal: highest projected builds only. No randomness, no quota filler. Stops when the next build falls off." onclick="applyRecipe('optimal_builds', this)" data-recipe="optimal_builds">Optimal<small class="contest-tag">SE cash</small></button>
+                    <button data-scope="classic" type="button" class="ghost" data-tip="Cash-style: force 1 same-team PC, no bring-back, keep opp-DST fade." onclick="applyRecipe('classic_cash_stack', this)" data-recipe="classic_cash_stack">Classic cash stack<small class="contest-tag">SE · 50/50</small></button>
+                    <span class="preset-group-label slate-classic-only" data-scope="classic">GPP (Milly · large field) <span class="sd-guide">
+                        <button type="button" class="sd-guide-btn" aria-label="Which GPP preset to pick">?</button>
                         <div class="sd-guide-pop">
                             <strong>What you are entering</strong>
-                            Use GPP recipes for Milly Maker, large-field tournaments, and 20-max / 150-max contests.
-                            <strong>Classic GPP starter</strong>
+                            Use GPP presets for Milly Maker, large-field tournaments, and 20-max / 150-max contests.
+                            <strong>Classic GPP</strong>
                             Balanced GPP knobs. Tag 6–12 players, optional game stack, then Run.
-                            <strong>Milly winner shape</strong>
+                            <strong>Milly Winner</strong>
                             150-max default. Unique 5, QB+2 PCs, opp RB bring-back, fade both game DSTs.
                             <strong>QB+2 + RB bring-back</strong>
                             Same correlation as Milly without forcing the 150-max contest size.
-                            <strong>GPP mini-stack</strong>
+                            <strong>GPP Mini-Stack</strong>
                             QB + 1 pass catcher only. More room for 4 uniques.
-                            <strong>Four uniques mix</strong>
+                            <strong>Four Uniques</strong>
                             Cap chalk ~40% and boost sub-10% owned names.
                             <strong>Classic QB+WR+TE</strong>
                             If a QB is used, require his WR and TE.
                             <strong>Classic game stack</strong>
                             QB + 2 PCs + opponent bring-back + fade both DSTs. Pick the game in Stacks Lab.
+                        
                         </div>
                     </span></span>
-                    <button type="button" class="ghost" data-tip="Classic GPP style + max exp ~40%. Next: tag 6–12 players with High/Mid tiers." onclick="applyRecipe('classic_gpp_simple', this)" data-recipe="classic_gpp_simple">Classic GPP starter<small class="contest-tag">20-max</small></button>
-                    <button type="button" class="ghost" data-tip="150-max Milly shape: unique 5, QB+2 PCs, opposing RB bring-back, fade both game DSTs." onclick="applyRecipe('gpp_milly_winner', this)" data-recipe="gpp_milly_winner">Milly winner shape<small class="contest-tag">150-max</small></button>
-                    <button type="button" class="ghost" data-tip="GPP + QB + 2 PCs + opposing RB bring-back. Default 2025 game-stack winner." onclick="applyRecipe('gpp_qb2_bb_rb', this)" data-recipe="gpp_qb2_bb_rb">QB+2 + RB bring-back<small class="contest-tag">20 / 150</small></button>
-                    <button type="button" class="ghost" data-tip="GPP + QB + 1 PC only (mini-stack). More room for 4 uniques." onclick="applyRecipe('gpp_mini_stack', this)" data-recipe="gpp_mini_stack">GPP mini-stack<small class="contest-tag">20-max</small></button>
-                    <button type="button" class="ghost" data-tip="Cap chalk ~40% and boost &lt;10% owned names so the pool can produce 4+ uniques." onclick="applyRecipe('gpp_four_uniques', this)" data-recipe="gpp_four_uniques">Four uniques mix<small class="contest-tag">20 / 150</small></button>
-                    <button type="button" class="ghost" data-tip="Classic GPP + QB must have WR+TE. Next: suggest stacks or pick QBs." onclick="applyRecipe('classic_3man', this)" data-recipe="classic_3man">Classic QB+WR+TE<small class="contest-tag">20-max</small></button>
-                    <button type="button" class="ghost" data-tip="Classic GPP + 2 pass catchers + opponent bring-back + fade both game DSTs." onclick="applyRecipe('classic_game_stack', this)" data-recipe="classic_game_stack">Classic game stack<small class="contest-tag">20 / 150</small></button>
-                    <span class="recipe-group-label">Showdown <span class="sd-guide">
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Classic GPP: lower exposure, more uniqueness &amp; leverage. Use with game stacks + specific stacks." onclick="applyPreset('classic_gpp')">Classic GPP<small class="contest-tag">20-max</small></button>
+                    <button data-scope="classic" type="button" class="ghost" data-tip="Classic GPP style + max exp ~40%. Next: tag 6–12 players with High/Mid tiers." onclick="applyRecipe('classic_gpp_simple', this)" data-recipe="classic_gpp_simple">Classic GPP starter<small class="contest-tag">20-max</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Classic Leverage: aggressively fades chalk for large-field GPPs." onclick="applyPreset('leverage')">Classic Leverage<small class="contest-tag">150-max</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="925 Favorite: cheapest DST ≥2 FP, 3 RBs, value QB &amp; TE under $5K targeting 3x, chalk/stud RBs &amp; WRs." onclick="applyPreset('favorite')">925 Favorite<small class="contest-tag">20-max</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Milly Winner: 150-max GPP. Unique 5, stacks on (QB+2 PCs + opposing RB bring-back), fade game DSTs, leverage on." onclick="applyPreset('gpp_milly')">Milly Winner<small class="contest-tag">150-max</small></button>
+                    <button data-scope="classic" type="button" class="ghost" data-tip="GPP + QB + 2 PCs + opposing RB bring-back. Default 2025 game-stack winner." onclick="applyRecipe('gpp_qb2_bb_rb', this)" data-recipe="gpp_qb2_bb_rb">QB+2 + RB bring-back<small class="contest-tag">20 / 150</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="GPP Mini-Stack: QB + 1 PC only (22% of 2025 Milly winners). Lower correlation, more room for uniques." onclick="applyPreset('gpp_mini')">GPP Mini-Stack<small class="contest-tag">20-max</small></button>
+                    <button data-scope="classic" class="preset-btn contest-classic" data-tip="Four Uniques: GPP mix — cap chalk at ~40% and boost &lt;10% owned pieces so builds can land 4+ contrarian names." onclick="applyPreset('gpp_uniques')">Four Uniques<small class="contest-tag">20 / 150</small></button>
+                    <button data-scope="classic" type="button" class="ghost" data-tip="Classic GPP + QB must have WR+TE. Next: suggest stacks or pick QBs." onclick="applyRecipe('classic_3man', this)" data-recipe="classic_3man">Classic QB+WR+TE<small class="contest-tag">20-max</small></button>
+                    <button data-scope="classic" type="button" class="ghost" data-tip="Classic GPP + 2 pass catchers + opponent bring-back + fade both game DSTs." onclick="applyRecipe('classic_game_stack', this)" data-recipe="classic_game_stack">Classic game stack<small class="contest-tag">20 / 150</small></button>
+                    <span class="preset-group-label slate-showdown-only" data-scope="showdown">Showdown <span class="sd-guide">
                         <button type="button" class="sd-guide-btn" aria-label="Best Showdown option by contest">?</button>
                         <div class="sd-guide-pop">
                             <strong>Best by contest</strong>
-                            Cash / 50-50 / H2H: <b>Showdown Cash</b> or recipe <b>Cash 3–3</b>. Floor CPT (RB / dual-QB), ignore ownership.
+                            Cash / 50-50 / H2H: <b>Showdown Cash</b> (3–3). Floor CPT (RB / dual-QB), ignore ownership.
                             <strong>Single-entry GPP</strong>
-                            Recipe <b>Single-entry GPP</b>. CPT WR or RB in the 8–18% own band. Do not CPT TE/K.
+                            <b>Single-entry GPP</b>. CPT WR or RB in the 8–18% own band. Do not CPT TE/K.
                             <strong>20-max / featured GPP</strong>
-                            Preset <b>Showdown GPP</b> or recipe <b>GPP 4–2</b>. Change the CPT across the pool; leave $1k–$2.5k.
+                            <b>Showdown GPP</b> (4–2). Change the CPT across the pool; leave $1k–$2.5k.
                             <strong>Shootout (O/U 49+)</strong>
-                            Recipe <b>Shootout</b>. WR CPT + his QB, cap extra same-team WRs.
+                            <b>Shootout</b>. WR CPT + his QB, cap extra same-team WRs.
                             <strong>Grind / big favorite (O/U ≤42 or spread 7+)</strong>
-                            Recipe <b>Grind / favorite</b> or preset <b>Favorite smash</b> (5–1 + RB CPT + same-team DST).
+                            <b>Grind / favorite</b> or <b>Favorite smash</b> (5–1 + RB CPT + same-team DST).
                             <strong>Preseason only</strong>
                             <b>Preseason K/DST</b>. Regular season: keep K/DST eligible, max 2 combined — do not force 3.
+                        
                         </div>
                     </span></span>
-                    <button type="button" class="ghost" data-tip="Extreme chalk showdown. Captain ownership (not flex) counts in the lineup total. Locks the highest CPT-owned names." onclick="applyRecipe('sd_extreme_chalk', this)" data-recipe="sd_extreme_chalk">Extreme chalk<small class="contest-tag">SE · H2H</small></button>
-                    <button type="button" class="ghost" data-tip="Optimal showdown: best projected legal builds only. No junk filler to hit the lineup count." onclick="applyRecipe('sd_optimal', this)" data-recipe="sd_optimal">Optimal<small class="contest-tag">SE cash</small></button>
-                    <button type="button" class="ghost" data-tip="Best cash recipe. 3–3, leftover ≤$800, floor CPT, no RB-DST force." onclick="applyRecipe('sd_cash_simple', this)" data-recipe="sd_cash_simple">Cash 3–3<small class="contest-tag">SE · H2H</small></button>
-                    <button type="button" class="ghost" data-tip="Best 20-max GPP recipe. 4–2, $1k–$2.5k leftover, WR/QB stacks + one bring-back." onclick="applyRecipe('sd_gpp_simple', this)" data-recipe="sd_gpp_simple">GPP 4–2<small class="contest-tag">20-max</small></button>
-                    <button type="button" class="ghost" data-tip="One-ticket GPP. CPT WR/RB in the 8–18% band, 3–3 or 4–2, no CPT TE/K." onclick="applyRecipe('sd_single', this)" data-recipe="sd_single">Single-entry GPP<small class="contest-tag">SE GPP</small></button>
-                    <button type="button" class="ghost" data-tip="O/U 49+: WR CPT + his QB, cap extra same-team WRs, optional both QBs." onclick="applyRecipe('sd_shootout', this)" data-recipe="sd_shootout">Shootout<small class="contest-tag">20 / 150</small></button>
-                    <button type="button" class="ghost" data-tip="O/U ≤42 or spread 7+: RB CPT lean, same-team DST, 4–2 or 5–1." onclick="applyRecipe('sd_grind', this)" data-recipe="sd_grind">Grind / favorite<small class="contest-tag">20-max</small></button>
-                    <button type="button" class="ghost" data-tip="Preseason only. Force exactly 2 K+DST. Skip on regular slates." onclick="applyRecipe('sd_kdst2', this)" data-recipe="sd_kdst2">Preseason K/DST<small class="contest-tag">Preseason</small></button>
+                    <button data-scope="showdown" class="preset-btn contest-showdown" data-tip="Best for 50/50s and H2H. 3–3 split, leftover ≤$800, floor CPT, K/DST allowed as FLEX (max 2)." onclick="applyPreset('sd_cash')">Showdown Cash<small class="contest-tag">SE · H2H</small></button>
+                    <button data-scope="showdown" type="button" class="ghost" data-tip="Extreme chalk showdown. Captain ownership (not flex) counts in the lineup total. Locks the highest CPT-owned names." onclick="applyRecipe('sd_extreme_chalk', this)" data-recipe="sd_extreme_chalk">Extreme chalk<small class="contest-tag">SE · H2H</small></button>
+                    <button data-scope="showdown" type="button" class="ghost" data-tip="Optimal showdown: best projected legal builds only. No junk filler to hit the lineup count." onclick="applyRecipe('sd_optimal', this)" data-recipe="sd_optimal">Optimal<small class="contest-tag">SE cash</small></button>
+                    <button data-scope="showdown" class="preset-btn contest-showdown" data-tip="Best default for 20-max GPPs. 4–2 split, leftover $1k–$2.5k, WR/QB stacks, max 2 K+DST." onclick="applyPreset('sd_gpp')">Showdown GPP<small class="contest-tag">20-max</small></button>
+                    <button data-scope="showdown" type="button" class="ghost" data-tip="One-ticket GPP. CPT WR/RB in the 8–18% band, 3–3 or 4–2, no CPT TE/K." onclick="applyRecipe('sd_single', this)" data-recipe="sd_single">Single-entry GPP<small class="contest-tag">SE GPP</small></button>
+                    <button data-scope="showdown" type="button" class="ghost" data-tip="O/U 49+: WR CPT + his QB, cap extra same-team WRs, optional both QBs." onclick="applyRecipe('sd_shootout', this)" data-recipe="sd_shootout">Shootout<small class="contest-tag">20 / 150</small></button>
+                    <button data-scope="showdown" type="button" class="ghost" data-tip="O/U ≤42 or spread 7+: RB CPT lean, same-team DST, 4–2 or 5–1." onclick="applyRecipe('sd_grind', this)" data-recipe="sd_grind">Grind / favorite<small class="contest-tag">20-max</small></button>
+                    <button data-scope="showdown" class="preset-btn contest-showdown" data-tip="Use only on a big-spread favorite: 5–1 + RB CPT lean + same-team DST. Not a default GPP." onclick="applyPreset('sd_gpp_smash')">Favorite smash<small class="contest-tag">20-max</small></button>
+                    <button data-scope="showdown" class="preset-btn contest-showdown" data-tip="Preseason / low-scoring only. Min 2 and max 2 K+DST. Do not use this on regular-season GPPs." onclick="applyPreset('sd_kdst')">Preseason K/DST<small class="contest-tag">Preseason</small></button>
+                    <span class="preset-group-label" data-scope="both">General</span>
+                    <button data-scope="both" class="preset-btn" data-tip="Balanced: middle ground between cash safety and GPP upside." onclick="applyPreset('balanced')">Balanced<small class="contest-tag">Any field</small></button>
+                    <button data-scope="both" class="preset-btn" data-tip="Stack Heavy: force QB/CPT + pass catcher stacking with lower uniqueness." onclick="applyPreset('stackheavy')">Stack Heavy<small class="contest-tag">20 / 150</small></button>
                 </div>
                 <div id="recipeCorrStatus" class="recipe-corr-status" hidden></div>
                 </div>
@@ -3807,7 +3778,7 @@
                     </div>
                     <div id="configureStacks" style="display:none;" class="span-2">
                         <button class="ghost" data-tip="Set specific QB/CPT + receiver pairs and % of builds for each stack. Stack = these two together in X% of builds." onclick="openStackModal()">Configure specific stacks / groups</button>
-                        <button class="ghost" style="margin-left:0.4rem;" data-tip="Auto-suggest top QB + WR/TE stacks from current pool (projection + salary value). Review and check the ones you want to add." onclick="suggestClassicStacks()">✨ Suggest Stacks (Classic)</button>
+                        <button class="ghost" style="margin-left:0.4rem;" data-tip="Auto-suggest top QB + WR/TE stacks from current pool (projection + salary value). Review and check the ones you want to add." id="suggestClassicStacksBtn" onclick="suggestClassicStacks()">✨ Suggest Stacks (Classic)</button>
                         <button class="ghost" style="margin-left:0.4rem;" data-tip="Open the Stacks Lab tab — ranked pairs, 3-mans, games, and RB bring-backs from this slate." onclick="switchWorkspace('stacks')">🔗 Stacks Lab</button>
                     </div>
                 </div>
@@ -8682,14 +8653,17 @@
 
         function updateCoreBar() {
             const el = document.getElementById('coreChips');
-            const prioNames = Object.keys(playerPriority).filter(n => playerPriority[n]);
+            if (!el) return;
+            const inPool = (n) => (typeof slateRuleKeyInPool === 'function') ? slateRuleKeyInPool(n) : true;
+            const prioNames = Object.keys(playerPriority).filter(n => playerPriority[n] && inPool(n));
+            const coreShown = corePlayers.filter(inPool);
             let html = '';
-            if (!corePlayers.length && !prioNames.length) {
+            if (!coreShown.length && !prioNames.length) {
                 el.innerHTML = '<span style="color:var(--muted);font-size:0.8rem;">None — set Core lock or Exposure tier on a player</span>';
                 return;
             }
-            if (corePlayers.length) {
-                html += corePlayers.map(n =>
+            if (coreShown.length) {
+                html += coreShown.map(n =>
                     `<span class="core-chip">${n} <button onclick="playerActionTarget='${n.replace(/'/g,"\\'")}'; playerAction('uncore')" title="Remove">×</button></span>`
                 ).join('');
             }
@@ -9805,7 +9779,8 @@
                     showdownMinTeamA, showdownMinTeamB, showdownMinKDst, showdownMaxKDst, showdownMaxDstCpt,
                     customProjections: {...customProjections},
                     projOverrides,
-                    activePreset
+                    activePreset,
+                    slateRules: slateRulesForSave()
                 };
                 localStorage.setItem('nflOptimizerSession', JSON.stringify(session));
                 if (!silent) {
@@ -9919,8 +9894,9 @@
             }
 
             // Locks / tiers / exclusions
-            if (session.stackList) { stackList = session.stackList; if (typeof updateStackListDisplay === 'function') updateStackListDisplay(); }
-            if (session.groupList) groupList = session.groupList;
+            const _rulesHere = legacyRulesBelongHere(session);
+            if (_rulesHere && session.stackList) { stackList = session.stackList; if (typeof updateStackListDisplay === 'function') updateStackListDisplay(); }
+            if (_rulesHere && session.groupList) groupList = session.groupList;
             if (session.selectedGames) selectedGames = session.selectedGames;
             if (session.selectedPositions) selectedPositions = session.selectedPositions;
             if (session.selectedTeams) selectedTeams = session.selectedTeams.map(normalizeTeam);
@@ -9931,13 +9907,14 @@
                 if (se) se.value = session.playerSearch;
             }
             if (session.gameStackMinPlayers != null) gameStackMinPlayers = session.gameStackMinPlayers;
-            if (session.forcedPlayers) forcedPlayers = new Set(session.forcedPlayers);
-            if (session.playerPriority) playerPriority = session.playerPriority;
-            if (session.corePlayers) corePlayers = session.corePlayers;
+            if (_rulesHere && session.forcedPlayers) forcedPlayers = new Set(session.forcedPlayers);
+            if (_rulesHere && session.playerPriority) playerPriority = session.playerPriority;
+            if (_rulesHere && session.corePlayers) corePlayers = session.corePlayers;
             if (session.injuredPlayers) injuredPlayers = new Set(session.injuredPlayers);
-            if (session.deselectedPlayers) deselectedPlayers = new Set(session.deselectedPlayers);
-            if (session.minExposures) minExposures = session.minExposures;
-            if (session.maxExposures) maxExposures = session.maxExposures;
+            if (_rulesHere && session.deselectedPlayers) deselectedPlayers = new Set(session.deselectedPlayers);
+            if (_rulesHere && session.minExposures) minExposures = session.minExposures;
+            if (_rulesHere && session.maxExposures) maxExposures = session.maxExposures;
+            try { restoreSlateRulesMap(session); } catch (e) { console.warn('slate rules restore', e); }
             if (session.buildAroundCpt) buildAroundCpt = session.buildAroundCpt;
             if (session.showdownMinTeamA != null) showdownMinTeamA = session.showdownMinTeamA;
             if (session.showdownMinTeamB != null) showdownMinTeamB = session.showdownMinTeamB;
@@ -10100,8 +10077,139 @@
         }
 
 
+        // ===== Slate-aware Contest Presets + per-slate player rules =====
+        // Presets: only the active slate type's buttons are shown (Classic/Main vs Showdown).
+        function syncContestPresetsForSlate() {
+            const sd = typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate);
+            document.querySelectorAll('#contestPresetsRow [data-scope]').forEach(el => {
+                const sc = el.getAttribute('data-scope');
+                el.hidden = !(sc === 'both' || (sd ? sc === 'showdown' : sc === 'classic'));
+            });
+            const sug = document.getElementById('suggestClassicStacksBtn');
+            if (sug) sug.style.display = sd ? 'none' : '';
+            const sec = document.getElementById('contestPresetsSection');
+            if (sec) sec.setAttribute('data-slate-type', sd ? 'showdown' : 'classic');
+        }
+
+        // Per-slate rules: exposure tiers, core locks, forces, excludes, min/max exposures,
+        // specific stacks and groups are stored per slate (role names carry the site, e.g. "FD ...").
+        window._slateRules = window._slateRules || {};
+        window._slateRulesKey = window._slateRulesKey || null;
+        function slateRulesKey(slate) { return slate ? String(slate) : null; }
+        function captureSlateRules() {
+            const clone = (x) => JSON.parse(JSON.stringify(x || []));
+            return {
+                stackList: clone(stackList),
+                groupList: clone(groupList),
+                forcedPlayers: [...forcedPlayers],
+                playerPriority: { ...playerPriority },
+                corePlayers: [...corePlayers],
+                deselectedPlayers: [...deselectedPlayers],
+                minExposures: { ...minExposures },
+                maxExposures: { ...maxExposures }
+            };
+        }
+        function applySlateRules(r) {
+            r = r || {};
+            const clone = (x) => JSON.parse(JSON.stringify(x || []));
+            stackList = clone(r.stackList);
+            groupList = clone(r.groupList);
+            forcedPlayers = new Set(r.forcedPlayers || []);
+            playerPriority = { ...(r.playerPriority || {}) };
+            corePlayers = [...(r.corePlayers || [])];
+            deselectedPlayers = new Set(r.deselectedPlayers || []);
+            minExposures = { ...(r.minExposures || {}) };
+            maxExposures = { ...(r.maxExposures || {}) };
+            try { if (typeof updateStackListDisplay === 'function') updateStackListDisplay(); } catch (e) {}
+            try { if (typeof updateGroupList === 'function') updateGroupList(); } catch (e) {}
+        }
+        // Called at the top of updateSlate, before selectedSlate changes.
+        function swapSlateRules(prevSlate, nextSlate) {
+            const prev = slateRulesKey(prevSlate), next = slateRulesKey(nextSlate);
+            if (!next) return;
+            if (window._slateRulesKey == null) {
+                // First slate of this page load: session restore (runs after) decides the contents.
+                window._slateRulesKey = next;
+                return;
+            }
+            const from = prev || window._slateRulesKey;
+            if (from === next) { window._slateRulesKey = next; return; }
+            window._slateRules[from] = captureSlateRules();
+            applySlateRules(window._slateRules[next] || null);
+            window._slateRulesSwitchedTo = next;
+            window._slateRulesKey = next;
+        }
+        // Drop player keys saved in the other slate type's format (e.g. bare Classic names that
+        // leaked into a Showdown slate in an older flat saved session). Only format is checked,
+        // so players missing from today's pool data are kept.
+        function pruneCrossSlateRuleKeys() {
+            if (!selectedSlate) return;
+            const sd = typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate);
+            const bad = (n) => { const suf = / \((CPT|FLEX)\)$/.test(String(n)); return sd ? !suf : suf; };
+            Object.keys(playerPriority || {}).forEach(n => { if (bad(n)) delete playerPriority[n]; });
+            Object.keys(minExposures || {}).forEach(n => { if (bad(n)) delete minExposures[n]; });
+            Object.keys(maxExposures || {}).forEach(n => { if (bad(n)) delete maxExposures[n]; });
+            corePlayers = (corePlayers || []).filter(n => !bad(n));
+            [...(forcedPlayers || [])].forEach(n => { if (bad(n)) forcedPlayers.delete(n); });
+            [...(deselectedPlayers || [])].forEach(n => { if (bad(n)) deselectedPlayers.delete(n); });
+            const namesOf = (g) => [g.conditionPlayer, ...(g.players || []), ...(g.runbackPlayers || [])].filter(Boolean);
+            stackList = (stackList || []).filter(st => ![st.captain, st.receiver, st.receiver2, st.bringPlayer].filter(Boolean).some(bad));
+            groupList = (groupList || []).filter(g => !namesOf(g).some(bad));
+        }
+
+        // True when a stored player key refers to someone in the current slate's pool.
+        function slateRuleKeyInPool(name) {
+            const pool = allSlatePlayers || [];
+            if (!pool.length || !name) return true;
+            const sd = typeof isShowdownSlateName === 'function' && isShowdownSlateName(selectedSlate);
+            const suffixed = / \((CPT|FLEX)\)$/.test(name);
+            if (sd && !suffixed) return false;      // Classic key (bare name) on a Showdown slate
+            if (!sd && suffixed) return false;      // Showdown key on a Classic slate
+            return pool.some(p => p.displayName === name || (!sd && p.baseName === name));
+        }
+
+        // Backwards compatibility: older sessions stored one flat set of player rules, belonging to
+        // session.selectedSlate. Keep them on that slate only.
+        function legacyRulesBelongHere(session) {
+            if (!session || !session.selectedSlate || !selectedSlate) return true;
+            return String(session.selectedSlate) === String(selectedSlate);
+        }
+        function slateRulesForSave() {
+            const key = slateRulesKey(selectedSlate);
+            const out = {};
+            Object.entries(window._slateRules || {}).forEach(([k, v]) => { if (v) out[k] = v; });
+            if (key) out[key] = captureSlateRules();
+            window._slateRules = out;
+            window._slateRulesKey = key || window._slateRulesKey;
+            return out;
+        }
+        function restoreSlateRulesMap(session) {
+            const map = {};
+            if (session && session.slateRules && typeof session.slateRules === 'object') {
+                Object.entries(session.slateRules).forEach(([k, v]) => { if (v && typeof v === 'object') map[k] = v; });
+            } else if (session && session.selectedSlate) {
+                // Migrate the old flat session onto the slate it was saved on.
+                map[String(session.selectedSlate)] = {
+                    stackList: session.stackList || [], groupList: session.groupList || [],
+                    forcedPlayers: session.forcedPlayers || [], playerPriority: session.playerPriority || {},
+                    corePlayers: session.corePlayers || [], deselectedPlayers: session.deselectedPlayers || [],
+                    minExposures: session.minExposures || {}, maxExposures: session.maxExposures || {}
+                };
+            }
+            window._slateRules = map;
+            const cur = slateRulesKey(selectedSlate);
+            window._slateRulesKey = cur;
+            if (!cur) return;
+            if (map[cur]) applySlateRules(map[cur]);
+            else if (!legacyRulesBelongHere(session)) applySlateRules(null);
+            pruneCrossSlateRuleKeys();
+            try { if (typeof updateStackListDisplay === 'function') updateStackListDisplay(); } catch (e) {}
+            try { if (typeof updateGroupList === 'function') updateGroupList(); } catch (e) {}
+        }
+
         function updateSlate(value, opts = {}) {
             const preserveFilters = !!(opts && opts.preserveFilters);
+            try { swapSlateRules(selectedSlate, value); } catch (e) { console.warn('slate rules swap', e); }
             selectedSlate = value;
             document.getElementById('slateDropdown').textContent = prettySlateLine(value);
             // Close slate menu after pick so it doesn't sit under other sections
@@ -10299,6 +10407,15 @@
             refreshChecklist();
             updateStickyBar();
             ensurePoolVisible();
+            // updateSlate clears player excludes on a slate change; put back the ones saved for this slate.
+            if (window._slateRulesSwitchedTo && window._slateRulesSwitchedTo === slateRulesKey(selectedSlate)) {
+                const saved = window._slateRules[window._slateRulesSwitchedTo];
+                if (saved && !preserveFilters) deselectedPlayers = new Set(saved.deselectedPlayers || []);
+            }
+            window._slateRulesSwitchedTo = null;
+            try { pruneCrossSlateRuleKeys(); } catch (e) { console.warn('slate rules prune', e); }
+            try { syncContestPresetsForSlate(); } catch (e) { console.warn('preset visibility', e); }
+            try { updateCoreBar(); } catch (e) {}
         }
 
         function reapplyFilterSnapshot(snap) {
