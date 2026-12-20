@@ -1,0 +1,59 @@
+name: Player notes
+
+# Builds player_news.json for the Player Popup "News" tab.
+# Every 2 hours on game days (Thu/Sun/Mon, CT), every 6 hours otherwise.
+on:
+  schedule:
+    - cron: "23 */2 * * 0,1,4,5"
+    - cron: "23 */6 * * 2,3,6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: player-notes
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Build player_news.json
+        run: python3 scripts/fetch_player_news.py
+
+      - name: Check player_news.json
+        run: |
+          python3 - <<'EOF'
+          import json
+          doc = json.load(open("player_news.json"))
+          assert isinstance(doc.get("players"), dict) and len(doc["players"]) >= 200, "too few players"
+          for key, p in doc["players"].items():
+              assert "|" in key, key
+              assert p.get("notes"), key
+          print("players with notes:", len(doc["players"]))
+          EOF
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add player_news.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Player notes refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main || { git rebase --abort || true; git pull --rebase -X theirs origin main || true; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+          done
+          exit 1
