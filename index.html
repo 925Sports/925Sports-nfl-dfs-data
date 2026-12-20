@@ -2804,6 +2804,25 @@
 
         .cs-news-item { padding:0.45rem 0; border-bottom:1px solid #243056; }
         .cs-news-item .when { color:#8b93a7; font-size:0.7rem; }
+        .cs-pn-head { display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem; flex-wrap:wrap; margin:0.7rem 0 0.35rem; }
+        .cs-pn-head h4 { margin:0; }
+        .cs-pn-lead { background:#13203f; border:1px solid #2b3d6e; border-left:3px solid #3ee0b4; border-radius:10px; padding:0.6rem 0.75rem; }
+        .cs-pn-lead .k { font-size:0.64rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#3ee0b4; margin-bottom:0.25rem; }
+        .cs-pn-lead .hl { font-weight:700; color:#ffffff; font-size:0.92rem; line-height:1.4; }
+        .cs-pn-lead .tx, .cs-pn-item .tx { color:#c9d4ee; font-size:0.82rem; line-height:1.5; margin-top:0.35rem; }
+        .cs-pn-when { color:#9aa6c3; font-size:0.7rem; margin-top:0.3rem; }
+        .cs-pn-more { margin-top:0.55rem; }
+        .cs-pn-more > summary { cursor:pointer; font-weight:700; color:#d7e3ff; font-size:0.82rem; list-style:none; padding:0.3rem 0; }
+        .cs-pn-more > summary::-webkit-details-marker { display:none; }
+        .cs-pn-more > summary::before { content:'▸ '; color:#3ee0b4; }
+        .cs-pn-more[open] > summary::before { content:'▾ '; }
+        .cs-pn-item { position:relative; padding:0.45rem 0 0.45rem 0.85rem; border-left:2px solid #243056; margin-left:0.2rem; }
+        .cs-pn-item .hl { color:#e6ecfb; font-size:0.84rem; line-height:1.4; font-weight:600; }
+        @media (max-width: 600px) {
+            .cs-pn-lead { padding:0.55rem 0.6rem; }
+            .cs-pn-lead .hl { font-size:0.88rem; }
+            .cs-pn-lead .tx, .cs-pn-item .tx { font-size:0.8rem; }
+        }
         .dvp-detail { font-size:0.8rem; color:#c9d4ee; line-height:1.45; }
 
         .cs-log-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
@@ -5201,7 +5220,8 @@
             // files by .github/workflows/update-nfl-data.yml, so the page never calls
             // an outside odds, scoreboard or headshot service directly.
             gameLines: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/game_lines.json',
-            headshots: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/headshots.json'
+            headshots: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/headshots.json',
+            playerNotes: 'https://raw.githubusercontent.com/925Sports/925Sports-nfl-dfs-data/main/player_news.json'
         };
 
         window.RECIPE_CORR = {
@@ -17251,6 +17271,7 @@ document.getElementById('leverageSection').style.display = 'block';
                 loadSnapCounts(),
                 loadRoutesOptional(),
                 loadPlayerNews(),
+                loadPlayerNotes(),
                 injuriesLoaded,
                 loadRecentGameResults()
             ]).then(() => {
@@ -17376,6 +17397,87 @@ document.getElementById('leverageSection').style.display = 'block';
                     });
                 });
             } catch (e) { /* optional until the file exists */ }
+        }
+
+        // Player notes (player_news.json): keyed by "<normalized name>|<team>" so
+        // same-name players on different teams never share notes.
+        let playerNotesIndex = null; // Map key -> { name, team, pos, notes: [...] }
+        let playerNotesUpdated = '';
+        async function loadPlayerNotes() {
+            try {
+                const res = await fetchWithRetry(DATA_SOURCES.playerNotes, 1, 15000, true);
+                const doc = await res.json();
+                if (!doc || !doc.players || typeof doc.players !== 'object') return;
+                const idx = new Map();
+                Object.entries(doc.players).forEach(([key, rec]) => {
+                    if (rec && Array.isArray(rec.notes) && rec.notes.length) idx.set(String(key).toLowerCase(), rec);
+                });
+                if (!idx.size) return;
+                playerNotesIndex = idx;
+                playerNotesUpdated = doc.updated || '';
+                refreshOpenNewsTab();
+            } catch (e) { console.warn('player notes unavailable', e); }
+        }
+        function playerNotesFor(p) {
+            if (!playerNotesIndex || !p) return null;
+            const names = [csName(p), p.baseName || '', p.displayName || '', p['Player Name'] || '']
+                .map(n => normalizeName(n)).filter(Boolean);
+            const team = String(teamAbbr(p.Team || p.team || '') || '').toLowerCase();
+            if (team) {
+                for (const n of names) {
+                    const rec = playerNotesIndex.get(n + '|' + team);
+                    if (rec) return rec;
+                }
+                return null; // team known: never borrow another team's same-name player
+            }
+            // Team missing: use the name only when exactly one team has it.
+            for (const n of names) {
+                const hits = [];
+                playerNotesIndex.forEach((rec, key) => { if (key.startsWith(n + '|')) hits.push(rec); });
+                if (hits.length === 1) return hits[0];
+            }
+            return null;
+        }
+        function csNoteWhen(isoStr) {
+            const d = new Date(isoStr || '');
+            if (!isoStr || isNaN(d.getTime())) return '';
+            const day = d.toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
+            const time = d.toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' });
+            const days = Math.floor((Date.now() - d.getTime()) / 86400000);
+            const rel = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 14 ? days + ' days ago' : days < 60 ? Math.round(days / 7) + ' weeks ago' : '';
+            return day + ', ' + time + ' CT' + (rel ? ' · ' + rel : '');
+        }
+        function csPlayerNotesHtml(p) {
+            const rec = playerNotesFor(p);
+            const notes = rec ? rec.notes.filter(n => n && (n.headline || n.text)).slice(0, 6) : [];
+            if (!notes.length) return '';
+            const item = (n, lead) => {
+                const head = n.headline || n.text || '';
+                const body = n.text && n.text !== n.headline ? n.text : '';
+                const when = csNoteWhen(n.date);
+                if (lead) {
+                    return `<div class="cs-pn-lead"><div class="k">Latest update</div><div class="hl">${csEsc(head)}</div>${body ? `<div class="tx">${csEsc(body)}</div>` : ''}${when ? `<div class="cs-pn-when">${csEsc(when)}</div>` : ''}</div>`;
+                }
+                return `<div class="cs-pn-item"><div class="hl">${csEsc(head)}</div>${body ? `<div class="tx">${csEsc(body)}</div>` : ''}${when ? `<div class="cs-pn-when">${csEsc(when)}</div>` : ''}</div>`;
+            };
+            const rest = notes.slice(1, 6);
+            const upd = csNoteWhen(playerNotesUpdated);
+            return `<div class="cs-pn-head"><h4>News &amp; Notes</h4>${upd ? `<span class="cs-note">Updated ${csEsc(upd)}</span>` : ''}</div>`
+                + item(notes[0], true)
+                + (rest.length ? `<details class="cs-pn-more"><summary>Earlier notes (${rest.length})</summary>${rest.map(n => item(n, false)).join('')}</details>` : '');
+        }
+        function refreshOpenNewsTab() {
+            try {
+                const drawer = document.getElementById('csPlayerDrawer');
+                const tab = document.getElementById('csTab-news');
+                if (!drawer || !drawer.classList.contains('open') || !tab || !playerNotesIndex) return;
+                if (tab.querySelector('.cs-pn-lead')) return;
+                const title = (document.getElementById('csDrawerTitle') || {}).textContent || '';
+                const wasNews = !tab.hidden;
+                if (!title) return;
+                openCsDrawer(title);
+                if (wasNews) setCsDrawerTab('news');
+            } catch (e) { /* optional refresh */ }
         }
 
         async function loadPlayerNews() {
@@ -19199,9 +19301,14 @@ document.getElementById('leverageSection').style.display = 'block';
                 </div>
                 <div id="csTab-news" hidden>
                     ${inj ? `<p class="cs-reason"><strong>Injury:</strong> ${csEsc(inj.status)}${inj.comment ? ' — '+csEsc(inj.comment) : ''}</p>` : '<p class="cs-note">No injury tag on the injury report.</p>'}
-                    <p class="cs-note">News feed pulled ${window._newsPulled ? new Date(window._newsPulled).toLocaleString() : 'live'}.</p>
+                    ${(() => {
+                        const rich = csPlayerNotesHtml(p);
+                        if (rich) return rich;
+                        const legacy = newsFor(p);
+                        return `<p class="cs-note">News feed pulled ${window._newsPulled ? new Date(window._newsPulled).toLocaleString() : 'live'}.</p>
                     <h4 style="margin:0.7rem 0 0.3rem;">News</h4>
-                    ${newsFor(p).length ? newsFor(p).map(n => `<div class="cs-news-item"><div>${csEsc(n.headline)}</div><div class="when">${csEsc(n.when)}</div>${n.desc ? `<div class="cs-note">${csEsc(n.desc)}</div>` : ''}</div>`).join('') : '<p class="cs-note">No recent player news in the feed.</p>'}
+                    ${legacy.length ? legacy.map(n => `<div class="cs-news-item"><div>${csEsc(n.headline)}</div><div class="when">${csEsc(n.when)}</div>${n.desc ? `<div class="cs-note">${csEsc(n.desc)}</div>` : ''}</div>`).join('') : '<p class="cs-note">No recent player news in the feed.</p>'}`;
+                    })()}
                 </div>
                 <div id="csTab-ai" hidden>
                     <h4 style="margin:0.2rem 0 0.35rem;">Summary</h4>
