@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T08:39:27.708160Z",
+  "updated": "2026-12-20T08:54:36.134775Z",
   "slateId": "WEEKLY",
   "players": {
     "jahmyr gibbs_rb": {
@@ -9610,7 +9610,7 @@
       "stats": {
         "fpts": 8.86,
         "pa": 15.0,
-        "yds_agn": 324.44,
+        "yds_agn": 324.7,
         "sack": 2.24,
         "int": 0.66,
         "fr": 0.6,
@@ -9668,23 +9668,6 @@
         "td": 0.19
       }
     },
-    "washington d/st_dst": {
-      "info": {
-        "player": "Washington D/ST",
-        "position": "DST",
-        "team": "WSH",
-        "opp": "ATL"
-      },
-      "stats": {
-        "fpts": 7.6,
-        "pa": 18.0,
-        "yds_agn": 330.02,
-        "sack": 1.83,
-        "int": 0.84,
-        "fr": 0.52,
-        "td": 0.21
-      }
-    },
     "minnesota d/st_dst": {
       "info": {
         "player": "Minnesota D/ST",
@@ -9719,6 +9702,23 @@
         "td": 0.15
       }
     },
+    "washington d/st_dst": {
+      "info": {
+        "player": "Washington D/ST",
+        "position": "DST",
+        "team": "WSH",
+        "opp": "ATL"
+      },
+      "stats": {
+        "fpts": 7.48,
+        "pa": 18.5,
+        "yds_agn": 330.79,
+        "sack": 1.85,
+        "int": 0.84,
+        "fr": 0.52,
+        "td": 0.19
+      }
+    },
     "houston d/st_dst": {
       "info": {
         "player": "Houston D/ST",
@@ -9729,7 +9729,7 @@
       "stats": {
         "fpts": 7.43,
         "pa": 18.5,
-        "yds_agn": 331.32,
+        "yds_agn": 331.75,
         "sack": 2.26,
         "int": 0.68,
         "fr": 0.45,
@@ -9906,23 +9906,6 @@
         "td": 0.14
       }
     },
-    "atlanta d/st_dst": {
-      "info": {
-        "player": "Atlanta D/ST",
-        "position": "DST",
-        "team": "ATL",
-        "opp": "WSH"
-      },
-      "stats": {
-        "fpts": 5.31,
-        "pa": 23.5,
-        "yds_agn": 330.71,
-        "sack": 2.0,
-        "int": 0.61,
-        "fr": 0.36,
-        "td": 0.15
-      }
-    },
     "miami d/st_dst": {
       "info": {
         "player": "Miami D/ST",
@@ -9931,13 +9914,30 @@
         "opp": "GB"
       },
       "stats": {
-        "fpts": 5.23,
+        "fpts": 5.25,
         "pa": 28.5,
-        "yds_agn": 368.77,
-        "sack": 2.56,
-        "int": 0.72,
+        "yds_agn": 369.09,
+        "sack": 2.57,
+        "int": 0.73,
         "fr": 0.6,
         "td": 0.12
+      }
+    },
+    "atlanta d/st_dst": {
+      "info": {
+        "player": "Atlanta D/ST",
+        "position": "DST",
+        "team": "ATL",
+        "opp": "WSH"
+      },
+      "stats": {
+        "fpts": 5.22,
+        "pa": 24.0,
+        "yds_agn": 331.56,
+        "sack": 2.01,
+        "int": 0.62,
+        "fr": 0.36,
+        "td": 0.15
       }
     },
     "indianapolis d/st_dst": {
@@ -10025,6 +10025,23 @@
         "td": 0.12
       }
     },
+    "jacksonville d/st_dst": {
+      "info": {
+        "player": "Jacksonville D/ST",
+        "position": "DST",
+        "team": "JAC",
+        "opp": "HOU"
+      },
+      "stats": {
+        "fpts": 4.58,
+        "pa": 22.0,
+        "yds_agn": 317.99,
+        "sack": 1.19,
+        "int": 0.62,
+        "fr": 0.18,
+        "td": 0.16
+      }
+    },
     "carolina d/st_dst": {
       "info": {
         "player": "Carolina D/ST",
@@ -10057,23 +10074,6 @@
         "int": 0.76,
         "fr": 0.38,
         "td": 0.14
-      }
-    },
-    "jacksonville d/st_dst": {
-      "info": {
-        "player": "Jacksonville D/ST",
-        "position": "DST",
-        "team": "JAC",
-        "opp": "HOU"
-      },
-      "stats": {
-        "fpts": 4.56,
-        "pa": 22.0,
-        "yds_agn": 317.46,
-        "sack": 1.19,
-        "int": 0.61,
-        "fr": 0.18,
-        "td": 0.16
       }
     },
     "dallas d/st_dst": {
