@@ -5632,7 +5632,7 @@
 
         let snapIndex = new Map(); // normName -> [{season,week,off,offPct,def,defPct}]
         let newsIndex = new Map(); // normName -> articles
-        let injuryIndex = new Map(); // normName -> {status,comment,date}
+        let injuryIndex = new Map(); // normName -> [{status,comment,date,team,teamKey,source}] (one entry per team, so same-name players on different teams stay separate)
         let gameResultIndex = new Map(); // season|week|TEAM -> {result,score,opp}
         let dvpTable = {}; // `${oppAbbr}|${pos}` -> { avg, rank, n, season }
         let dvpReady = false;
@@ -17297,10 +17297,62 @@ document.getElementById('leverageSection').style.display = 'block';
             if (!tag) return '';
             return `<span class="cs-inj ${cls}" title="${csEsc(s)}">${tag}</span>`;
         }
+        // Team key for injury/news matching: canonical abbreviation (JAX/JAC, WAS/WSH, LAR/LA, ...).
+        function injuryTeamKey(t) {
+            const s = String(t || '').trim();
+            if (!s) return '';
+            try {
+                if (typeof teamAbbr === 'function') {
+                    const ab = String(teamAbbr(s) || '').toUpperCase();
+                    if (ab && ab.length <= 3) return ab;
+                }
+            } catch (e) {}
+            // Full names such as "Cleveland Browns": match on the city or nickname tail.
+            if (typeof TEAM_NICKNAMES !== 'undefined') {
+                const parts = s.split(/\s+/);
+                for (let i = 0; i < parts.length; i++) {
+                    const tail = parts.slice(i).join(' ');
+                    const nick = TEAM_NICKNAMES[tail] || TEAM_NICKNAMES[tail.toUpperCase()];
+                    if (!nick) continue;
+                    const code = Object.keys(TEAM_NICKNAMES).find(k => k.length <= 3 && k === k.toUpperCase() && TEAM_NICKNAMES[k] === nick);
+                    if (code) return (typeof TEAM_CANON !== 'undefined' && TEAM_CANON[code]) || code;
+                }
+            }
+            const up = s.toUpperCase();
+            return (typeof TEAM_CANON !== 'undefined' && TEAM_CANON[up]) || up;
+        }
+        // Injuries match on normalized name AND team. An entry with no team at all
+        // falls back to a name-only match; an entry for another team never matches.
         function injuryFor(p) {
             const keys = [normalizeName(csName(p)), normalizeName(p.baseName || ''), normalizeName(p.displayName || '')];
-            for (const k of keys) if (k && injuryIndex.has(k)) return injuryIndex.get(k);
+            const team = injuryTeamKey((p && (p.Team || p.team)) || '');
+            for (const k of keys) {
+                if (!k || !injuryIndex.has(k)) continue;
+                const list = injuryIndex.get(k) || [];
+                const hit = list.find(e => e.teamKey && team && e.teamKey === team);
+                if (hit) return hit;
+                const noTeam = list.find(e => !e.teamKey);
+                if (noTeam) return noTeam;
+            }
             return null;
+        }
+        function injuryAdd(key, entry) {
+            if (!injuryIndex.has(key)) injuryIndex.set(key, []);
+            injuryIndex.get(key).push(entry);
+        }
+        // Teams named in a news item (team nicknames and city names). Used so a
+        // headline about one player does not tag a same-name player on another team.
+        function newsTeamsIn(text) {
+            const out = new Set();
+            const s = String(text || '');
+            if (!s || typeof TEAM_NICKNAMES === 'undefined') return out;
+            Object.keys(TEAM_NICKNAMES).forEach(k => {
+                // Names only (nicknames, cities): short abbreviations like NO, NE or LA are ordinary words.
+                if (k.length <= 3) return;
+                const re = new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+                if (re.test(s)) { const t = injuryTeamKey(k); if (t) out.add(t); }
+            });
+            return out;
         }
         function newsFor(p) {
             const keys = [normalizeName(csName(p)), normalizeName(p.baseName || ''), normalizeName(p.displayName || '')];
@@ -17378,6 +17430,12 @@ document.getElementById('leverageSection').style.display = 'block';
             } catch (e) { /* optional until the file exists */ }
         }
 
+        const NEWS_TEAM_IDS = {
+            '1': 'ATL', '2': 'BUF', '3': 'CHI', '4': 'CIN', '5': 'CLE', '6': 'DAL', '7': 'DEN', '8': 'DET',
+            '9': 'GB', '10': 'TEN', '11': 'IND', '12': 'KC', '13': 'LV', '14': 'LAR', '15': 'MIA', '16': 'MIN',
+            '17': 'NE', '18': 'NO', '19': 'NYG', '20': 'NYJ', '21': 'PHI', '22': 'ARI', '23': 'PIT', '24': 'LAC',
+            '25': 'SF', '26': 'SEA', '27': 'TB', '28': 'WAS', '29': 'CAR', '30': 'JAX', '33': 'BAL', '34': 'HOU'
+        };
         async function loadPlayerNews() {
             try {
                 const res = await fetchWithRetry(DATA_SOURCES.playerNews, 1, 12000, true);
@@ -17398,8 +17456,17 @@ document.getElementById('leverageSection').style.display = 'block';
                     const low = hl.toLowerCase();
                     // News is display-only. Do not hide a player from a headline —
                     // "without", "show out", and old notes were marking healthy players Out.
-                    if (/ruled out|declared out|will not play|inactive\b/.test(low) && !injuryIndex.has(key)) {
-                        injuryIndex.set(key, { status: 'News', comment: hl, date: row.published || '', source: 'news' });
+                    if (/ruled out|declared out|will not play|inactive\b/.test(low)) {
+                        // Name + team: teams come from the item's team ids, else teams named in the text.
+                        let teams = String(row.team_ids || '').split('|').map(id => NEWS_TEAM_IDS[id.trim()] || '').filter(Boolean);
+                        if (!teams.length) teams = [...newsTeamsIn(hl + ' ' + String(row.description || ''))];
+                        const existingNow = () => injuryIndex.get(key) || [];
+                        const addTag = (teamKey) => {
+                            if (existingNow().some(e => (e.teamKey || '') === teamKey)) return;
+                            injuryAdd(key, { status: 'News', comment: hl, date: row.published || '', teamKey, source: 'news' });
+                        };
+                        if (!teams.length) { if (!injuryIndex.has(key)) addTag(''); }
+                        else teams.forEach(addTag);
                     }
                 });
             } catch (e) { console.warn('news load failed', e); }
@@ -17431,11 +17498,12 @@ document.getElementById('leverageSection').style.display = 'block';
                     const name = row.player || row.name || '';
                     const status = String(row.status || '').trim();
                     if (!name || !status || /active|probable/i.test(status)) return;
-                    injuryIndex.set(normalizeName(name), {
+                    injuryAdd(normalizeName(name), {
                         status,
                         comment: cleanSourceText(row.comment || ''),
                         date: row.date || '',
                         team: row.team || '',
+                        teamKey: injuryTeamKey(row.team_abbr || row.team || ''),
                         source: 'report'
                     });
                     n++;
