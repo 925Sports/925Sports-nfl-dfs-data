@@ -5652,7 +5652,7 @@
 
         let snapIndex = new Map(); // normName -> [{season,week,off,offPct,def,defPct}]
         let newsIndex = new Map(); // normName -> articles
-        let injuryIndex = new Map(); // normName -> {status,comment,date}
+        let injuryIndex = new Map(); // normName -> [{status,comment,date,team,teamKey,source}] (one entry per team, so same-name players on different teams stay separate)
         let gameResultIndex = new Map(); // season|week|TEAM -> {result,score,opp}
         let dvpTable = {}; // `${oppAbbr}|${pos}` -> { avg, rank, n, season }
         let dvpReady = false;
@@ -9061,7 +9061,12 @@
 
         function applyShowdownCptOwnership(players) {
             if (!(typeof isShowdownSlateName === 'function') || !isShowdownSlateName(selectedSlate)) return;
-            const list = players || [];
+            // rawData holds every slate's rows, and this also runs from ownership
+            // refreshes that pass rawData. Only touch rows of the selected Showdown slate,
+            // otherwise the first same-name FLEX row (a Showdown row) overwrites that
+            // player's Classic / Early / other-site ownership. Pool copies built for the
+            // selected slate carry no Role and are already limited to it.
+            const list = (players || []).filter(p => p && (p.Role == null || p.Role === '' || p.Role === selectedSlate));
             if (!list.length) return;
             const isCpt = (p) => p && (p.slotType === 'Captain' || String(p.Position || '') === 'CPT' || String(p.displayName || '').endsWith(' (CPT)'));
             const keyOf = (p) => normalizeName(p.baseName || p['Player Name'] || String(p.displayName || '').replace(/\s*\((CPT|FLEX)\)\s*$/, ''));
@@ -9102,6 +9107,24 @@
             });
         }
 
+        // Manual Proj Own edits are kept per slate: customProjections[norm].ownBySlate[slate].
+        // The older customProjections[norm].ownership (uploaded files / saved sessions)
+        // still applies to every slate unless that slate has its own edit.
+        function customOwnForSlate(norm, slate) {
+            const c = customProjections && customProjections[norm];
+            if (!c) return null;
+            const by = c.ownBySlate;
+            if (by && slate != null && Object.prototype.hasOwnProperty.call(by, slate) && by[slate] != null) {
+                const v = Number(by[slate]);
+                return Number.isFinite(v) ? v : null;
+            }
+            if (c.ownership != null) {
+                const v = Number(c.ownership);
+                return Number.isFinite(v) ? v : null;
+            }
+            return null;
+        }
+
         function applyOwnershipToPlayers(players, opts) {
             const list = players || [];
             const preserveUser = !opts || opts.preserveUser !== false;
@@ -9110,12 +9133,12 @@
                 if (!p) return;
                 if (preserveUser && p._userEditedOwn) return;
                 const rec = ownershipRecFor(p.baseName || p['Player Name'] || p.displayName, p.Team);
-                const custom = customProjections[normalizeName(p.baseName || p['Player Name'] || p.displayName)];
-                let own = (custom && custom.ownership != null) ? custom.ownership : ((rec && rec.own != null) ? rec.own : 0);
+                const customOwn = customOwnForSlate(normalizeName(p.baseName || p['Player Name'] || p.displayName), p.Role || selectedSlate);
+                let own = (customOwn != null) ? customOwn : ((rec && rec.own != null) ? rec.own : 0);
                 own = typeof own === 'number' ? own : (parseFloat(own) || 0);
                 const saOwn = (typeof liveFeedOwnFor === 'function') ? liveFeedOwnFor(p) : null;
                 p._ownSrc = 'csv';
-                if (saOwn != null && !(custom && custom.ownership != null)) { own = saOwn; p._ownSrc = 'feed'; }
+                if (saOwn != null && customOwn == null) { own = saOwn; p._ownSrc = 'feed'; }
                 p._flexOwn = own;
                 p.ownership = own;
                 if (own > 0) hit++;
@@ -9502,7 +9525,8 @@
                                 if (typeof own !== 'number') own = parseFloat(own) || 0;
                                 if (customProjections[norm]) {
                                     if (customProjections[norm].proj != null) proj = customProjections[norm].proj;
-                                    if (customProjections[norm].ownership != null) own = customProjections[norm].ownership;
+                                    const cOwn = customOwnForSlate(norm, row.Role);
+                                    if (cOwn != null) own = cOwn;
                                 }
                                 let spread = ownOppMatches && ownRow.spread !== '' && ownRow.spread != null
                                     ? ownRow.spread
@@ -9774,10 +9798,11 @@
                 // (survives CPT/FLEX suffix, slate rebuild, and tab restore)
                 const projOverrides = {};
                 Object.entries(customProjections || {}).forEach(([norm, o]) => {
-                    if (!o || (!o._userEdited && o.proj == null && o.ownership == null)) return;
+                    if (!o || (!o._userEdited && o.proj == null && o.ownership == null && !o.ownBySlate)) return;
                     projOverrides[norm] = {
                         fp: o.proj != null ? o.proj : undefined,
-                        own: o.ownership != null ? o.ownership : undefined
+                        own: o.ownership != null ? o.ownership : undefined,
+                        ownBySlate: o.ownBySlate ? { ...o.ownBySlate } : undefined
                     };
                 });
                 (allSlatePlayers || []).forEach(p => {
@@ -9789,7 +9814,9 @@
                         if (p.slotType === 'Captain' || (p.displayName || '').endsWith(' (CPT)')) baseFP = p.projectedFP / 1.5;
                         projOverrides[norm].fp = baseFP;
                     }
-                    if (p._userEditedOwn) projOverrides[norm].own = p.ownership;
+                    // Per-slate edits already live in customProjections[norm].ownBySlate.
+                    const perSlate = customProjections[norm] && customProjections[norm].ownBySlate;
+                    if (p._userEditedOwn && !(perSlate && Object.keys(perSlate).length)) projOverrides[norm].own = p.ownership;
                 });
                 const session = {
                     savedAt: new Date().toISOString(),
@@ -9839,11 +9866,16 @@
                 if (!o) return;
                 const fp = o.fp != null ? o.fp : o.proj;
                 const own = o.own != null ? o.own : o.ownership;
+                const ownBySlate = (o.ownBySlate && typeof o.ownBySlate === 'object') ? o.ownBySlate : null;
                 const norm = normalizeName(key);
                 // customProjections store
                 if (!customProjections[norm]) customProjections[norm] = {};
                 if (fp != null) { customProjections[norm].proj = fp; customProjections[norm]._userEdited = true; }
                 if (own != null) { customProjections[norm].ownership = own; customProjections[norm]._userEdited = true; }
+                if (ownBySlate) {
+                    customProjections[norm].ownBySlate = { ...(customProjections[norm].ownBySlate || {}), ...ownBySlate };
+                    customProjections[norm]._userEdited = true;
+                }
                 // adjustedProjections for every slate that has this player
                 Object.keys(adjustedProjections || {}).forEach(slate => {
                     Object.keys(adjustedProjections[slate] || {}).forEach(name => {
@@ -9856,7 +9888,8 @@
                 (rawData || []).forEach(row => {
                     if (normalizeName(row['Player Name']) === norm) {
                         if (fp != null) row['Projected FP'] = fp;
-                        if (own != null) row.ownership = own;
+                        const rowOwn = customOwnForSlate(norm, row.Role);
+                        if (rowOwn != null) row.ownership = rowOwn;
                     }
                 });
                 // allSlatePlayers
@@ -9866,8 +9899,9 @@
                         p.projectedFP = (p.slotType === 'Captain' || (p.displayName || '').endsWith(' (CPT)')) ? fp * 1.5 : fp;
                         p._userEditedFP = true;
                     }
-                    if (own != null) {
-                        p.ownership = own;
+                    const pOwn = customOwnForSlate(norm, p.Role || selectedSlate);
+                    if (pOwn != null) {
+                        p.ownership = pOwn;
                         p._userEditedOwn = true;
                     }
                 });
@@ -11921,10 +11955,10 @@
                     salary: row.salary, id: row.id, projectedFP,
                     minExposure: minExposures[displayName], maxExposure: maxExposures[displayName],
                     slotType, positions, gameStartTime: row.gameStartTime,
-                    ownership: (custom && custom.ownership != null) ? custom.ownership : row.ownership,
+                    ownership: (customOwnForSlate(norm, selectedSlate) != null) ? customOwnForSlate(norm, selectedSlate) : row.ownership,
                     spread: row.spread, ou: row.ou, impliedTotal: row.impliedTotal,
                     _userEditedFP: !!(custom && custom._userEdited && custom.proj != null),
-                    _userEditedOwn: !!(custom && custom._userEdited && custom.ownership != null),
+                    _userEditedOwn: !!(custom && custom._userEdited && customOwnForSlate(norm, selectedSlate) != null),
                     _sa: row._sa || null
                 };
             });
@@ -12176,16 +12210,23 @@
             player._flexOwn = val;
             player._userEditedOwn = true;
             const norm = normalizeName(player.baseName);
+            // Keep the edit on the active slate only (plus its CPT/FLEX pair on Showdown).
+            const editSlate = player.Role || selectedSlate;
             if (!customProjections[norm]) customProjections[norm] = {};
-            customProjections[norm].ownership = val;
+            if (!customProjections[norm].ownBySlate) customProjections[norm].ownBySlate = {};
+            customProjections[norm].ownBySlate[editSlate] = val;
             customProjections[norm]._userEdited = true;
             const lists = [allSlatePlayers || [], filteredData || [], rawData || []];
             lists.forEach(arr => arr.forEach(p => {
                 if (!p) return;
                 const same = p.baseName === player.baseName || normalizeName(p.baseName || p['Player Name'] || '') === norm;
                 if (!same) return;
+                // rawData rows carry their slate in Role; pool copies belong to the selected slate.
+                if (p.Role != null && p.Role !== '' && p.Role !== editSlate) return;
+                if ((p.Role == null || p.Role === '') && selectedSlate !== editSlate) return;
                 p._flexOwn = val;
                 p._userEditedOwn = true;
+                if (!isShowdownSlateName(editSlate)) p.ownership = val;
             }));
             applyShowdownCptOwnership(allSlatePlayers);
             applyShowdownCptOwnership(filteredData);
@@ -17318,10 +17359,62 @@ document.getElementById('leverageSection').style.display = 'block';
             if (!tag) return '';
             return `<span class="cs-inj ${cls}" title="${csEsc(s)}">${tag}</span>`;
         }
+        // Team key for injury/news matching: canonical abbreviation (JAX/JAC, WAS/WSH, LAR/LA, ...).
+        function injuryTeamKey(t) {
+            const s = String(t || '').trim();
+            if (!s) return '';
+            try {
+                if (typeof teamAbbr === 'function') {
+                    const ab = String(teamAbbr(s) || '').toUpperCase();
+                    if (ab && ab.length <= 3) return ab;
+                }
+            } catch (e) {}
+            // Full names such as "Cleveland Browns": match on the city or nickname tail.
+            if (typeof TEAM_NICKNAMES !== 'undefined') {
+                const parts = s.split(/\s+/);
+                for (let i = 0; i < parts.length; i++) {
+                    const tail = parts.slice(i).join(' ');
+                    const nick = TEAM_NICKNAMES[tail] || TEAM_NICKNAMES[tail.toUpperCase()];
+                    if (!nick) continue;
+                    const code = Object.keys(TEAM_NICKNAMES).find(k => k.length <= 3 && k === k.toUpperCase() && TEAM_NICKNAMES[k] === nick);
+                    if (code) return (typeof TEAM_CANON !== 'undefined' && TEAM_CANON[code]) || code;
+                }
+            }
+            const up = s.toUpperCase();
+            return (typeof TEAM_CANON !== 'undefined' && TEAM_CANON[up]) || up;
+        }
+        // Injuries match on normalized name AND team. An entry with no team at all
+        // falls back to a name-only match; an entry for another team never matches.
         function injuryFor(p) {
             const keys = [normalizeName(csName(p)), normalizeName(p.baseName || ''), normalizeName(p.displayName || '')];
-            for (const k of keys) if (k && injuryIndex.has(k)) return injuryIndex.get(k);
+            const team = injuryTeamKey((p && (p.Team || p.team)) || '');
+            for (const k of keys) {
+                if (!k || !injuryIndex.has(k)) continue;
+                const list = injuryIndex.get(k) || [];
+                const hit = list.find(e => e.teamKey && team && e.teamKey === team);
+                if (hit) return hit;
+                const noTeam = list.find(e => !e.teamKey);
+                if (noTeam) return noTeam;
+            }
             return null;
+        }
+        function injuryAdd(key, entry) {
+            if (!injuryIndex.has(key)) injuryIndex.set(key, []);
+            injuryIndex.get(key).push(entry);
+        }
+        // Teams named in a news item (team nicknames and city names). Used so a
+        // headline about one player does not tag a same-name player on another team.
+        function newsTeamsIn(text) {
+            const out = new Set();
+            const s = String(text || '');
+            if (!s || typeof TEAM_NICKNAMES === 'undefined') return out;
+            Object.keys(TEAM_NICKNAMES).forEach(k => {
+                // Names only (nicknames, cities): short abbreviations like NO, NE or LA are ordinary words.
+                if (k.length <= 3) return;
+                const re = new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+                if (re.test(s)) { const t = injuryTeamKey(k); if (t) out.add(t); }
+            });
+            return out;
         }
         function newsFor(p) {
             const keys = [normalizeName(csName(p)), normalizeName(p.baseName || ''), normalizeName(p.displayName || '')];
@@ -17480,6 +17573,12 @@ document.getElementById('leverageSection').style.display = 'block';
             } catch (e) { /* optional refresh */ }
         }
 
+        const NEWS_TEAM_IDS = {
+            '1': 'ATL', '2': 'BUF', '3': 'CHI', '4': 'CIN', '5': 'CLE', '6': 'DAL', '7': 'DEN', '8': 'DET',
+            '9': 'GB', '10': 'TEN', '11': 'IND', '12': 'KC', '13': 'LV', '14': 'LAR', '15': 'MIA', '16': 'MIN',
+            '17': 'NE', '18': 'NO', '19': 'NYG', '20': 'NYJ', '21': 'PHI', '22': 'ARI', '23': 'PIT', '24': 'LAC',
+            '25': 'SF', '26': 'SEA', '27': 'TB', '28': 'WAS', '29': 'CAR', '30': 'JAX', '33': 'BAL', '34': 'HOU'
+        };
         async function loadPlayerNews() {
             try {
                 const res = await fetchWithRetry(DATA_SOURCES.playerNews, 1, 12000, true);
@@ -17500,8 +17599,17 @@ document.getElementById('leverageSection').style.display = 'block';
                     const low = hl.toLowerCase();
                     // News is display-only. Do not hide a player from a headline —
                     // "without", "show out", and old notes were marking healthy players Out.
-                    if (/ruled out|declared out|will not play|inactive\b/.test(low) && !injuryIndex.has(key)) {
-                        injuryIndex.set(key, { status: 'News', comment: hl, date: row.published || '', source: 'news' });
+                    if (/ruled out|declared out|will not play|inactive\b/.test(low)) {
+                        // Name + team: teams come from the item's team ids, else teams named in the text.
+                        let teams = String(row.team_ids || '').split('|').map(id => NEWS_TEAM_IDS[id.trim()] || '').filter(Boolean);
+                        if (!teams.length) teams = [...newsTeamsIn(hl + ' ' + String(row.description || ''))];
+                        const existingNow = () => injuryIndex.get(key) || [];
+                        const addTag = (teamKey) => {
+                            if (existingNow().some(e => (e.teamKey || '') === teamKey)) return;
+                            injuryAdd(key, { status: 'News', comment: hl, date: row.published || '', teamKey, source: 'news' });
+                        };
+                        if (!teams.length) { if (!injuryIndex.has(key)) addTag(''); }
+                        else teams.forEach(addTag);
                     }
                 });
             } catch (e) { console.warn('news load failed', e); }
@@ -17533,11 +17641,12 @@ document.getElementById('leverageSection').style.display = 'block';
                     const name = row.player || row.name || '';
                     const status = String(row.status || '').trim();
                     if (!name || !status || /active|probable/i.test(status)) return;
-                    injuryIndex.set(normalizeName(name), {
+                    injuryAdd(normalizeName(name), {
                         status,
                         comment: cleanSourceText(row.comment || ''),
                         date: row.date || '',
                         team: row.team || '',
+                        teamKey: injuryTeamKey(row.team_abbr || row.team || ''),
                         source: 'report'
                     });
                     n++;
