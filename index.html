@@ -9041,7 +9041,12 @@
 
         function applyShowdownCptOwnership(players) {
             if (!(typeof isShowdownSlateName === 'function') || !isShowdownSlateName(selectedSlate)) return;
-            const list = players || [];
+            // rawData holds every slate's rows, and this also runs from ownership
+            // refreshes that pass rawData. Only touch rows of the selected Showdown slate,
+            // otherwise the first same-name FLEX row (a Showdown row) overwrites that
+            // player's Classic / Early / other-site ownership. Pool copies built for the
+            // selected slate carry no Role and are already limited to it.
+            const list = (players || []).filter(p => p && (p.Role == null || p.Role === '' || p.Role === selectedSlate));
             if (!list.length) return;
             const isCpt = (p) => p && (p.slotType === 'Captain' || String(p.Position || '') === 'CPT' || String(p.displayName || '').endsWith(' (CPT)'));
             const keyOf = (p) => normalizeName(p.baseName || p['Player Name'] || String(p.displayName || '').replace(/\s*\((CPT|FLEX)\)\s*$/, ''));
@@ -9082,6 +9087,24 @@
             });
         }
 
+        // Manual Proj Own edits are kept per slate: customProjections[norm].ownBySlate[slate].
+        // The older customProjections[norm].ownership (uploaded files / saved sessions)
+        // still applies to every slate unless that slate has its own edit.
+        function customOwnForSlate(norm, slate) {
+            const c = customProjections && customProjections[norm];
+            if (!c) return null;
+            const by = c.ownBySlate;
+            if (by && slate != null && Object.prototype.hasOwnProperty.call(by, slate) && by[slate] != null) {
+                const v = Number(by[slate]);
+                return Number.isFinite(v) ? v : null;
+            }
+            if (c.ownership != null) {
+                const v = Number(c.ownership);
+                return Number.isFinite(v) ? v : null;
+            }
+            return null;
+        }
+
         function applyOwnershipToPlayers(players, opts) {
             const list = players || [];
             const preserveUser = !opts || opts.preserveUser !== false;
@@ -9090,12 +9113,12 @@
                 if (!p) return;
                 if (preserveUser && p._userEditedOwn) return;
                 const rec = ownershipRecFor(p.baseName || p['Player Name'] || p.displayName, p.Team);
-                const custom = customProjections[normalizeName(p.baseName || p['Player Name'] || p.displayName)];
-                let own = (custom && custom.ownership != null) ? custom.ownership : ((rec && rec.own != null) ? rec.own : 0);
+                const customOwn = customOwnForSlate(normalizeName(p.baseName || p['Player Name'] || p.displayName), p.Role || selectedSlate);
+                let own = (customOwn != null) ? customOwn : ((rec && rec.own != null) ? rec.own : 0);
                 own = typeof own === 'number' ? own : (parseFloat(own) || 0);
                 const saOwn = (typeof liveFeedOwnFor === 'function') ? liveFeedOwnFor(p) : null;
                 p._ownSrc = 'csv';
-                if (saOwn != null && !(custom && custom.ownership != null)) { own = saOwn; p._ownSrc = 'feed'; }
+                if (saOwn != null && customOwn == null) { own = saOwn; p._ownSrc = 'feed'; }
                 p._flexOwn = own;
                 p.ownership = own;
                 if (own > 0) hit++;
@@ -9482,7 +9505,8 @@
                                 if (typeof own !== 'number') own = parseFloat(own) || 0;
                                 if (customProjections[norm]) {
                                     if (customProjections[norm].proj != null) proj = customProjections[norm].proj;
-                                    if (customProjections[norm].ownership != null) own = customProjections[norm].ownership;
+                                    const cOwn = customOwnForSlate(norm, row.Role);
+                                    if (cOwn != null) own = cOwn;
                                 }
                                 let spread = ownOppMatches && ownRow.spread !== '' && ownRow.spread != null
                                     ? ownRow.spread
@@ -9754,10 +9778,11 @@
                 // (survives CPT/FLEX suffix, slate rebuild, and tab restore)
                 const projOverrides = {};
                 Object.entries(customProjections || {}).forEach(([norm, o]) => {
-                    if (!o || (!o._userEdited && o.proj == null && o.ownership == null)) return;
+                    if (!o || (!o._userEdited && o.proj == null && o.ownership == null && !o.ownBySlate)) return;
                     projOverrides[norm] = {
                         fp: o.proj != null ? o.proj : undefined,
-                        own: o.ownership != null ? o.ownership : undefined
+                        own: o.ownership != null ? o.ownership : undefined,
+                        ownBySlate: o.ownBySlate ? { ...o.ownBySlate } : undefined
                     };
                 });
                 (allSlatePlayers || []).forEach(p => {
@@ -9769,7 +9794,9 @@
                         if (p.slotType === 'Captain' || (p.displayName || '').endsWith(' (CPT)')) baseFP = p.projectedFP / 1.5;
                         projOverrides[norm].fp = baseFP;
                     }
-                    if (p._userEditedOwn) projOverrides[norm].own = p.ownership;
+                    // Per-slate edits already live in customProjections[norm].ownBySlate.
+                    const perSlate = customProjections[norm] && customProjections[norm].ownBySlate;
+                    if (p._userEditedOwn && !(perSlate && Object.keys(perSlate).length)) projOverrides[norm].own = p.ownership;
                 });
                 const session = {
                     savedAt: new Date().toISOString(),
@@ -9819,11 +9846,16 @@
                 if (!o) return;
                 const fp = o.fp != null ? o.fp : o.proj;
                 const own = o.own != null ? o.own : o.ownership;
+                const ownBySlate = (o.ownBySlate && typeof o.ownBySlate === 'object') ? o.ownBySlate : null;
                 const norm = normalizeName(key);
                 // customProjections store
                 if (!customProjections[norm]) customProjections[norm] = {};
                 if (fp != null) { customProjections[norm].proj = fp; customProjections[norm]._userEdited = true; }
                 if (own != null) { customProjections[norm].ownership = own; customProjections[norm]._userEdited = true; }
+                if (ownBySlate) {
+                    customProjections[norm].ownBySlate = { ...(customProjections[norm].ownBySlate || {}), ...ownBySlate };
+                    customProjections[norm]._userEdited = true;
+                }
                 // adjustedProjections for every slate that has this player
                 Object.keys(adjustedProjections || {}).forEach(slate => {
                     Object.keys(adjustedProjections[slate] || {}).forEach(name => {
@@ -9836,7 +9868,8 @@
                 (rawData || []).forEach(row => {
                     if (normalizeName(row['Player Name']) === norm) {
                         if (fp != null) row['Projected FP'] = fp;
-                        if (own != null) row.ownership = own;
+                        const rowOwn = customOwnForSlate(norm, row.Role);
+                        if (rowOwn != null) row.ownership = rowOwn;
                     }
                 });
                 // allSlatePlayers
@@ -9846,8 +9879,9 @@
                         p.projectedFP = (p.slotType === 'Captain' || (p.displayName || '').endsWith(' (CPT)')) ? fp * 1.5 : fp;
                         p._userEditedFP = true;
                     }
-                    if (own != null) {
-                        p.ownership = own;
+                    const pOwn = customOwnForSlate(norm, p.Role || selectedSlate);
+                    if (pOwn != null) {
+                        p.ownership = pOwn;
                         p._userEditedOwn = true;
                     }
                 });
@@ -11901,10 +11935,10 @@
                     salary: row.salary, id: row.id, projectedFP,
                     minExposure: minExposures[displayName], maxExposure: maxExposures[displayName],
                     slotType, positions, gameStartTime: row.gameStartTime,
-                    ownership: (custom && custom.ownership != null) ? custom.ownership : row.ownership,
+                    ownership: (customOwnForSlate(norm, selectedSlate) != null) ? customOwnForSlate(norm, selectedSlate) : row.ownership,
                     spread: row.spread, ou: row.ou, impliedTotal: row.impliedTotal,
                     _userEditedFP: !!(custom && custom._userEdited && custom.proj != null),
-                    _userEditedOwn: !!(custom && custom._userEdited && custom.ownership != null),
+                    _userEditedOwn: !!(custom && custom._userEdited && customOwnForSlate(norm, selectedSlate) != null),
                     _sa: row._sa || null
                 };
             });
@@ -12156,16 +12190,23 @@
             player._flexOwn = val;
             player._userEditedOwn = true;
             const norm = normalizeName(player.baseName);
+            // Keep the edit on the active slate only (plus its CPT/FLEX pair on Showdown).
+            const editSlate = player.Role || selectedSlate;
             if (!customProjections[norm]) customProjections[norm] = {};
-            customProjections[norm].ownership = val;
+            if (!customProjections[norm].ownBySlate) customProjections[norm].ownBySlate = {};
+            customProjections[norm].ownBySlate[editSlate] = val;
             customProjections[norm]._userEdited = true;
             const lists = [allSlatePlayers || [], filteredData || [], rawData || []];
             lists.forEach(arr => arr.forEach(p => {
                 if (!p) return;
                 const same = p.baseName === player.baseName || normalizeName(p.baseName || p['Player Name'] || '') === norm;
                 if (!same) return;
+                // rawData rows carry their slate in Role; pool copies belong to the selected slate.
+                if (p.Role != null && p.Role !== '' && p.Role !== editSlate) return;
+                if ((p.Role == null || p.Role === '') && selectedSlate !== editSlate) return;
                 p._flexOwn = val;
                 p._userEditedOwn = true;
+                if (!isShowdownSlateName(editSlate)) p.ownership = val;
             }));
             applyShowdownCptOwnership(allSlatePlayers);
             applyShowdownCptOwnership(filteredData);
