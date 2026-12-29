@@ -1279,6 +1279,7 @@
         .seg-toggle button.active { background: var(--brand-teal); color: #fff; }
         td.num-cell { text-align: right; font-variant-numeric: tabular-nums; }
         .data-age-note.stale { color: var(--warning); font-weight: 700; }
+        .injury-stale-banner { margin-top: 0.55rem; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--warning); background: rgba(245, 158, 11, 0.12); color: var(--warning); font-size: 0.82rem; font-weight: 600; text-align: center; line-height: 1.35; }
         .player-badge {
             display: inline-block;
             font-size: 0.65rem;
@@ -4107,6 +4108,7 @@
                 <div class="run-row" style="margin-top:0.75rem;">
                     <button class="primary" id="runButton" data-tip="Generate optimal lineups using your current settings." onclick="runLineupGeneration()" style="padding:0.75rem;font-size:0.95rem;width:100%;max-width:320px;">▶ Run Optimizer</button>
                 </div>
+                <div id="injuryStaleBanner" class="injury-stale-banner" role="status" aria-live="polite" style="display:none;"></div>
             </div>
         </div>
 
@@ -6721,7 +6723,7 @@
             try {
                 const inj = typeof injuryFor === 'function' ? injuryFor(p) : null;
                 const s = inj && inj.status ? String(inj.status) : '';
-                if (/\b(out|ir|injured reserve|pup|nfi|sus|susp|suspended)\b/i.test(s) && !/doubt/i.test(s)) return true;
+                if (/\b(out|inactive|ir|injured reserve|pup|nfi|sus|susp|suspended)\b/i.test(s) && !/doubt/i.test(s)) return true;
             } catch (e) {}
             return false;
         }
@@ -11983,7 +11985,7 @@
                 // The injury report designations are real designations; only headline-derived
                 // "news" tags are display-only (they used to hide healthy players).
                 const isNewsOnly = !!(inj && inj.source === 'news');
-                const hard = document.getElementById('excludeInjured')?.checked !== false && !!inj && !isNewsOnly && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st);
+                const hard = document.getElementById('excludeInjured')?.checked !== false && !!inj && !isNewsOnly && /\bout\b|\binactive\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st);
                 const saOut = document.getElementById('excludeInjured')?.checked !== false && !!(row._sa && row._sa.out);
                 const qOff = document.getElementById('includeQuestionable')?.checked === false && /question/i.test(st);
                 return posOk && teamOk && playerOk && searchOk && !hard && !saOut && !qOff;
@@ -11993,7 +11995,7 @@
                 const hiddenN = tempData.filter(row => {
                     const inj = typeof injuryFor === 'function' ? injuryFor(row) : null;
                     const st = String(inj && inj.status || '');
-                    return (inj && inj.source !== 'news' && /\bout\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st)) || !!(row._sa && row._sa.out);
+                    return (inj && inj.source !== 'news' && /\bout\b|\binactive\b|doubt|injured reserve|\bir\b|\bpup\b|suspend/i.test(st)) || !!(row._sa && row._sa.out);
                 }).length;
                 hiddenNote.textContent = hiddenN ? `${hiddenN} hidden (D/OUT/IR/inactive)` : '';
             }
@@ -15347,6 +15349,18 @@
                 return;
             }
 
+            // Re-check injuries right before generation so late inactives are excluded without a page reload.
+            if (!window._fixRerun && typeof loadInjuryReport === 'function') {
+                try {
+                    const refreshed = await loadInjuryReport({ timeoutMs: 5000, attempts: 1 });
+                    if (refreshed) {
+                        updateTable();
+                    } else if (typeof renderInjuryAge === 'function') {
+                        renderInjuryAge();
+                    }
+                } catch (e) { console.warn('pre-run injury recheck failed', e); }
+            }
+
             const feasIssues = (typeof feasibilityCheck === 'function') ? feasibilityCheck() : [];
             const warnings = [...feasIssues, ...collectConstraintWarnings()];
             if (warnings.length) {
@@ -17353,9 +17367,9 @@ document.getElementById('leverageSection').style.display = 'block';
             const inj = typeof injuryFor === 'function' ? injuryFor(p) : null;
             if (!inj || !inj.status) return '';
             const s = String(inj.status);
-            if (/active|probable/i.test(s)) return '';
-            const cls = /out/i.test(s) ? 'out' : /doubt/i.test(s) ? 'doubt' : /question/i.test(s) ? 'q' : 'out';
-            const tag = /out/i.test(s) ? 'O' : /doubt/i.test(s) ? 'D' : /question/i.test(s) ? 'Q' : (/\bir\b|reserve/i.test(s) ? 'IR' : '');
+            if (/^(active|probable)$/i.test(s.trim())) return '';
+            const cls = /out|\binactive\b/i.test(s) ? 'out' : /doubt/i.test(s) ? 'doubt' : /question/i.test(s) ? 'q' : 'out';
+            const tag = /out|\binactive\b/i.test(s) ? 'O' : /doubt/i.test(s) ? 'D' : /question/i.test(s) ? 'Q' : (/\bir\b|reserve/i.test(s) ? 'IR' : '');
             if (!tag) return '';
             return `<span class="cs-inj ${cls}" title="${csEsc(s)}">${tag}</span>`;
         }
@@ -17614,45 +17628,127 @@ document.getElementById('leverageSection').style.display = 'block';
                 });
             } catch (e) { console.warn('news load failed', e); }
         }
+        function formatInjuryAgeLong(mins) {
+            if (mins < 60) return mins + 'm';
+            if (mins < 2880) {
+                const h = Math.floor(mins / 60);
+                const m = mins % 60;
+                return m ? (h + 'h ' + m + 'm') : (h + 'h');
+            }
+            const d = Math.floor(mins / 1440);
+            const h = Math.floor((mins % 1440) / 60);
+            return h ? (d + 'd ' + h + 'h') : (d + 'd');
+        }
+        function selectedSlateKickoffMs() {
+            if (!selectedSlate) return 0;
+            try {
+                if (typeof liveFeedSlateFor === 'function') {
+                    const hit = liveFeedSlateFor(selectedSlate);
+                    if (hit && hit.slate && hit.slate.start_time) {
+                        const t = Date.parse(hit.slate.start_time);
+                        if (Number.isFinite(t) && t > 0) return t;
+                    }
+                }
+            } catch (e) {}
+            try {
+                const rows = (typeof allSlatePlayers !== 'undefined' && allSlatePlayers && allSlatePlayers.length)
+                    ? allSlatePlayers
+                    : ((typeof rawData !== 'undefined' && rawData) ? rawData.filter(r => r.Role === selectedSlate) : []);
+                let earliest = 0;
+                for (const r of rows) {
+                    const raw = r['Game Start Time (DRAFTTABLE)'] || r['Game Start Time'] || '';
+                    if (!raw) continue;
+                    const t = Date.parse(raw);
+                    if (Number.isFinite(t) && t > 0 && (!earliest || t < earliest)) earliest = t;
+                }
+                if (earliest) return earliest;
+                if (typeof parseSlateSortDate === 'function') {
+                    const t = parseSlateSortDate(selectedSlate, rows);
+                    if (Number.isFinite(t) && t > 0 && t < Date.parse('9000-01-01')) return t;
+                }
+            } catch (e) {}
+            return 0;
+        }
         function renderInjuryAge() {
             const el = document.getElementById('injuryAgeNote');
-            if (!el) return;
+            const banner = document.getElementById('injuryStaleBanner');
             const src = window._injurySource;
-            if (!src) { el.textContent = 'Injuries: not loaded'; el.classList.add('stale'); return; }
             const ts = window._injuryUpdatedAt;
-            if (!ts) { el.textContent = 'Injuries: ' + src; el.classList.remove('stale'); return; }
-            const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
-            const age = mins < 60 ? mins + ' min' : (mins < 2880 ? Math.round(mins / 60) + 'h' : Math.round(mins / 1440) + 'd');
-            const stale = mins > 6 * 60;
-            el.textContent = (stale ? '⚠ ' : '') + 'Injuries ' + age + ' old';
-            el.title = 'Injury report updated ' + new Date(ts).toLocaleString() + (stale ? '. Older than 6 hours: refresh later.' : '');
-            el.classList.toggle('stale', stale);
+            const now = Date.now();
+            const mins = ts ? Math.max(0, Math.round((now - ts) / 60000)) : null;
+            const kickoffMs = selectedSlateKickoffMs();
+            const msUntilKickoff = kickoffMs ? (kickoffMs - now) : null;
+            const nearLock = msUntilKickoff !== null && msUntilKickoff <= 3 * 3600 * 1000 && msUntilKickoff >= -15 * 60 * 1000;
+            const staleNearLock = nearLock && (!src || !ts || mins > 30);
+
+            if (el) {
+                if (!src) {
+                    el.textContent = 'Injuries: not loaded';
+                    el.classList.add('stale');
+                } else if (!ts) {
+                    el.textContent = 'Injuries: ' + src;
+                    el.classList.toggle('stale', staleNearLock);
+                } else {
+                    const age = mins < 60 ? mins + ' min' : (mins < 2880 ? Math.round(mins / 60) + 'h' : Math.round(mins / 1440) + 'd');
+                    const stale = mins > 6 * 60 || staleNearLock;
+                    el.textContent = (stale ? '⚠ ' : '') + 'Injuries ' + age + ' old';
+                    el.title = 'Injury report updated ' + new Date(ts).toLocaleString() + (stale ? '. Check for late inactives before lock.' : '');
+                    el.classList.toggle('stale', stale);
+                }
+            }
+            if (banner) {
+                if (staleNearLock) {
+                    banner.textContent = (!src || !ts)
+                        ? '⚠ Injury data is not loaded — a game on this slate kicks off soon. Check late inactives before locking lineups.'
+                        : ('⚠ Injury data last updated ' + formatInjuryAgeLong(mins) + ' ago — a game on this slate kicks off soon. Check late inactives before locking lineups.');
+                    banner.style.display = 'block';
+                } else {
+                    banner.style.display = 'none';
+                    banner.textContent = '';
+                }
+            }
         }
-        async function loadInjuryReport() {
-            injuryIndex.clear();
+        async function loadInjuryReport(opts = {}) {
+            const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : 8000;
+            const attempts = Number(opts.attempts) > 0 ? Number(opts.attempts) : 1;
             try {
-                const res = await fetchWithRetry(DATA_SOURCES.currentInjuries + '?t=' + Date.now(), 1, 8000, false);
+                const res = await fetchWithRetry(DATA_SOURCES.currentInjuries + '?t=' + Date.now(), attempts, timeoutMs, false);
                 const parsed = Papa.parse(await res.text(), { header: true, skipEmptyLines: true });
-                let n = 0;
+                const fresh = [];
                 let newest = 0;
                 (parsed.data || []).forEach(row => {
                     const ts = Date.parse(row.updated_at || '') || Date.parse(String(row.date || '').replace(/Z$/, ':00Z')) || 0;
                     if (ts > newest) newest = ts;
                     const name = row.player || row.name || '';
                     const status = String(row.status || '').trim();
-                    if (!name || !status || /active|probable/i.test(status)) return;
-                    injuryAdd(normalizeName(name), {
-                        status,
-                        comment: cleanSourceText(row.comment || ''),
-                        date: row.date || '',
-                        team: row.team || '',
-                        teamKey: injuryTeamKey(row.team_abbr || row.team || ''),
-                        source: 'report'
+                    if (!name || !status || /^(active|probable)$/i.test(status)) return;
+                    fresh.push({
+                        key: normalizeName(name),
+                        entry: {
+                            status,
+                            comment: cleanSourceText(row.comment || ''),
+                            date: row.date || '',
+                            team: row.team || '',
+                            teamKey: injuryTeamKey(row.team_abbr || row.team || ''),
+                            source: 'report'
+                        }
                     });
-                    n++;
                 });
-                if (n) { window._injurySource = 'report'; window._injuryUpdatedAt = newest || null; return; }
+                if (fresh.length) {
+                    // Replace only report entries while preserving headline-derived news entries.
+                    for (const [k, list] of injuryIndex.entries()) {
+                        const kept = (list || []).filter(e => e && e.source === 'news');
+                        if (kept.length) injuryIndex.set(k, kept);
+                        else injuryIndex.delete(k);
+                    }
+                    fresh.forEach(item => injuryAdd(item.key, item.entry));
+                    window._injurySource = 'report';
+                    window._injuryUpdatedAt = newest || null;
+                    renderInjuryAge();
+                    return true;
+                }
             } catch (e) { console.warn('injuries file failed', e); }
+            return false;
         }
         // Injury notes and news blurbs can carry "Visit ..." plugs and reporter
         // credits (", Jane Doe of Some Outlet reports."). Strip those for display
@@ -18007,8 +18103,8 @@ document.getElementById('leverageSection').style.display = 'block';
                 const inj = (typeof injuryFor === 'function') ? injuryFor(p) : null;
                 if (!inj || inj.source === 'news') return '';
                 const s = String(inj.status || '');
-                if (/questionable|probable|active/i.test(s)) return '';
-                if (/\bout\b|doubtful|injured reserve|\bir\b|suspen|\bpup\b|\bnfi\b/i.test(s)) return s;
+                if (/^(questionable|probable|active)$/i.test(s.trim())) return '';
+                if (/\bout\b|\binactive\b|doubtful|injured reserve|\bir\b|suspen|\bpup\b|\bnfi\b/i.test(s)) return s;
             } catch (e) {}
             return '';
         }
