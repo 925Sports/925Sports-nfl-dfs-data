@@ -117,7 +117,15 @@ export async function openBuilder(opts = {}) {
   await page.route('**/*', async (route) => {
     const url = route.request().url();
     const u = new URL(url);
-    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.hostname === '127.0.0.1') {
+      if (u.pathname.endsWith('/data/current_injuries.csv') && opts.injuriesCsv !== undefined) {
+        if (opts.injuriesCsv && fs.existsSync(opts.injuriesCsv)) {
+          return route.fulfill({ status: 200, contentType: 'text/plain', body: fs.readFileSync(opts.injuriesCsv, 'utf8') });
+        }
+        return route.fulfill({ status: 404, body: '404: Not Found' });
+      }
+      return route.continue();
+    }
     if (u.hostname === 'cdnjs.cloudflare.com' || u.hostname === 'unpkg.com') return route.continue();
     const key = u.hostname + u.pathname;
     hits[key] = (hits[key] || 0) + 1;
