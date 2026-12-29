@@ -1,0 +1,79 @@
+name: Game-day refresh
+
+# Single long-running refresh loop for NFL game days (Thu, Sat, Sun, Mon, plus
+# any holiday slate). Refreshes injuries, live projections, DraftKings/FanDuel
+# salaries, sheet CSVs, game lines/headshots, and player notes together every
+# 5-10 minutes until the last kickoff locks.
+#
+# Staggered off-minute cron starts serve as backups if GitHub skips an earlier
+# trigger and seamlessly hand off across GitHub's 6-hour job limit.
+# All cron expressions are UTC (Central Time = UTC-6 standard / UTC-5 daylight).
+on:
+  schedule:
+    # Sunday (7:05 AM - 5:23 PM CT staggered starts & afternoon/SNF shift handoffs)
+    - cron: "5 13 * * 0"
+    - cron: "17 14 * * 0"
+    - cron: "13 15 * * 0"
+    - cron: "19 16 * * 0"
+    - cron: "37 18 * * 0"
+    - cron: "11 20 * * 0"
+    - cron: "23 23 * * 0"
+    # Monday, Thursday, Saturday (10:13 AM - 3:41 PM CT staggered starts & evening handoff)
+    - cron: "13 16 * * 1,4,6"
+    - cron: "19 17 * * 1,4,6"
+    - cron: "23 18 * * 1,4,6"
+    - cron: "17 20 * * 1,4,6"
+    - cron: "41 21 * * 1,4,6"
+    # Tuesday, Wednesday, Friday (holiday-slate check; exits in seconds if no slate today)
+    - cron: "29 16 * * 2,3,5"
+    - cron: "29 20 * * 2,3,5"
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: "Max minutes to run this shift (default 330 = 5h30m)"
+        required: false
+        default: "330"
+      force:
+        description: "Run even if today has no scheduled NFL slate"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gameday-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run game-day refresh loop
+        env:
+          STAT_API_KEY: ${{ secrets.STAT_API_KEY }}
+          MAX_RUN_MINUTES: ${{ inputs.max_minutes || '330' }}
+        run: |
+          EXTRA=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force }}" = "true" ]; then
+            EXTRA="--force"
+          fi
+          python3 scripts/gameday_loop.py --max-minutes "$MAX_RUN_MINUTES" $EXTRA

@@ -5215,7 +5215,8 @@
             snapsLog2026: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/snap_counts_2026.csv',
             snapsLog2025: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/snap_counts_2025.csv',
             playerNews: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/news.csv',
-            currentInjuries: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/current_injuries.csv',
+            currentInjuries: 'data/current_injuries.csv',
+            currentInjuriesFallback: 'https://raw.githubusercontent.com/925Sports/NFL-Player-Log/main/data/current_injuries.csv',
             // Game lines (spreads, totals, results) and headshots are built into repo
             // files by .github/workflows/update-nfl-data.yml, so the page never calls
             // an outside odds, scoreboard or headshot service directly.
@@ -17630,29 +17631,32 @@ document.getElementById('leverageSection').style.display = 'block';
         }
         async function loadInjuryReport() {
             injuryIndex.clear();
-            try {
-                const res = await fetchWithRetry(DATA_SOURCES.currentInjuries + '?t=' + Date.now(), 1, 8000, false);
-                const parsed = Papa.parse(await res.text(), { header: true, skipEmptyLines: true });
-                let n = 0;
-                let newest = 0;
-                (parsed.data || []).forEach(row => {
-                    const ts = Date.parse(row.updated_at || '') || Date.parse(String(row.date || '').replace(/Z$/, ':00Z')) || 0;
-                    if (ts > newest) newest = ts;
-                    const name = row.player || row.name || '';
-                    const status = String(row.status || '').trim();
-                    if (!name || !status || /active|probable/i.test(status)) return;
-                    injuryAdd(normalizeName(name), {
-                        status,
-                        comment: cleanSourceText(row.comment || ''),
-                        date: row.date || '',
-                        team: row.team || '',
-                        teamKey: injuryTeamKey(row.team_abbr || row.team || ''),
-                        source: 'report'
+            const urls = [DATA_SOURCES.currentInjuries, DATA_SOURCES.currentInjuriesFallback].filter(Boolean);
+            for (const baseUrl of urls) {
+                try {
+                    const res = await fetchWithRetry(baseUrl + '?t=' + Date.now(), 1, 8000, false);
+                    const parsed = Papa.parse(await res.text(), { header: true, skipEmptyLines: true });
+                    let n = 0;
+                    let newest = 0;
+                    (parsed.data || []).forEach(row => {
+                        const ts = Date.parse(row.updated_at || '') || Date.parse(String(row.date || '').replace(/Z$/, ':00Z')) || 0;
+                        if (ts > newest) newest = ts;
+                        const name = row.player || row.name || '';
+                        const status = String(row.status || '').trim();
+                        if (!name || !status || /active|probable/i.test(status)) return;
+                        injuryAdd(normalizeName(name), {
+                            status,
+                            comment: cleanSourceText(row.comment || ''),
+                            date: row.date || '',
+                            team: row.team || '',
+                            teamKey: injuryTeamKey(row.team_abbr || row.team || ''),
+                            source: 'report'
+                        });
+                        n++;
                     });
-                    n++;
-                });
-                if (n) { window._injurySource = 'report'; window._injuryUpdatedAt = newest || null; return; }
-            } catch (e) { console.warn('injuries file failed', e); }
+                    if (n) { window._injurySource = 'report'; window._injuryUpdatedAt = newest || null; return; }
+                } catch (e) { console.warn('injuries file failed (' + baseUrl + ')', e); }
+            }
         }
         // Injury notes and news blurbs can carry "Visit ..." plugs and reporter
         // credits (", Jane Doe of Some Outlet reports."). Strip those for display
